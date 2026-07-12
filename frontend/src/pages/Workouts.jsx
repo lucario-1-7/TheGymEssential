@@ -13,6 +13,7 @@ export default function Workouts() {
   const [exercises, setExercises] = useState([])
   const [showCreate, setShowCreate] = useState(false)
   const [editingProgram, setEditingProgram] = useState(null)
+  const [confirmingDelete, setConfirmingDelete] = useState(null)
 
   useEffect(() => {
     get(`/programs/${USER_ID}`).then(data => setPrograms(Array.isArray(data) ? data : []))
@@ -27,6 +28,7 @@ export default function Workouts() {
   async function handleDelete(programId) {
     await del(`/programs/${programId}`)
     setPrograms(prev => prev.filter(p => p.id !== programId))
+    setConfirmingDelete(null)
   }
 
   async function handleSaveProgram(program) {
@@ -93,7 +95,7 @@ export default function Workouts() {
                     size="sm"
                     variant="ghost"
                     className="text-muted-foreground hover:text-red-400"
-                    onClick={() => handleDelete(p.id)}
+                    onClick={() => setConfirmingDelete(p.id)}
                   >
                     Delete
                   </Button>
@@ -117,6 +119,21 @@ export default function Workouts() {
                   )
                 })}
               </div>
+              {confirmingDelete === p.id && (
+                <div className="mt-4 rounded-md border border-destructive/40 bg-background p-3">
+                  <p className="text-sm text-muted-foreground">
+                    Are you sure you want to delete this workout routine?
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(p.id)}>
+                      Yes, delete
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setConfirmingDelete(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         ))}

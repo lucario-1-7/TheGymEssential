@@ -1,0 +1,318 @@
+# Feature: Google Drive Backup & OAuth
+
+> Backup all local data to a hidden Google Drive folder. The only feature that talks to an external service.
+
+---
+
+## What the user does
+
+1. Go to **Backup** (`/backup`)
+2. Click **"Back up now"** → Google consent popup → data is uploaded to Drive
+3. Click **"Restore from Drive"** → confirms → local data is replaced with the backup
+4. On first launch, the **Onboarding** screen offers to restore from Drive before starting fresh
+
+---
+
+## The big picture (3 files)
+
+```
+Backup.jsx  (UI: buttons, status, confirmation dialog)
+    │
+    ▼
+driveBackup.js  (business logic: serialize data, call Drive API)
+    │
+    ▼
+googleAuth.js  (OAuth: get an access token via Google sign-in)
+```
+
+---
+
+## Backup flow
+
+### Step 1: User clicks "Back up now" (Backup.jsx, line 30)
+
+```jsx
+async function handleBackup() {
+  setBusy('backup')
+  try {
+    await backupToDrive()  // ← this does everything
+    await refreshInfo()    // refresh the "last backed up" timestamp
+    notify('Backup saved to Google Drive')
+  } catch (e) {
+    notify(`Backup failed: ${e.message}`)
+  } finally {
+    setBusy(null)
+  }
+}
+```
+
+### Step 2: backupToDrive (driveBackup.js, line 43)
+
+```js
+export async function backupToDrive() {
+  // Guard: don't let an empty install wipe out a good backup
+  if (!(await hasUserData())) {
+    throw new Error('Nothing to back up yet — log a workout first')
+  }
+
+  // 1. Get an OAuth access token (may pop up Google consent)
+  const token = await getAccessToken()
+
+  // 2. Export the entire database to a plain object
+  const dump = await exportAll()
+  // dump = { version: 1, exported_at: "2026-07-12T...", tables: { sessions: [...], ... } }
+
+  // 3. Upload as a new timestamped file in the hidden appDataFolder
+  const stamp = dump.exported_at.replace(/[:.]/g, '-')
+  const name = `thegymessential-backup-2026-07-12T14-30-00-000Z.json`
+
+  // Multipart upload: metadata + content in one HTTP request
+  const boundary = '-------gymessential-backup-boundary'
+  const metadata = { name, parents: ['appDataFolder'] }
+  // ... builds a multipart body with JSON metadata + JSON data content
+  await authed(token, `${UPLOAD}?uploadType=multipart&fields=id`, {
+    method: 'POST',
+    body: multipart,
+  })
+
+  // 4. Prune: keep only the newest 10 backups, delete the rest
+  const all = await listBackups(token)
+  const stale = all.slice(10)  // KEEP = 10
+  for (const f of stale) {
+    await authed(token, `${FILES}/${f.id}`, { method: 'DELETE' })
+  }
+}
+```
+
+**Key design: versioned backups.** Each backup is a new file, not an overwrite. This way one corruption can't wipe out everything. The app keeps the latest 10 and prunes older ones.
+
+### Step 3: exportAll (db.js, line 88)
+
+```js
+export async function exportAll() {
+  const out = {}
+  for (const t of db.tables) out[t.name] = await t.toArray()
+  return { version: 1, exported_at: new Date().toISOString(), tables: out }
+}
+```
+
+This dumps every single table in the database into a JSON object. Simple and complete.
+
+---
+
+## Restore flow
+
+### Step 1: User confirms (Backup.jsx, lines 84-94)
+
+The restore has a **confirmation step** because it's destructive:
+
+```jsx
+{confirming && (
+  <div className="border border-destructive/40 p-4">
+    <p>Restoring replaces everything currently on this device...</p>
+    <Button variant="destructive" onClick={handleRestore}>Replace my data</Button>
+    <Button variant="outline" onClick={() => setConfirming(false)}>Cancel</Button>
+  </div>
+)}
+```
+
+### Step 2: restoreFromDrive (driveBackup.js, line 86)
+
+```js
+export async function restoreFromDrive() {
+  const token = await getAccessToken()
+
+  // List all backups, newest first
+  const all = await listBackups(token)
+  if (!all.length) throw new Error('No backup found in your Drive')
+
+  // Download the newest one
+  const res = await authed(token, `${FILES}/${all[0].id}?alt=media`)
+  const dump = await res.json()
+
+  // Replace all local data
+  await importAll(dump)
+}
+```
+
+### Step 3: importAll (db.js, line 95)
+
+```js
+export async function importAll(dump) {
+  await db.transaction('rw', db.tables, async () => {
+    for (const t of db.tables) {
+      await t.clear()                     // wipe the table
+      const rows = dump?.tables?.[t.name]
+      if (Array.isArray(rows) && rows.length)
+        await t.bulkAdd(rows)             // insert the backup data
+    }
+  })
+}
+```
+
+The entire operation is wrapped in a transaction, so it's atomic — either all tables are replaced, or none are.
+
+---
+
+## OAuth authentication (googleAuth.js)
+
+The app needs an OAuth access token to call the Drive API. There are **two flows** depending on the platform:
+
+### Web / PWA: Google Identity Services (GIS)
+
+```js
+async function getWebAccessToken() {
+  await loadGis()  // load the GIS script dynamically
+
+  return new Promise((resolve, reject) => {
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: 'https://www.googleapis.com/auth/drive.appdata',
+      //       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      //  MINIMAL scope: only access the app's own hidden folder
+      //  The app CANNOT see the user's documents, photos, etc.
+
+      callback: (resp) => {
+        if (resp.error) reject(new Error(resp.error))
+        else resolve(resp.access_token)  // short-lived token (~1 hour)
+      },
+
+      // CRITICAL: without this, popup failures hang the promise forever
+      error_callback: (err) => {
+        reject(new Error(err?.type || 'Google sign-in was cancelled or blocked'))
+      },
+    })
+    client.requestAccessToken()  // pops up the Google consent window
+  })
+}
+```
+
+### Native Android: System browser with PKCE
+
+Google blocks GIS inside a WebView (Capacitor runs in a WebView). So on Android, the app opens the system browser instead:
+
+```js
+async function getNativeAccessToken() {
+  // Try a silent refresh first (so the user only signs in once)
+  const { value: stored } = await Preferences.get({ key: REFRESH_KEY })
+  if (stored) {
+    try {
+      const tok = await refreshAccessToken(stored)
+      return tok.access_token
+    } catch { /* expired: fall through to full sign-in */ }
+  }
+
+  // Full sign-in: open system browser with PKCE challenge
+  const { code, verifier } = await authorizeInBrowser()
+  const tok = await exchangeCode(code, verifier)
+
+  // Save the refresh token for next time
+  if (tok.refresh_token)
+    await Preferences.set({ key: REFRESH_KEY, value: tok.refresh_token })
+
+  return tok.access_token
+}
+```
+
+The PKCE flow:
+1. Generate a random `verifier` string
+2. Hash it → `challenge`
+3. Open `accounts.google.com/o/oauth2/v2/auth?code_challenge=...` in system browser
+4. User signs in → Google redirects to `com.googleusercontent.apps.XXX:/oauth2redirect`
+5. The Capacitor `appUrlOpen` listener catches the redirect and extracts the auth code
+6. Exchange the code + verifier for tokens at `oauth2.googleapis.com/token`
+
+### The unified entry point
+
+```js
+export async function getAccessToken() {
+  if (isNative()) return getNativeAccessToken()
+  return getWebAccessToken()
+}
+```
+
+`driveBackup.js` only calls `getAccessToken()` — it doesn't care which flow runs.
+
+---
+
+## The `authed()` helper (driveBackup.js, line 18)
+
+Every Drive API call goes through this wrapper:
+
+```js
+async function authed(token, url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) },
+  })
+  if (!res.ok) throw new Error(`Drive API ${res.status}: ${await res.text()}`)
+  return res
+}
+```
+
+It attaches the `Authorization: Bearer <token>` header and throws on non-2xx responses.
+
+---
+
+## Onboarding (Onboarding.jsx)
+
+On first launch, before the user sees the dashboard:
+
+```jsx
+export default function Onboarding() {
+  const [done, setDone] = useState(() => !!localStorage.getItem('tge.onboarded'))
+
+  // Skip if the user already has data (pre-dates this screen)
+  useEffect(() => {
+    if (localStorage.getItem(KEY)) return
+    hasUserData().then(has => { if (has) finish() })
+  }, [])
+
+  if (done) return null  // don't render anything
+
+  // Show two options:
+  return (
+    <div className="fixed inset-0 z-[60] ...">
+      <Button onClick={handleRestore}>Restore from Google Drive</Button>
+      <Button onClick={finish}>Start fresh</Button>
+    </div>
+  )
+}
+```
+
+`finish()` sets `localStorage('tge.onboarded', '1')` and the component unmounts.
+
+---
+
+## The appDataFolder
+
+Google Drive's `appDataFolder` is a hidden folder that only the app can see. The user can't browse it in their Drive UI. This means:
+
+- The backup files are private to this app
+- The app can't access the user's documents/photos/etc.
+- If the user uninstalls the app, the data stays in their Drive
+
+---
+
+## Environment variables
+
+The OAuth client IDs are configured via environment variables:
+
+```
+VITE_GOOGLE_CLIENT_ID=...           # Web/PWA client ID
+VITE_GOOGLE_ANDROID_CLIENT_ID=...   # Android native client ID
+```
+
+The `VITE_` prefix is required — only `VITE_`-prefixed env vars are exposed to the browser by Vite.
+
+---
+
+## Files to edit for common changes
+
+| Change | File(s) |
+|---|---|
+| Add a "list all backups" UI | `driveBackup.js` → expose `listBackups`, `Backup.jsx` → new list section |
+| Restore a specific older backup (not just newest) | `driveBackup.js` → add `restoreVersion(fileId)`, `Backup.jsx` → selector UI |
+| Change how many backups are kept | `driveBackup.js` → `KEEP` constant (currently 10) |
+| Add a different cloud provider | Create a new backup module alongside `driveBackup.js` |
+| Change what data is exported | `db.js` → `exportAll()` / `importAll()` |

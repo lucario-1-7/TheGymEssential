@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { get, post, del } from '../api/index.js'
+import { useParams, useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { get, post, patch, del } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
@@ -8,18 +9,40 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import Popup from '../components/Popup'
 import { tapLight, celebrate } from '../lib/haptics'
 import excitedHappy from '../assets/excited-happy.png'
+import madFace from '../assets/fym no image.jpg'
+import myMan from '../assets/my man image.jpg'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+const ACTIVE_SESSION_KEY = 'tge.activeSession'
+
+export function getActiveSession() {
+  return localStorage.getItem(ACTIVE_SESSION_KEY)
+}
+
+export function setActiveSession(id) {
+  if (id) localStorage.setItem(ACTIVE_SESSION_KEY, id)
+  else localStorage.removeItem(ACTIVE_SESSION_KEY)
+}
 
 export default function Session() {
   const USER_ID = useUserId()
   const { sessionId } = useParams()
+  const navigate = useNavigate()
   const [session, setSession] = useState(null)
   const [exercises, setExercises] = useState([])
   const [showExercisePicker, setShowExercisePicker] = useState(false)
   const [search, setSearch] = useState('')
   const [suggestion, setSuggestion] = useState({})
   const [showPr, setShowPr] = useState(false)
+  const [showEndConfirm, setShowEndConfirm] = useState(false)
+  const [endFlow, setEndFlow] = useState(null)
+  const [endNotes, setEndNotes] = useState('')
+
+  // Mark this session as active so it persists across navigation and restarts.
+  useEffect(() => {
+    setActiveSession(sessionId)
+  }, [sessionId])
 
   useEffect(() => {
     get(`/sessions/detail/${sessionId}`).then(async (s) => {
@@ -63,6 +86,16 @@ export default function Session() {
 
     get('/exercises').then(setExercises)
   }, [sessionId])
+
+  async function endSession() {
+    const body = {}
+    if (endNotes.trim()) body.notes = endNotes.trim()
+    if (body.notes) {
+      await patch(`/sessions/detail/${sessionId}`, body)
+    }
+    setActiveSession(null)
+    navigate('/')
+  }
 
   const filtered = exercises.filter(ex =>
     ex.name.toLowerCase().includes(search.toLowerCase())
@@ -124,6 +157,80 @@ export default function Session() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-green-900/40 text-green-400 hover:bg-green-950/30 hover:text-green-300"
+          onClick={() => {
+            setShowEndConfirm(true)
+            setEndFlow(null)
+          }}
+        >
+          End session
+        </Button>
+      </div>
+
+      {showEndConfirm && (
+        <Card className="border-green-900/40 relative">
+          <button 
+            onClick={() => setShowEndConfirm(false)} 
+            className="absolute right-3 top-3 text-muted-foreground hover:text-foreground text-xs"
+          >
+            ✕
+          </button>
+          <CardContent className="pt-6 space-y-4">
+            
+            {!endFlow && (
+              <div className="text-center pb-2">
+                <p className="text-base font-medium mb-6">Did it go well?</p>
+                <div className="flex justify-center gap-4">
+                  <Button onClick={() => setEndFlow('yes')}>Yes</Button>
+                  <Button variant="outline" onClick={() => setEndFlow('no')}>No</Button>
+                </div>
+                <button 
+                  onClick={endSession} 
+                  className="text-xs text-muted-foreground mt-6 hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4"
+                >
+                  Skip
+                </button>
+              </div>
+            )}
+
+            {endFlow === 'yes' && (
+              <div className="text-center py-2 flex flex-col items-center">
+                <img src={myMan} alt="my man" className="h-40 mb-5 rounded shadow-lg object-contain bg-black/20" />
+                <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
+              </div>
+            )}
+
+            {endFlow === 'no' && (
+              <div className="py-2 flex flex-col items-center space-y-4">
+                <img src={madFace} alt="fuck you mean no?" className="h-40 rounded shadow-lg object-contain bg-black/20" />
+                <div className="w-full">
+                  <Input
+                    placeholder="Comments (optional)"
+                    value={endNotes}
+                    onChange={e => setEndNotes(e.target.value)}
+                    className="bg-secondary border-border w-full"
+                    autoFocus
+                  />
+                </div>
+                <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
+              </div>
+            )}
+            
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-medium">Session, {session.date}</h2>
@@ -184,7 +291,7 @@ export default function Session() {
       <Popup show={showPr} onClose={() => setShowPr(false)}>
         <div className="flex flex-col items-center gap-3 text-center">
           <img src={excitedHappy} alt="" className="h-24 w-24" />
-          <p className="text-base font-bold text-yellow-300">You hit your PR! Well done bro!</p>
+          <p className="text-base font-bold text-yellow-300">You hit your PR! Well done!</p>
         </div>
       </Popup>
     </div>
@@ -201,9 +308,9 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
 
   const [form, setForm] = useState({
     weight_kg: '',
-    weight_kg_left: '',
-    weight_kg_right: '',
     reps: '',
+    reps_left: '',
+    reps_right: '',
     rir: '',
     is_warmup: false,
     notes: '',
@@ -214,28 +321,35 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     setForm(f => ({
       ...f,
       weight_kg: suggestion.suggested_weight ?? f.weight_kg,
-      weight_kg_left: suggestion.suggested_weight_left ?? f.weight_kg_left,
-      weight_kg_right: suggestion.suggested_weight_right ?? f.weight_kg_right,
     }))
   }, [suggestion])
 
   async function handleLog() {
-    if (!form.reps) return
+    if (isUnilateral) {
+      if (!form.reps_left && !form.reps_right) return
+    } else {
+      if (!form.reps) return
+    }
+    
     const base = {
       set_number: nextSetNumber,
-      reps: parseInt(form.reps),
       rir: form.rir === '' ? null : parseInt(form.rir),
       is_warmup: form.is_warmup,
       notes: form.notes || null,
     }
+    
     if (isUnilateral) {
-      // One left row and one right row, same set_number, enables asymmetry tracking.
-      await onLogSet({ ...base, weight_kg: parseFloat(form.weight_kg_left) || null, side: 'left' })
-      await onLogSet({ ...base, weight_kg: parseFloat(form.weight_kg_right) || null, side: 'right' })
+      // One left row and one right row (if filled), same set_number
+      if (form.reps_left) {
+        await onLogSet({ ...base, reps: parseInt(form.reps_left), weight_kg: parseFloat(form.weight_kg) || null, side: 'left' })
+      }
+      if (form.reps_right) {
+        await onLogSet({ ...base, reps: parseInt(form.reps_right), weight_kg: parseFloat(form.weight_kg) || null, side: 'right' })
+      }
     } else {
-      await onLogSet({ ...base, weight_kg: parseFloat(form.weight_kg) || null, side: 'both' })
+      await onLogSet({ ...base, reps: parseInt(form.reps), weight_kg: parseFloat(form.weight_kg) || null, side: 'both' })
     }
-    setForm(f => ({ ...f, reps: '', rir: '', is_warmup: false, notes: '' }))
+    setForm(f => ({ ...f, reps: '', reps_left: '', reps_right: '', rir: '', is_warmup: false, notes: '' }))
   }
 
   // Working sets done = distinct set numbers (a unilateral set is two rows but one set).
@@ -319,10 +433,13 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                   <p className="text-primary font-medium mb-1 flex items-center gap-1">Last time</p>
                   <div className="space-y-0.5 text-foreground">
                     {suggestion.last_session.sets.map(s => (
-                      <p key={s.id}>
-                        {s.side !== 'both' ? `${s.side === 'left' ? 'L' : 'R'} ` : ''}
-                        {s.weight_kg || 0}kg × {s.reps}
-                      </p>
+                      <div key={s.id} className="mb-1">
+                        <p>
+                          {s.side !== 'both' ? `${s.side === 'left' ? 'L' : 'R'} ` : ''}
+                          {s.weight_kg || 0}kg × {s.reps}
+                        </p>
+                        {s.notes && <p className="text-[10px] text-muted-foreground italic truncate">"{s.notes}"</p>}
+                      </div>
                     ))}
                   </div>
                   <p className="text-muted-foreground text-[10px] mt-0.5">{suggestion.last_session.date}</p>
@@ -333,35 +450,35 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
 
           <p className="text-xs text-muted-foreground">Log set {nextSetNumber}</p>
           <div className="flex gap-2 flex-wrap">
+            <Input
+              placeholder="Weight kg"
+              value={form.weight_kg}
+              onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
+              className="bg-secondary border-border w-28"
+            />
             {isUnilateral ? (
               <>
                 <Input
-                  placeholder="Left kg"
-                  value={form.weight_kg_left}
-                  onChange={e => setForm(f => ({ ...f, weight_kg_left: e.target.value }))}
-                  className="bg-secondary border-border w-24"
+                  placeholder="L Reps"
+                  value={form.reps_left}
+                  onChange={e => setForm(f => ({ ...f, reps_left: e.target.value }))}
+                  className="bg-secondary border-border w-20"
                 />
                 <Input
-                  placeholder="Right kg"
-                  value={form.weight_kg_right}
-                  onChange={e => setForm(f => ({ ...f, weight_kg_right: e.target.value }))}
-                  className="bg-secondary border-border w-24"
+                  placeholder="R Reps"
+                  value={form.reps_right}
+                  onChange={e => setForm(f => ({ ...f, reps_right: e.target.value }))}
+                  className="bg-secondary border-border w-20"
                 />
               </>
             ) : (
               <Input
-                placeholder="Weight kg"
-                value={form.weight_kg}
-                onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
-                className="bg-secondary border-border w-28"
+                placeholder="Reps"
+                value={form.reps}
+                onChange={e => setForm(f => ({ ...f, reps: e.target.value }))}
+                className="bg-secondary border-border w-20"
               />
             )}
-            <Input
-              placeholder="Reps"
-              value={form.reps}
-              onChange={e => setForm(f => ({ ...f, reps: e.target.value }))}
-              className="bg-secondary border-border w-20"
-            />
             <Input
               placeholder="RIR (opt)"
               value={form.rir}

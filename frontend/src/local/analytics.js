@@ -120,17 +120,13 @@ export function computeSuggestion(exercise, lastSets) {
   else if (avgRir >= 1) { action = 'Same weight, aim for more reps'; weightChange = 0 }
   else { action = 'Consolidate before progressing'; weightChange = 0 }
 
-  const lastSideWeight = (side) => {
-    const sideSets = working.filter(s => s.side === side)
-    if (!sideSets.length) return null
-    return round2((sideSets[sideSets.length - 1].weight_kg || 0) + weightChange)
-  }
-
-  if (exercise.is_unilateral) {
-    return { reason: action, weight: null, weight_left: lastSideWeight('left'), weight_right: lastSideWeight('right') }
-  }
   const lastWeight = working[working.length - 1].weight_kg || 0
-  return { reason: action, weight: round2(lastWeight + weightChange), weight_left: null, weight_right: null }
+  return { 
+    reason: action, 
+    weight: round2(lastWeight + weightChange), 
+    weight_left: null, 
+    weight_right: null 
+  }
 }
 
 // Python's date.weekday(): Mon=0..Sun=6. JS getDay(): Sun=0..Sat=6.

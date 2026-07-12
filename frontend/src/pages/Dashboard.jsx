@@ -5,6 +5,7 @@ import { get, post } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
+import { getActiveSession, setActiveSession } from './Session'
 import angryEmoji from '../assets/angry-emoji.png'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -27,6 +28,7 @@ export default function Dashboard() {
   const [volumePeriod, setVolumePeriod] = useState('week')
   const [activeProgram, setActiveProgram] = useState(null)
   const [showDayPicker, setShowDayPicker] = useState(false)
+  const [activeSessionId, setActiveSessionId] = useState(() => getActiveSession())
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -74,6 +76,7 @@ export default function Dashboard() {
   async function startSession() {
     const today = new Date().toISOString().split('T')[0]
     const session = await post(`/sessions/${USER_ID}`, { date: today })
+    setActiveSession(session.id)
     navigate(`/session/${session.id}`)
   }
 
@@ -91,7 +94,12 @@ export default function Dashboard() {
         target_reps_max: ex.target_reps_max,
       })
     }
+    setActiveSession(session.id)
     navigate(`/session/${session.id}`)
+  }
+
+  function resumeSession() {
+    navigate(`/session/${activeSessionId}`)
   }
 
   async function submitMissedReason() {
@@ -143,6 +151,17 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Active session banner */}
+      {activeSessionId && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-green-900/40 bg-green-950/20 px-4 py-3">
+          <div>
+            <p className="text-sm font-medium text-green-400">Session in progress</p>
+            <p className="text-xs text-muted-foreground">You have an unfinished workout</p>
+          </div>
+          <Button size="sm" onClick={resumeSession}>Resume</Button>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-2xl font-medium">Ready to chadmaxx?</h2>
@@ -150,7 +169,7 @@ export default function Dashboard() {
             {dateLabel}{todayPlan?.label ? ` · ${todayPlan.label}` : ''}
           </p>
         </div>
-        <Button onClick={startSession}>Start session</Button>
+        {!activeSessionId && <Button onClick={startSession}>Start session</Button>}
       </div>
 
       {/* Per-muscle volume tracker — the centerpiece. */}
@@ -252,8 +271,8 @@ export default function Dashboard() {
                 </div>
               )}
 
-              <Button className="mt-2 w-full" onClick={startSession}>
-                Start today's session
+              <Button className="mt-2 w-full" onClick={activeSessionId ? resumeSession : startSession}>
+                {activeSessionId ? 'Resume session' : "Start today's session"}
               </Button>
             </div>
           )}
