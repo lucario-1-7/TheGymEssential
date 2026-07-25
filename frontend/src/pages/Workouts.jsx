@@ -153,6 +153,8 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
           return {
             day_of_week: i,
             is_rest: pDay.is_rest,
+            is_cardio: pDay.is_cardio,
+            target_time: pDay.target_time,
             label: pDay.label || '',
             exercises: pDay.exercises.map(ex => ({
               exercise_id: ex.exercise.id,
@@ -164,17 +166,29 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
             }))
           }
         }
-        return { day_of_week: i, is_rest: true, label: '', exercises: [] }
+        return { day_of_week: i, is_rest: true, is_cardio: false, target_time: null, label: '', exercises: [] }
       })
     }
-    return DAYS.map((_, i) => ({ day_of_week: i, is_rest: true, label: '', exercises: [] }))
+    return DAYS.map((_, i) => ({ day_of_week: i, is_rest: true, is_cardio: false, target_time: null, label: '', exercises: [] }))
   })
   const [activeDay, setActiveDay] = useState(0)
   const [showExercisePicker, setShowExercisePicker] = useState(false)
 
   function toggleRest(dayIndex) {
     setDays(prev => prev.map((d, i) =>
-      i === dayIndex ? { ...d, is_rest: !d.is_rest } : d
+      i === dayIndex ? { ...d, is_rest: !d.is_rest, is_cardio: false } : d
+    ))
+  }
+
+  function toggleCardio(dayIndex) {
+    setDays(prev => prev.map((d, i) =>
+      i === dayIndex ? { ...d, is_cardio: !d.is_cardio, is_rest: false, target_time: !d.is_cardio ? 30 : null } : d
+    ))
+  }
+
+  function setTargetTime(dayIndex, value) {
+    setDays(prev => prev.map((d, i) =>
+      i === dayIndex ? { ...d, target_time: parseInt(value) || value } : d
     ))
   }
 
@@ -252,7 +266,9 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
                   ? 'bg-primary text-primary-foreground'
                   : days[i].is_rest
                     ? 'bg-secondary text-muted-foreground'
-                    : 'bg-muted text-foreground'
+                    : days[i].is_cardio
+                      ? 'bg-blue-900/30 text-blue-400'
+                      : 'bg-muted text-foreground'
                 }`}
             >
               {day.slice(0, 3)}
@@ -275,9 +291,17 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
               />
               Rest day
             </label>
+            <label className="flex items-center gap-2 text-sm text-blue-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={currentDay.is_cardio}
+                onChange={() => toggleCardio(activeDay)}
+              />
+              Cardio day
+            </label>
           </div>
 
-          {!currentDay.is_rest && (
+          {!currentDay.is_rest && !currentDay.is_cardio && (
             <div className="space-y-4">
               <Input
                 placeholder="Label e.g. Push, Pull, Legs, Upper"
@@ -294,21 +318,21 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>Sets</span>
                       <Input
-                        value={ex.target_sets}
+                        value={ex.target_sets || ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_sets', e.target.value)}
-                        className="bg-muted border-border w-12 h-7 text-center px-1 text-xs"
+                        className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                       <span>Reps</span>
                       <Input
-                        value={ex.target_reps_min}
+                        value={ex.target_reps_min || ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_reps_min', e.target.value)}
-                        className="bg-muted border-border w-12 h-7 text-center px-1 text-xs"
+                        className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                       <span>-</span>
                       <Input
-                        value={ex.target_reps_max}
+                        value={ex.target_reps_max || ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_reps_max', e.target.value)}
-                        className="bg-muted border-border w-12 h-7 text-center px-1 text-xs"
+                        className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                     </div>
                     <button

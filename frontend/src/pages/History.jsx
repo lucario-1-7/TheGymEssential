@@ -139,39 +139,60 @@ function SessionDetail({ detail, bare = false }) {
     <div className="space-y-3">
       {!bare && <p className="font-medium">{detail.date}</p>}
       {detail.notes && <p className="text-xs text-muted-foreground italic">"{detail.notes}"</p>}
-      {detail.session_exercises.length === 0 && (
-        <p className="text-sm text-muted-foreground">No exercises logged.</p>
-      )}
-      {detail.session_exercises.map(se => {
-        const setsDone = new Set(se.sets.filter(s => !s.is_warmup).map(s => s.set_number)).size
-        let status = `${setsDone} set${setsDone === 1 ? '' : 's'}`
-        let cls = 'text-muted-foreground'
-        if (se.target_sets != null) {
-          const diff = setsDone - se.target_sets
-          status = `${setsDone}/${se.target_sets} sets`
-          if (diff > 0) { status += ` · +${diff} extra`; cls = 'text-amber-400' }
-          else if (diff < 0) { status += ` · ${-diff} short`; cls = 'text-orange-400' }
-          else { cls = 'text-green-400' }
-        }
-        return (
-          <div key={se.id} className="border-l-2 border-border pl-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{se.exercise.name}</span>
-              <span className={`text-xs ${cls}`}>{status}</span>
-            </div>
-            <div className="mt-1 space-y-0.5">
-              {se.sets.map(s => (
-                <div key={s.id} className="text-xs text-muted-foreground">
-                  Set {s.set_number}{s.is_warmup ? ' ·W' : ''} (
-                  {s.side !== 'both' ? `${s.side === 'left' ? 'L ' : 'R '}` : ''}
-                  {s.weight_kg ?? 0}kg × {s.reps}{s.rir != null ? ` @ RIR ${s.rir}` : ''})
-                </div>
-              ))}
-              {se.sets.length === 0 && <div className="text-xs text-muted-foreground">no sets</div>}
-            </div>
+      
+      {detail.is_cardio ? (
+        <div className="border-l-2 border-blue-900/50 pl-3 py-1">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-blue-400">Cardio Session</span>
           </div>
-        )
-      })}
+          <div className="mt-1 text-sm text-foreground">
+            {detail.cardio_minutes != null 
+              ? `${detail.cardio_minutes} minutes completed`
+              : 'Duration not logged'}
+            {detail.target_time && detail.cardio_minutes != null && (
+              <span className="text-xs text-muted-foreground ml-2">
+                (Target: {detail.target_time}m)
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {detail.session_exercises.length === 0 && (
+            <p className="text-sm text-muted-foreground">No exercises logged.</p>
+          )}
+          {detail.session_exercises.map(se => {
+            const setsDone = new Set(se.sets.filter(s => !s.is_warmup).map(s => s.set_number)).size
+            let status = `${setsDone} set${setsDone === 1 ? '' : 's'}`
+            let cls = 'text-muted-foreground'
+            if (se.target_sets != null) {
+              const diff = setsDone - se.target_sets
+              status = `${setsDone}/${se.target_sets} sets`
+              if (diff > 0) { status += ` · +${diff} extra`; cls = 'text-amber-400' }
+              else if (diff < 0) { status += ` · ${-diff} short`; cls = 'text-orange-400' }
+              else { cls = 'text-green-400' }
+            }
+            return (
+              <div key={se.id} className="border-l-2 border-border pl-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{se.exercise.name}</span>
+                  <span className={`text-xs ${cls}`}>{status}</span>
+                </div>
+                <div className="mt-1 space-y-0.5">
+                  {se.sets.map(s => (
+                    <div key={s.id} className="text-xs text-muted-foreground">
+                      Set {s.set_number}{s.is_warmup ? ' ·W' : ''} (
+                      {s.side !== 'both' ? `${s.side === 'left' ? 'L ' : 'R '}` : ''}
+                      {s.weight_kg ?? 0}kg × {s.reps}{s.rir != null ? ` @ RIR ${s.rir}` : ''})
+                    </div>
+                  ))}
+                  {se.sets.length === 0 && <div className="text-xs text-muted-foreground">no sets</div>}
+                </div>
+              </div>
+            )
+          })}
+        </>
+      )}
     </div>
   )
 }

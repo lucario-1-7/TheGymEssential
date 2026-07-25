@@ -173,6 +173,7 @@ def seed_db():
             "primary": ["calves"],
             "secondary": [],
         },
+        
     ]
 
     for e in exercise_data:

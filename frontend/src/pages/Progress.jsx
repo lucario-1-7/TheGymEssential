@@ -3,6 +3,8 @@ import { get } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import TrendChart from '../components/TrendChart'
+import { Input } from '../components/ui/input'
+import { Button } from '../components/ui/button'
 
 const METRICS = [
   { key: 'e1rm',         label: 'Est. 1RM',   unit: 'kg', color: '#8b5cf6' },
@@ -13,14 +15,14 @@ const METRICS = [
 export default function Progress() {
   const USER_ID = useUserId()
   const [exercises, setExercises] = useState([])
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(null)
   const [data, setData] = useState(null)
   const [metric, setMetric] = useState('e1rm')
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     get('/exercises').then(list => {
-      setExercises(list)
-      if (list.length) setSelected(list[0].id)
+      setExercises(list.sort((a, b) => a.name.localeCompare(b.name)))
     })
   }, [])
 
@@ -33,31 +35,66 @@ export default function Progress() {
   const activeMetric = METRICS.find(m => m.key === metric)
   const hasData = data && data.series.length > 0
 
+  const filtered = exercises.filter(ex => ex.name.toLowerCase().includes(search.toLowerCase()))
+
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-medium">Progress</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-medium">Progress</h2>
+        {selected && (
+          <Button variant="outline" size="sm" onClick={() => setSelected(null)}>
+            Back to search
+          </Button>
+        )}
+      </div>
 
-      <select
-        value={selected}
-        onChange={e => setSelected(e.target.value)}
-        className="bg-secondary border border-border rounded-md px-3 py-2 text-sm w-full max-w-sm"
-      >
-        {exercises.map(ex => (
-          <option key={ex.id} value={ex.id}>{ex.name}</option>
-        ))}
-      </select>
-
-      {!data && <p className="text-sm text-muted-foreground">Loading...</p>}
-
-      {data && !hasData && (
-        <p className="text-sm text-muted-foreground">No sets logged for this exercise yet.</p>
-      )}
-
-      {hasData && (
+      {!selected ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Card>
-              <CardContent className="pt-4">
+          <Input
+            placeholder="Search exercises..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="bg-secondary border-border"
+          />
+          <div className="space-y-2">
+            {filtered.map(ex => (
+              <div
+                key={ex.id}
+                onClick={() => setSelected(ex.id)}
+                className="flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg cursor-pointer hover:bg-secondary transition-colors"
+              >
+                <div className="flex items-center gap-4">
+                  {ex.image ? (
+                    <img src={ex.image} alt={ex.name} className="w-12 h-12 rounded object-cover bg-muted" />
+                  ) : (
+                    <div className="w-12 h-12 rounded bg-muted flex items-center justify-center">
+                      <span className="text-xs text-muted-foreground">No img</span>
+                    </div>
+                  )}
+                  <p className="text-sm font-medium">{ex.name}</p>
+                </div>
+              </div>
+            ))}
+            {filtered.length === 0 && (
+              <p className="text-sm text-muted-foreground">No exercises match this search.</p>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <h3 className="text-lg font-medium">{data?.exercise_name || 'Loading...'}</h3>
+
+          {!data && <p className="text-sm text-muted-foreground">Loading...</p>}
+
+          {data && !hasData && (
+            <p className="text-sm text-muted-foreground">No sets logged for this exercise yet.</p>
+          )}
+
+          {hasData && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Card>
+                  <CardContent className="pt-4">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Best e1RM</p>
                 <p className="text-2xl font-medium">{data.best_e1rm ?? '-'}<span className="text-sm text-muted-foreground"> kg</span></p>
               </CardContent>
@@ -99,8 +136,10 @@ export default function Progress() {
                 color={activeMetric.color}
                 unit={activeMetric.unit}
               />
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </>
+        )}
         </>
       )}
     </div>

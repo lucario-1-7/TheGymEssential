@@ -33,6 +33,8 @@ async function hydrateExercises(exs) {
     movement_pattern: ex.movement_pattern,
     equipment: ex.equipment,
     is_unilateral: ex.is_unilateral,
+    image: ex.image || null,
+    is_custom: ex.is_custom ?? false,
     muscle_targets: (byEx[ex.id] || []).map(em => ({
       muscle_group: mgMap[em.muscle_group_id],
       is_primary: em.is_primary,
@@ -76,7 +78,11 @@ async function hydrateSessionDetail(s) {
   ses.sort((a, b) => a.order_index - b.order_index)
   const session_exercises = []
   for (const se of ses) session_exercises.push(await hydrateSessionExercise(se))
-  return { id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes, session_exercises }
+  return { 
+    id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes, 
+    is_cardio: s.is_cardio, target_time: s.target_time, cardio_minutes: s.cardio_minutes,
+    session_exercises 
+  }
 }
 
 async function hydrateProgram(p) {
@@ -97,7 +103,11 @@ async function hydrateProgram(p) {
         target_reps_max: pe.target_reps_max,
       })
     }
-    outDays.push({ id: d.id, day_of_week: d.day_of_week, is_rest: d.is_rest, label: d.label, exercises })
+    outDays.push({ 
+      id: d.id, day_of_week: d.day_of_week, is_rest: d.is_rest, label: d.label, 
+      is_cardio: d.is_cardio, target_time: d.target_time,
+      exercises 
+    })
   }
   return { id: p.id, name: p.name, is_active: p.is_active, days: outDays }
 }
@@ -146,7 +156,12 @@ const handlers = {
     const day = (await db.programDays.where('program_id').equals(active.id).toArray()).find(d => d.day_of_week === dow)
     if (!day) throw new LocalError('No plan found for today', 404)
     const full = await hydrateProgram(active)
-    return full.days.find(d => d.id === day.id)
+    const activeDay = full.days.find(d => d.id === day.id)
+    return { 
+      id: activeDay.id, day_of_week: activeDay.day_of_week, is_rest: activeDay.is_rest, label: activeDay.label, 
+      is_cardio: activeDay.is_cardio, target_time: activeDay.target_time,
+      exercises: activeDay.exercises 
+    }
   },
   createProgram: async (body) => {
     const isActive = (await db.programs.count()) === 0
@@ -196,6 +211,7 @@ const handlers = {
     await db.exercises.add({
       id: exId, name: body.name, movement_pattern: body.movement_pattern,
       equipment: body.equipment, is_unilateral: body.is_unilateral,
+      image: body.image || null, is_custom: true,
     })
     for (const m of body.muscles || []) {
       await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: m.muscle_group_id, is_primary: m.is_primary })
@@ -217,18 +233,66 @@ const handlers = {
   // sessions
   listSessions: async () => {
     const ss = await db.sessions.toArray()
-    ss.sort((a, b) => b.date.localeCompare(a.date))
-    return ss.map(s => ({ id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes }))
+    const activeId = localStorage.getItem('tge.activeSession')
+    const valid = []
+    for (const s of ss) {
+      const ses = await db.sessionExercises.where('session_id').equals(s.id).toArray()
+      let hasSets = false
+      if (s.is_cardio && s.cardio_minutes != null) {
+        hasSets = true
+      } else {
+        for (const se of ses) {
+          if (await db.setLogs.where('session_exercise_id').equals(se.id).count() > 0) {
+            hasSets = true
+            break
+          }
+        }
+      }
+      if (hasSets) {
+        valid.push(s)
+      } else if (s.id !== activeId) {
+        // Garbage collect empty session
+        for (const se of ses) {
+          await db.setLogs.where('session_exercise_id').equals(se.id).delete()
+        }
+        await db.sessionExercises.where('session_id').equals(s.id).delete()
+        await db.sessions.delete(s.id)
+      }
+    }
+    valid.sort((a, b) => b.date.localeCompare(a.date))
+    return valid.map(s => ({ 
+      id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes,
+      is_cardio: s.is_cardio, target_time: s.target_time, cardio_minutes: s.cardio_minutes 
+    }))
   },
   createSession: async (body) => {
-    const row = { id: uuid(), date: body.date, session_rpe: body.session_rpe ?? null, notes: body.notes ?? null }
+    const row = { 
+      id: uuid(), date: body.date, session_rpe: body.session_rpe ?? null, notes: body.notes ?? null,
+      is_cardio: body.is_cardio ?? false, target_time: body.target_time ?? null, cardio_minutes: body.cardio_minutes ?? null
+    }
     await db.sessions.add(row)
     return row
   },
   sessionsByDate: async (date) => {
     const ss = (await db.sessions.where('date').equals(date).toArray())
     const out = []
-    for (const s of ss) out.push(await hydrateSessionDetail(s))
+    for (const s of ss) {
+      // Ensure we don't return completely empty sessions that are just polluting the DB
+      const ses = await db.sessionExercises.where('session_id').equals(s.id).toArray()
+      let hasSets = false
+      if (s.is_cardio && s.cardio_minutes != null) {
+        hasSets = true
+      } else {
+        for (const se of ses) {
+          if (await db.setLogs.where('session_exercise_id').equals(se.id).count() > 0) {
+            hasSets = true; break;
+          }
+        }
+      }
+      if (hasSets || s.id === localStorage.getItem('tge.activeSession')) {
+        out.push(await hydrateSessionDetail(s))
+      }
+    }
     return out
   },
   sessionDetail: async (sid) => {
@@ -239,10 +303,11 @@ const handlers = {
   updateSession: async (sid, body) => {
     const s = await db.sessions.get(sid)
     if (!s) throw new LocalError('Session not found', 404)
-    s.session_rpe = body.session_rpe ?? null
-    s.notes = body.notes ?? null
+    if (body.session_rpe !== undefined) s.session_rpe = body.session_rpe
+    if (body.notes !== undefined) s.notes = body.notes
+    if (body.cardio_minutes !== undefined) s.cardio_minutes = body.cardio_minutes
     await db.sessions.put(s)
-    return { id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes }
+    return { id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes, is_cardio: s.is_cardio, cardio_minutes: s.cardio_minutes }
   },
   addSessionExercise: async (sid, body) => {
     if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
@@ -259,7 +324,7 @@ const handlers = {
     const row = {
       id: uuid(), session_exercise_id: seId, set_number: body.set_number,
       weight_kg: body.weight_kg ?? null, side: body.side ?? 'both',
-      reps: body.reps, rir: body.rir, is_warmup: body.is_warmup ?? false, notes: body.notes ?? null,
+      reps: body.reps ?? null, rir: body.rir, is_warmup: body.is_warmup ?? false, notes: body.notes ?? null,
     }
     await db.setLogs.add(row)
     return setOut(row)
@@ -269,7 +334,17 @@ const handlers = {
     await db.setLogs.delete(setId)
     return { detail: 'Deleted' }
   },
-  suggestion: async (exId) => {
+  deleteSession: async (sid) => {
+    if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
+    const ses = await db.sessionExercises.where('session_id').equals(sid).toArray()
+    for (const se of ses) {
+      await db.setLogs.where('session_exercise_id').equals(se.id).delete()
+    }
+    await db.sessionExercises.where('session_id').equals(sid).delete()
+    await db.sessions.delete(sid)
+    return { detail: 'Deleted' }
+  },
+  suggestion: async (exId, queryParams = {}) => {
     const exercise = await db.exercises.get(exId)
     if (!exercise) throw new LocalError('Exercise not found', 404)
 
@@ -277,6 +352,7 @@ const handlers = {
     // attach session dates, find the most recent
     const withDates = []
     for (const se of ses) {
+      if (se.session_id === queryParams.current_session_id) continue
       const s = await db.sessions.get(se.session_id)
       if (s) withDates.push({ se, date: s.date })
     }
@@ -440,6 +516,7 @@ async function writeProgramDays(pid, days) {
     await db.programDays.add({
       id: dayId, program_id: pid, day_of_week: din.day_of_week,
       is_rest: din.is_rest ?? false, label: din.label ?? null,
+      is_cardio: din.is_cardio ?? false, target_time: din.target_time ?? null,
     })
     for (const exin of din.exercises || []) {
       await db.programExercises.add({
@@ -484,8 +561,9 @@ const routes = [
   ['POST', /^\/sessions\/detail\/([^/]+)\/exercises$/, (m, body) => handlers.addSessionExercise(m[1], body)],
   ['POST', /^\/sessions\/exercises\/([^/]+)\/sets$/, (m, body) => handlers.logSet(m[1], body)],
   ['DELETE', /^\/sessions\/sets\/([^/]+)$/, (m) => handlers.deleteSet(m[1])],
+  ['DELETE', /^\/sessions\/([^/]+)$/, (m) => handlers.deleteSession(m[1])],
   ['GET', /^\/sessions\/[^/]+\/by-date$/, (m, body, query) => handlers.sessionsByDate(query.date)],
-  ['GET', /^\/sessions\/[^/]+\/suggestions\/([^/]+)$/, (m) => handlers.suggestion(m[1])],
+  ['GET', /^\/sessions\/[^/]+\/suggestions\/([^/]+)$/, (m, body, query) => handlers.suggestion(m[1], query)],
   ['POST', /^\/sessions\/[^/]+$/, (m, body) => handlers.createSession(body)],
   ['GET', /^\/sessions\/[^/]+$/, () => handlers.listSessions()],
 

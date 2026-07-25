@@ -75,7 +75,11 @@ export default function Dashboard() {
 
   async function startSession() {
     const today = new Date().toISOString().split('T')[0]
-    const session = await post(`/sessions/${USER_ID}`, { date: today })
+    const session = await post(`/sessions/${USER_ID}`, { 
+      date: today,
+      is_cardio: todayPlan?.is_cardio,
+      target_time: todayPlan?.target_time,
+    })
     setActiveSession(session.id)
     navigate(`/session/${session.id}`)
   }
@@ -84,7 +88,11 @@ export default function Dashboard() {
   // Pre-filling the exercises means the Session screen skips its auto-populate.
   async function startSessionWithDay(day) {
     const today = new Date().toISOString().split('T')[0]
-    const session = await post(`/sessions/${USER_ID}`, { date: today })
+    const session = await post(`/sessions/${USER_ID}`, { 
+      date: today,
+      is_cardio: day.is_cardio,
+      target_time: day.target_time,
+    })
     for (const [i, ex] of day.exercises.entries()) {
       await post(`/sessions/detail/${session.id}/exercises`, {
         exercise_id: ex.exercise.id,
@@ -111,7 +119,7 @@ export default function Dashboard() {
 
   const todayName = DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1]
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
-  const trainingDays = activeProgram?.days?.filter(d => !d.is_rest && d.exercises?.length) || []
+  const trainingDays = activeProgram?.days?.filter(d => !d.is_rest && (d.exercises?.length || d.is_cardio)) || []
 
   return (
     <div className="space-y-6">
@@ -243,14 +251,23 @@ export default function Dashboard() {
               {todayPlan.label && (
                 <p className="mb-3 text-sm text-muted-foreground">{todayPlan.label}</p>
               )}
-              {todayPlan.exercises.map((ex, i) => (
-                <div key={i} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2">
-                  <p className="text-sm">{ex.exercise.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {ex.target_sets} sets · {ex.target_reps_min}–{ex.target_reps_max} reps
-                  </p>
+              {todayPlan.is_cardio ? (
+                <div className="rounded-lg bg-blue-900/20 border border-blue-900/30 px-4 py-6 text-center">
+                  <p className="text-lg font-bold text-blue-400">Cardio Day</p>
+                  {todayPlan.target_time && (
+                    <p className="text-sm text-muted-foreground mt-1">{todayPlan.target_time} mins target</p>
+                  )}
                 </div>
-              ))}
+              ) : (
+                todayPlan.exercises.map((ex, i) => (
+                  <div key={i} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2">
+                    <p className="text-sm">{ex.exercise.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {ex.target_sets} sets · {ex.target_reps_min}–{ex.target_reps_max} reps
+                    </p>
+                  </div>
+                ))
+              )}
 
               {lastWeekSession && (
                 <div className="my-4 rounded-lg border border-border bg-secondary/60 p-3">
@@ -294,7 +311,9 @@ export default function Dashboard() {
                       className="flex w-full items-center justify-between rounded-lg bg-secondary px-3 py-2 text-sm transition-colors hover:bg-muted"
                     >
                       <span>{d.label || DAYS[d.day_of_week]}</span>
-                      <span className="text-xs text-muted-foreground">{d.exercises.length} exercises</span>
+                      <span className="text-xs text-muted-foreground">
+                        {d.is_cardio ? `Cardio${d.target_time ? ` (${d.target_time}m)` : ''}` : `${d.exercises.length} exercises`}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -318,7 +337,10 @@ export default function Dashboard() {
             className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40"
           >
             <div>
-              <p className="text-sm font-medium">{s.date}</p>
+              <p className="text-sm font-medium flex items-center gap-2">
+                {s.date}
+                {s.is_cardio && <span className="text-[10px] bg-blue-900/40 text-blue-400 px-1.5 py-0.5 rounded">Cardio</span>}
+              </p>
               {s.notes && <p className="mt-0.5 text-xs text-muted-foreground">{s.notes}</p>}
             </div>
             {s.session_rpe && (

@@ -18,8 +18,8 @@ function matchesFilter(ex, filter) {
   if (filter === 'push' || filter === 'pull' || filter === 'hinge') return ex.movement_pattern === filter
   if (filter === 'legs') return ex.muscle_targets.some(m => m.is_primary && LEG_MUSCLES.has(m.muscle_group?.name))
   if (filter === 'upper') return ex.muscle_targets.some(m => m.is_primary && UPPER_MUSCLES.has(m.muscle_group?.name))
-  // Otherwise it's a muscle-group name: match any target (primary or secondary).
-  return ex.muscle_targets.some(m => m.muscle_group?.name === filter)
+  // Otherwise it's a muscle-group name: match primary targets only to avoid confusion.
+  return ex.muscle_targets.some(m => m.is_primary && m.muscle_group?.name === filter)
 }
 
 const chipClass = (active) =>
@@ -181,26 +181,37 @@ export default function Exercises() {
             key={ex.id}
             className="flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg"
           >
-            <div>
-              <p className="text-sm font-medium">{ex.name}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {ex.movement_pattern} · {ex.equipment}
-                {ex.is_unilateral ? ' · unilateral' : ''}
-                {' · '}
-                {ex.muscle_targets
-                  .filter(m => m.is_primary)
-                  .map(m => m.muscle_group.name)
-                  .join(', ')}
-              </p>
+            <div className="flex items-center gap-4">
+              {ex.image ? (
+                <img src={ex.image} alt={ex.name} className="w-12 h-12 rounded object-cover bg-muted" />
+              ) : (
+                <div className="w-12 h-12 rounded bg-muted flex items-center justify-center">
+                  <span className="text-xs text-muted-foreground">No img</span>
+                </div>
+              )}
+              <div>
+                <p className="text-sm font-medium">{ex.name}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {ex.movement_pattern} · {ex.equipment}
+                  {ex.is_unilateral ? ' · unilateral' : ''}
+                  {' · '}
+                  {ex.muscle_targets
+                    .filter(m => m.is_primary)
+                    .map(m => m.muscle_group.name)
+                    .join(', ')}
+                </p>
+              </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-red-400"
-              onClick={() => handleDelete(ex.id)}
-            >
-              Delete
-            </Button>
+            {ex.is_custom !== false && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-red-400"
+                onClick={() => handleDelete(ex.id)}
+              >
+                Delete
+              </Button>
+            )}
           </div>
         ))}
         {exercises.length === 0 ? (
