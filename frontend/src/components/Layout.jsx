@@ -62,17 +62,7 @@ export default function Layout() {
         ))}
       </aside>
 
-      {/* Mobile top bar. Extra top padding clears the status bar if the webview
-          ever draws edge-to-edge (env() is 0 when it does not). */}
-      <header
-        className="flex items-center gap-2 border-b border-border px-4 py-3 md:hidden"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)' }}
-      >
-        <Logo className="h-7 w-7" />
-        <span className="text-base font-medium">TheGymEssential</span>
-      </header>
-
-      <main className="min-w-0 flex-1 p-4 pb-24 md:p-8 md:pb-8">
+      <main className="min-w-0 flex-1 p-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-24 md:p-8 md:pt-8 md:pb-8">
         {/* Fast fade/slide on route change. Keyed by path so each page re-enters;
             no exit animation keeps navigation snappy. */}
         <motion.div

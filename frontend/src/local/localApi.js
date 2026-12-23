@@ -7,6 +7,7 @@ import {
   e1rm, bestE1rm, doubleProgressionCue, detectPlateau,
   computeSuggestion, pyWeekday, todayLocal,
 } from './analytics.js'
+import { rankSubstitutes } from './substitutions.js'
 
 // Thrown for not-found / bad-request so api/index.js can surface it like an HTTP error.
 class LocalError extends Error {
@@ -35,6 +36,7 @@ async function hydrateExercises(exs) {
     is_unilateral: ex.is_unilateral,
     image: ex.image || null,
     is_custom: ex.is_custom ?? false,
+    movements: ex.movements || [],
     muscle_targets: (byEx[ex.id] || []).map(em => ({
       muscle_group: mgMap[em.muscle_group_id],
       is_primary: em.is_primary,
@@ -206,12 +208,22 @@ const handlers = {
     return hydrateExercises(exs)
   },
   getExercise: async (id) => hydrateExercise(id),
+  exerciseSubstitutes: async (id, query = {}) => {
+    const target = await hydrateExercise(id)
+    const all = await handlers.listExercises()
+    const equip = query.equipment ? query.equipment.split(',') : null
+    return rankSubstitutes(target, all, {
+      availableEquipment: equip,
+      limit: query.limit ? parseInt(query.limit, 10) : 10,
+    })
+  },
   createExercise: async (body) => {
     const exId = uuid()
     await db.exercises.add({
       id: exId, name: body.name, movement_pattern: body.movement_pattern,
       equipment: body.equipment, is_unilateral: body.is_unilateral,
       image: body.image || null, is_custom: true,
+      movements: body.movements || [],
     })
     for (const m of body.muscles || []) {
       await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: m.muscle_group_id, is_primary: m.is_primary })
@@ -554,6 +566,7 @@ const routes = [
   ['GET', /^\/exercises\/?$/, () => handlers.listExercises()],
   ['POST', /^\/exercises\/?$/, (m, body) => handlers.createExercise(body)],
   ['DELETE', /^\/exercises\/([^/]+)$/, (m) => handlers.deleteExercise(m[1])],
+  ['GET', /^\/exercises\/([^/]+)\/substitutes$/, (m, body, query) => handlers.exerciseSubstitutes(m[1], query)],
   ['GET', /^\/exercises\/([^/]+)$/, (m) => handlers.getExercise(m[1])],
 
   ['GET', /^\/sessions\/detail\/([^/]+)$/, (m) => handlers.sessionDetail(m[1])],

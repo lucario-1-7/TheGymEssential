@@ -198,17 +198,15 @@ export default function Session() {
           <ArrowLeft className="h-4 w-4" />
           Back
         </button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-full border-red-900/50 text-red-500 hover:bg-red-950/30 hover:text-red-400"
+        <button
+          className="rounded-full border border-border/80 bg-secondary/80 px-4 py-1.5 text-xs font-semibold text-red-500 transition-all hover:bg-secondary hover:text-red-400"
           onClick={() => {
             setShowEndConfirm(true)
             setEndFlow(null)
           }}
         >
           End session
-        </Button>
+        </button>
       </div>
 
       {showEndConfirm && (
@@ -306,9 +304,12 @@ export default function Session() {
       ) : (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <Button onClick={() => { setShowExercisePicker(s => !s); setSearch('') }}>
+            <button
+              onClick={() => { setShowExercisePicker(s => !s); setSearch('') }}
+              className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+            >
               {showExercisePicker ? 'Cancel' : 'Add exercise'}
-            </Button>
+            </button>
           </div>
 
           {showExercisePicker && (

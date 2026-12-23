@@ -1,6 +1,17 @@
 import Dexie from 'dexie'
 import { MUSCLE_GROUPS, EXERCISES } from './seed.js'
 
+// Exercises removed from the catalog (e.g. cardio doesn't fit the RIR / volume-
+// landmark model). On each seed run we delete them from existing installs —
+// unless they're already referenced by a program or logged session.
+const REMOVED_EXERCISES = new Set([
+  'bicycling', 'bicycling, stationary', 'elliptical trainer',
+  'jogging, treadmill', 'prowler sprint', 'recumbent bike',
+  'rope jumping', 'rowing, stationary', 'running, treadmill',
+  'skating', 'stairmaster', 'step mill',
+  'trail running/walking', 'walking, treadmill',
+])
+
 // On-device store. Runs identically in the browser and inside the Capacitor
 // Android WebView (IndexedDB is available in both), so there's no native plugin.
 export const db = new Dexie('thegymessential')
@@ -42,27 +53,63 @@ export async function ensureSeeded() {
   }
 
   // Exercises: add any missing by name (case-insensitive), with their muscle targets.
-  const have = new Set((await db.exercises.toArray()).map(e => e.name.toLowerCase()))
-  const toAdd = EXERCISES.filter(e => !have.has(e.name.toLowerCase()))
-  if (!toAdd.length) return
+  // Also update existing exercises to ensure they have the latest image path.
+  const existingExercisesArray = await db.exercises.toArray()
+  const haveByName = {}
+  for (const e of existingExercisesArray) {
+    haveByName[e.name.toLowerCase()] = e
+  }
+  
   await db.transaction('rw', db.exercises, db.exerciseMuscles, async () => {
-    for (const e of toAdd) {
-      const exId = uuid()
-      await db.exercises.add({
-        id: exId,
-        name: e.name,
-        movement_pattern: e.movement_pattern,
-        equipment: e.equipment,
-        is_unilateral: e.is_unilateral,
-      })
-      for (const m of e.primary) {
-        if (mgByName[m]) await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: mgByName[m], is_primary: true })
-      }
-      for (const m of e.secondary) {
-        if (mgByName[m]) await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: mgByName[m], is_primary: false })
+    for (const e of EXERCISES) {
+      const existing = haveByName[e.name.toLowerCase()]
+      if (existing) {
+        // If the exercise exists but the image or movements don't match the seed, update it
+        const updates = {}
+        if (existing.image !== e.image) updates.image = e.image
+        if (e.movements && JSON.stringify(existing.movements || []) !== JSON.stringify(e.movements)) {
+          updates.movements = e.movements
+        }
+        if (Object.keys(updates).length > 0) {
+          await db.exercises.update(existing.id, updates)
+        }
+      } else {
+        const exId = uuid()
+        await db.exercises.add({
+          id: exId,
+          name: e.name,
+          movement_pattern: e.movement_pattern,
+          equipment: e.equipment,
+          is_unilateral: e.is_unilateral,
+          image: e.image,
+          movements: e.movements || [],
+        })
+        for (const m of e.primary) {
+          if (mgByName[m]) await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: mgByName[m], is_primary: true })
+        }
+        for (const m of e.secondary) {
+          if (mgByName[m]) await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: mgByName[m], is_primary: false })
+        }
       }
     }
   })
+
+  // Clean up exercises that were removed from the catalog (e.g. cardio).
+  // Only delete if the exercise isn't referenced by any program or session.
+  const toRemove = existingExercisesArray.filter(
+    e => REMOVED_EXERCISES.has(e.name.toLowerCase()) && !e.is_custom
+  )
+  if (toRemove.length) {
+    await db.transaction('rw', db.exercises, db.exerciseMuscles, db.programExercises, db.sessionExercises, async () => {
+      for (const ex of toRemove) {
+        const inProgram = await db.programExercises.where('exercise_id').equals(ex.id).count()
+        const inSession = await db.sessionExercises.where('exercise_id').equals(ex.id).count()
+        if (inProgram || inSession) continue
+        await db.exerciseMuscles.where('exercise_id').equals(ex.id).delete()
+        await db.exercises.delete(ex.id)
+      }
+    })
+  }
 }
 
 // True if the user has logged anything worth backing up. Ignores the static seed
@@ -100,4 +147,7 @@ export async function importAll(dump) {
       if (Array.isArray(rows) && rows.length) await t.bulkAdd(rows)
     }
   })
+  // After a restore, the backup's static catalog (exercises/muscles) might be out
+  // of date compared to the current app version. Re-seed to patch any holes.
+  await ensureSeeded()
 }

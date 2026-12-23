@@ -345,13 +345,12 @@ function ProgramBuilder({ exercises, onSave, initialProgram, onCancel }) {
                 ))}
               </div>
 
-              <Button
-                variant="outline"
-                size="sm"
+              <button
                 onClick={() => setShowExercisePicker(s => !s)}
+                className="rounded-full border border-border/80 bg-secondary/80 px-4 py-1.5 text-xs font-medium text-foreground transition-all hover:bg-secondary"
               >
                 {showExercisePicker ? 'Cancel' : '+ Add exercise'}
-              </Button>
+              </button>
 
               {showExercisePicker && (
                 <ExercisePicker exercises={exercises} onSelect={addExercise} />

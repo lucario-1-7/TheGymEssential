@@ -17,10 +17,8 @@ const VOLUME_PERIODS = [
 
 export default function Dashboard() {
   const USER_ID = useUserId()
-  const [sessions, setSessions] = useState([])
   const [todayPlan, setTodayPlan] = useState(null)
   const [lastWeekSession, setLastWeekSession] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [missedPending, setMissedPending] = useState([])
   const [missedReason, setMissedReason] = useState('')
   const [missedDone, setMissedDone] = useState(false)
@@ -35,7 +33,6 @@ export default function Dashboard() {
     get(`/sessions/${USER_ID}`)
       .then(async data => {
         const allSessions = Array.isArray(data) ? data : []
-        setSessions(allSessions)
 
         const currentDayOfWeek = new Date().getDay()
         const todayStr = new Date().toISOString().split('T')[0]
@@ -52,7 +49,7 @@ export default function Dashboard() {
           } catch(e) {}
         }
       })
-      .finally(() => setLoading(false))
+      .catch(() => {})
 
     get(`/programs/${USER_ID}/today`)
       .then(data => setTodayPlan(data))
@@ -180,60 +177,6 @@ export default function Dashboard() {
         {!activeSessionId && <Button onClick={startSession}>Start session</Button>}
       </div>
 
-      {/* Per-muscle volume tracker — the centerpiece. */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-2">
-          <CardTitle className="text-lg">Volume by muscle</CardTitle>
-          <div className="flex gap-1">
-            {VOLUME_PERIODS.map(p => (
-              <button
-                key={p.key}
-                onClick={() => setVolumePeriod(p.key)}
-                className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                  volumePeriod === p.key ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-accent'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!volume && <p className="text-sm text-muted-foreground">Loading...</p>}
-          {volume && volume.muscles.length === 0 && (
-            <p className="text-sm text-muted-foreground">No sets logged in this period.</p>
-          )}
-          {volume && volume.muscles.length > 0 && (() => {
-            const max = Math.max(...volume.muscles.map(m => m.sets))
-            return (
-              <>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {volume.total_sets} total sets
-                </p>
-                <div className="space-y-3.5">
-                  {volume.muscles.map(m => (
-                    <div key={m.muscle}>
-                      <div className="mb-1.5 flex items-center justify-between text-sm">
-                        <span className="capitalize">{m.muscle}</span>
-                        <span className="tnum text-muted-foreground">{m.sets}</span>
-                      </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                        <motion.div
-                          className="h-full rounded-full bg-primary"
-                          initial={{ width: 0 }}
-                          animate={{ width: max ? `${(m.sets / max) * 100}%` : '0%' }}
-                          transition={{ duration: 0.35, ease: 'easeOut' }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )
-          })()}
-        </CardContent>
-      </Card>
-
       {/* Today's workout plan */}
       <Card>
         <CardHeader className="pb-2">
@@ -323,32 +266,59 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Recent sessions */}
-      <div className="space-y-2">
-        <h3 className="text-sm text-muted-foreground">Recent sessions</h3>
-        {loading && <p className="text-sm text-muted-foreground">Loading...</p>}
-        {!loading && sessions.length === 0 && (
-          <p className="text-sm text-muted-foreground">No sessions yet.</p>
-        )}
-        {sessions.slice(0, 10).map(s => (
-          <div
-            key={s.id}
-            onClick={() => navigate(`/session/${s.id}`)}
-            className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/40"
-          >
-            <div>
-              <p className="text-sm font-medium flex items-center gap-2">
-                {s.date}
-                {s.is_cardio && <span className="text-[10px] bg-blue-900/40 text-blue-400 px-1.5 py-0.5 rounded">Cardio</span>}
-              </p>
-              {s.notes && <p className="mt-0.5 text-xs text-muted-foreground">{s.notes}</p>}
-            </div>
-            {s.session_rpe && (
-              <span className="text-xs text-muted-foreground">RPE {s.session_rpe}</span>
-            )}
+      {/* Per-muscle volume tracker — the centerpiece. */}
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-2">
+          <CardTitle className="text-lg">Volume by muscle</CardTitle>
+          <div className="flex gap-1">
+            {VOLUME_PERIODS.map(p => (
+              <button
+                key={p.key}
+                onClick={() => setVolumePeriod(p.key)}
+                className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
+                  volumePeriod === p.key ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-accent'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {!volume && <p className="text-sm text-muted-foreground">Loading...</p>}
+          {volume && volume.muscles.length === 0 && (
+            <p className="text-sm text-muted-foreground">No sets logged in this period.</p>
+          )}
+          {volume && volume.muscles.length > 0 && (() => {
+            const max = Math.max(...volume.muscles.map(m => m.sets))
+            return (
+              <>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {volume.total_sets} total sets
+                </p>
+                <div className="space-y-3.5">
+                  {volume.muscles.map(m => (
+                    <div key={m.muscle}>
+                      <div className="mb-1.5 flex items-center justify-between text-sm">
+                        <span className="capitalize">{m.muscle}</span>
+                        <span className="tnum text-muted-foreground">{m.sets}</span>
+                      </div>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                        <motion.div
+                          className="h-full rounded-full bg-primary"
+                          initial={{ width: 0 }}
+                          animate={{ width: max ? `${(m.sets / max) * 100}%` : '0%' }}
+                          transition={{ duration: 0.35, ease: 'easeOut' }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )
+          })()}
+        </CardContent>
+      </Card>
     </div>
   )
 }

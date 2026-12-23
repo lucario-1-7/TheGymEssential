@@ -15,6 +15,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/3_4_Sit-Up/0.webp',
+      movements: ['hip:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -25,6 +26,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Ab_Crunch_Machine/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -35,6 +37,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['side delt'],
     image: '/exercises/Ab_Roller/0.webp',
+      movements: ['hip:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -45,6 +48,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'side delt'],
     image: '/exercises/Advanced_Kettlebell_Windmill/0.webp',
+      movements: ['hip:abduction','hip:external rotation','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -55,6 +59,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Air_Bike/0.webp',
+      movements: ['hip:flexion','spine:flexion','spine:rotation'],
     is_custom: false,
   },
   {
@@ -65,6 +70,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Alternate_Hammer_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -75,6 +81,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Alternate_Heel_Touchers/0.webp',
+      movements: ['spine:flexion','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -85,6 +92,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Alternate_Incline_Dumbbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -95,6 +103,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Alternate_Leg_Diagonal_Bound/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -105,6 +114,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Alternating_Cable_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -115,6 +125,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Alternating_Deltoid_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -125,6 +136,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Alternating_Floor_Press/0.webp',
+      movements: ['elbow:extension','shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -135,6 +147,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['biceps', 'calves', 'glutes', 'lats', 'traps'],
     image: '/exercises/Alternating_Hang_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -145,6 +158,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Alternating_Kettlebell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -155,6 +169,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Alternating_Kettlebell_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -165,6 +180,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'biceps', 'chest', 'triceps'],
     image: '/exercises/Alternating_Renegade_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -175,6 +191,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats', 'traps', 'triceps'],
     image: '/exercises/Anti-Gravity_Press/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -185,6 +202,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Arnold_Dumbbell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension','shoulder:external rotation'],
     is_custom: false,
   },
   {
@@ -195,6 +213,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Around_The_Worlds/0.webp',
+      movements: ['shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -205,6 +224,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'glutes', 'hamstrings', 'quads'],
     image: '/exercises/Atlas_Stone_Trainer/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -215,6 +235,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'biceps', 'calves', 'glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Atlas_Stones/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -225,6 +246,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Axle_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','ankle:plantarflexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -235,6 +257,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats', 'triceps'],
     image: '/exercises/Back_Flyes_-_With_Bands/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -245,6 +268,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Backward_Drag/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -255,6 +279,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Backward_Medicine_Ball_Throw/0.webp',
+      movements: ['shoulder:flexion','hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -265,6 +290,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: ['hamstrings', 'quads'],
     image: '/exercises/Balance_Board/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -275,6 +301,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Ball_Leg_Curl/0.webp',
+      movements: ['hip:extension','knee:flexion'],
     is_custom: false,
   },
   {
@@ -285,6 +312,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs'],
     image: '/exercises/Band_Assisted_Pull-Up/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -295,6 +323,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Band_Good_Morning/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -305,6 +334,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Band_Good_Morning_Pull_Through/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -315,6 +345,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats', 'traps'],
     image: '/exercises/Band_Pull_Apart/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -325,6 +356,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Band_Skull_Crusher/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -335,6 +367,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['lats', 'side delt'],
     image: '/exercises/Barbell_Ab_Rollout/0.webp',
+      movements: ['spine:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -345,6 +378,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['lats', 'side delt'],
     image: '/exercises/Barbell_Ab_Rollout_-_On_Knees/0.webp',
+      movements: ['spine:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -355,6 +389,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Barbell_Bench_Press_-_Medium_Grip/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -365,6 +400,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -375,6 +411,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Barbell_Curls_Lying_Against_An_Incline/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -385,6 +422,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['calves', 'glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Barbell_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -395,6 +433,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Barbell_Full_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -405,6 +444,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Barbell_Glute_Bridge/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -415,6 +455,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Barbell_Guillotine_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -425,6 +466,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Barbell_Hack_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -435,6 +477,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Barbell_Hip_Thrust/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -445,6 +488,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -455,6 +499,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest'],
     image: '/exercises/Barbell_Incline_Shoulder_Raise/0.webp',
+      movements: ['scapula:protraction','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -465,6 +510,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Barbell_Lunge/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -475,6 +521,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps', 'lats'],
     image: '/exercises/Barbell_Rear_Delt_Row/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -485,6 +532,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'lats', 'side delt'],
     image: '/exercises/Barbell_Rollout_from_Bench/0.webp',
+      movements: ['hip:extension','shoulder:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -495,6 +543,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Barbell_Seated_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -505,6 +554,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest', 'triceps'],
     image: '/exercises/Barbell_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -515,6 +565,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: [],
     image: '/exercises/Barbell_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -525,6 +576,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['lats'],
     image: '/exercises/Barbell_Shrug_Behind_The_Back/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -535,6 +587,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['lats'],
     image: '/exercises/Barbell_Side_Bend/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -545,6 +598,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings', 'lats'],
     image: '/exercises/Barbell_Side_Split_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -555,6 +609,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Barbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -565,6 +620,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Barbell_Squat_To_A_Bench/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -575,6 +631,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Barbell_Step_Ups/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -585,6 +642,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Barbell_Walking_Lunge/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -595,6 +653,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest'],
     image: '/exercises/Battling_Ropes/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -605,6 +664,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Bear_Crawl_Sled_Drags/0.webp',
+      movements: ['hip:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -615,6 +675,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Bench_Dips/0.webp',
+      movements: ['shoulder:extension','elbow:extension'],
     is_custom: false,
   },
   {
@@ -625,6 +686,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Bench_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -635,6 +697,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Bench_Press_-_Powerlifting/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -645,6 +708,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Bench_Press_-_With_Bands/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -655,6 +719,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Bench_Press_with_Chains/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -665,6 +730,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Bench_Sprint/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -675,6 +741,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Bent-Arm_Barbell_Pullover/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -685,6 +752,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['lats', 'side delt', 'triceps'],
     image: '/exercises/Bent-Arm_Dumbbell_Pullover/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -695,6 +763,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Bent-Knee_Hip_Raise/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -705,6 +774,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Bent_Over_Barbell_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:horizontal adduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -715,6 +785,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -725,6 +796,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats', 'traps'],
     image: '/exercises/Bent_Over_Low-Pulley_Side_Lateral/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -735,6 +807,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'traps'],
     image: '/exercises/Bent_Over_One-Arm_Long_Bar_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -745,6 +818,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Bent_Over_Two-Arm_Long_Bar_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -755,6 +829,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Bent_Over_Two-Dumbbell_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -765,6 +840,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -775,26 +851,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'lats', 'quads', 'side delt', 'triceps'],
     image: '/exercises/Bent_Press/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Bicycling',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Bicycling/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Bicycling, Stationary',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Bicycling_Stationary/0.webp',
+      movements: ['elbow:extension','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -805,6 +862,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Board_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -815,6 +873,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['abs'],
     image: '/exercises/Body-Up/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -825,6 +884,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Body_Tricep_Press/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -835,6 +895,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Bodyweight_Flyes/0.webp',
+      movements: ['shoulder:horizontal adduction','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -845,6 +906,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Bodyweight_Mid_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -855,6 +917,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Bodyweight_Squat/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -865,6 +928,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Bodyweight_Walking_Lunge/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -875,6 +939,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Bosu_Ball_Cable_Crunch_With_Side_Bends/0.webp',
+      movements: ['spine:flexion','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -885,6 +950,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Bottoms_Up/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -895,6 +961,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Box_Jump_Multiple_Response/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -905,6 +972,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Box_Skip/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -915,6 +983,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Box_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -925,6 +994,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Box_Squat_with_Bands/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -935,6 +1005,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Box_Squat_with_Chains/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -945,6 +1016,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Bradford_Rocky_Presses/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -955,6 +1027,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Butt-Ups/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -965,6 +1038,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Butt_Lift_Bridge/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -975,6 +1049,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Butterfly/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -985,6 +1060,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Cable_Chest_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -995,6 +1071,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Cable_Crossover/0.webp',
+      movements: ['shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -1005,6 +1082,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cable_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1015,6 +1093,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings', 'lats'],
     image: '/exercises/Cable_Deadlifts/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -1025,6 +1104,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1035,6 +1115,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: [],
     image: '/exercises/Cable_Hip_Adduction/0.webp',
+      movements: ['hip:adduction'],
     is_custom: false,
   },
   {
@@ -1045,6 +1126,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Cable_Incline_Pushdown/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -1055,6 +1137,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Cable_Incline_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1065,6 +1148,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Cable_Internal_Rotation/0.webp',
+      movements: ['shoulder:internal rotation'],
     is_custom: false,
   },
   {
@@ -1075,6 +1159,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Cable_Iron_Cross/0.webp',
+      movements: ['shoulder:adduction'],
     is_custom: false,
   },
   {
@@ -1085,6 +1170,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cable_Judo_Flip/0.webp',
+      movements: ['spine:rotation','spine:flexion'],
     is_custom: false,
   },
   {
@@ -1095,6 +1181,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Cable_Lying_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1105,6 +1192,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Cable_One_Arm_Tricep_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1115,6 +1203,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Cable_Preacher_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1125,6 +1214,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Cable_Rear_Delt_Fly/0.webp',
+      movements: ['shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -1135,6 +1225,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cable_Reverse_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1145,6 +1236,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Cable_Rope_Overhead_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1155,6 +1247,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps', 'lats'],
     image: '/exercises/Cable_Rope_Rear-Delt_Rows/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1165,6 +1258,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cable_Russian_Twists/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -1175,6 +1269,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cable_Seated_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1185,6 +1280,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats', 'traps'],
     image: '/exercises/Cable_Seated_Lateral_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -1195,6 +1291,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Cable_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1205,6 +1302,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: [],
     image: '/exercises/Cable_Shrugs/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -1215,6 +1313,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: [],
     image: '/exercises/Calf-Machine_Shoulder_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -1225,6 +1324,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Calf_Press/0.webp',
+      movements: ['ankle:plantarflexion','knee:extension'],
     is_custom: false,
   },
   {
@@ -1235,6 +1335,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Calf_Press_On_The_Leg_Press_Machine/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1245,6 +1346,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Calf_Raise_On_A_Dumbbell/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1255,6 +1357,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Calf_Raises_-_With_Bands/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1265,6 +1368,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/Car_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -1275,6 +1379,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Car_Drivers/0.webp',
+      movements: ['shoulder:internal rotation','shoulder:external rotation'],
     is_custom: false,
   },
   {
@@ -1285,6 +1390,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'chest', 'side delt'],
     image: '/exercises/Catch_and_Overhead_Throw/0.webp',
+      movements: ['shoulder:extension','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1295,6 +1401,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Chain_Handle_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1305,6 +1412,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Chain_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1315,6 +1423,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Chair_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -1325,6 +1434,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Chest_Push_from_3_point_stance/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1335,6 +1445,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Chest_Push_multiple_response/0.webp',
+      movements: ['hip:extension','elbow:extension','shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -1345,6 +1456,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Chest_Push_single_response/0.webp',
+      movements: ['hip:extension','elbow:extension','shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -1355,6 +1467,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Chest_Push_with_Run_Release/0.webp',
+      movements: ['hip:extension','elbow:extension','shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -1365,6 +1478,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Chin-Up/0.webp',
+      movements: ['elbow:flexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -1375,6 +1489,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['glutes', 'hamstrings', 'lats', 'traps', 'triceps'],
     image: '/exercises/Circus_Bell/0.webp',
+      movements: ['hip:extension','knee:extension','elbow:extension','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -1385,6 +1500,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1395,6 +1511,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Clean_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1405,6 +1522,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/Clean_Pull/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1415,6 +1533,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['side delt'],
     image: '/exercises/Clean_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -1425,6 +1544,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'glutes', 'hamstrings', 'lats', 'quads', 'traps', 'triceps'],
     image: '/exercises/Clean_and_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1435,6 +1555,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings', 'lats', 'quads', 'traps', 'triceps'],
     image: '/exercises/Clean_and_Press/0.webp',
+      movements: ['knee:extension','hip:extension','ankle:plantarflexion','scapula:elevation','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1445,6 +1566,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt', 'traps'],
     image: '/exercises/Clean_from_Blocks/0.webp',
+      movements: ['knee:extension','hip:extension','ankle:plantarflexion','scapula:elevation','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1455,6 +1577,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Clock_Push-Up/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1465,6 +1588,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Close-Grip_Barbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1475,6 +1599,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Close-Grip_Dumbbell_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1485,6 +1610,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Close-Grip_EZ-Bar_Curl_with_Band/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1495,6 +1621,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Close-Grip_EZ-Bar_Press/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1505,6 +1632,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Close-Grip_EZ_Bar_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1515,6 +1643,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Close-Grip_Front_Lat_Pulldown/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1525,6 +1654,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['abs', 'chest', 'side delt'],
     image: '/exercises/Close-Grip_Push-Up_off_of_a_Dumbbell/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1535,6 +1665,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Close-Grip_Standing_Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1545,6 +1676,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cocoons/0.webp',
+      movements: ['hip:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -1555,6 +1687,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'biceps', 'calves', 'lats', 'side delt', 'traps'],
     image: '/exercises/Conans_Wheel/0.webp',
+    movements: ['hip:extension', 'knee:extension', 'ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1565,6 +1698,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Concentration_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1575,6 +1709,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Cross-Body_Crunch/0.webp',
+      movements: ['spine:flexion','hip:flexion'],
     is_custom: false,
   },
   {
@@ -1585,6 +1720,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Cross_Body_Hammer_Curl/0.webp',
+      movements: ['shoulder:flexion','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1595,6 +1731,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Cross_Over_-_With_Bands/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -1605,6 +1742,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Crucifix/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -1615,6 +1753,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Crunch_-_Hands_Overhead/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1625,6 +1764,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Crunch_-_Legs_On_Exercise_Ball/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1635,6 +1775,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Crunches/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1645,6 +1786,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Cuban_Press/0.webp',
+      movements: ['shoulder:external rotation','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1655,6 +1797,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Dead_Bug/0.webp',
+      movements: ['hip:extension','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -1665,6 +1808,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Deadlift_with_Bands/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -1675,6 +1819,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Deadlift_with_Chains/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -1685,6 +1830,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Decline_Barbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1695,6 +1841,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Decline_Close-Grip_Bench_To_Skull_Crusher/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1705,6 +1852,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Decline_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1715,6 +1863,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Decline_Dumbbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1725,6 +1874,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Decline_Dumbbell_Flyes/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -1735,6 +1885,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Decline_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1745,6 +1896,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Decline_EZ_Bar_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -1755,6 +1907,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Decline_Oblique_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -1765,6 +1918,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Decline_Push-Up/0.webp',
+      movements: ['elbow:extension','shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -1775,6 +1929,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Decline_Reverse_Crunch/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -1785,6 +1940,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Decline_Smith_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -1795,6 +1951,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Deficit_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -1805,6 +1962,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Depth_Jump_Leap/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1815,6 +1973,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Dip_Machine/0.webp',
+      movements: ['elbow:extension','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -1825,6 +1984,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Dips_-_Chest_Version/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1835,6 +1995,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Dips_-_Triceps_Version/0.webp',
+      movements: ['elbow:extension','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -1845,6 +2006,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Donkey_Calf_Raises/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1855,6 +2017,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['biceps', 'calves', 'glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Double_Kettlebell_Alternating_Hang_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -1865,6 +2028,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/Double_Kettlebell_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -1875,6 +2039,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/Double_Kettlebell_Push_Press/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -1885,6 +2050,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['glutes', 'hamstrings', 'quads'],
     image: '/exercises/Double_Kettlebell_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -1895,6 +2061,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Double_Kettlebell_Windmill/0.webp',
+      movements: ['hip:abduction','spine:lateral flexion','shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -1905,6 +2072,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Double_Leg_Butt_Kick/0.webp',
+      movements: ['hip:extension','knee:extension','knee:flexion'],
     is_custom: false,
   },
   {
@@ -1915,6 +2083,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['abs', 'hamstrings'],
     image: '/exercises/Downward_Facing_Balance/0.webp',
+      movements: ['elbow:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -1925,6 +2094,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Drag_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1935,6 +2105,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Drop_Push/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1945,6 +2116,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Dumbbell_Alternate_Bicep_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1955,6 +2127,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Dumbbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1965,6 +2138,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -1975,6 +2149,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Dumbbell_Bicep_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -1985,6 +2160,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Dumbbell_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -1995,6 +2171,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Dumbbell_Floor_Press/0.webp',
+      movements: ['elbow:extension','shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -2005,6 +2182,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Dumbbell_Flyes/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -2015,6 +2193,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Dumbbell_Incline_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -2025,6 +2204,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Dumbbell_Incline_Shoulder_Raise/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -2035,6 +2215,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Dumbbell_Lunges/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2045,6 +2226,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats'],
     image: '/exercises/Dumbbell_Lying_One-Arm_Rear_Lateral_Raise/0.webp',
+      movements: ['shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -2055,6 +2237,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Dumbbell_Lying_Rear_Lateral_Raise/0.webp',
+      movements: ['shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -2065,6 +2248,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Dumbbell_One-Arm_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2075,6 +2259,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Dumbbell_One-Arm_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -2085,6 +2270,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps', 'traps'],
     image: '/exercises/Dumbbell_One-Arm_Upright_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -2095,6 +2281,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Dumbbell_Prone_Incline_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2105,6 +2292,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps'],
     image: '/exercises/Dumbbell_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -2115,6 +2303,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Dumbbell_Rear_Lunge/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2125,6 +2314,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Dumbbell_Scaption/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2135,6 +2325,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Dumbbell_Seated_Box_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2145,6 +2336,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2155,6 +2347,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Dumbbell_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2165,6 +2358,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: [],
     image: '/exercises/Dumbbell_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -2175,6 +2369,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Dumbbell_Side_Bend/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -2185,6 +2380,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Dumbbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2195,6 +2391,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Dumbbell_Squat_To_A_Bench/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2205,6 +2402,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Dumbbell_Step_Ups/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2215,6 +2413,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Dumbbell_Tricep_Extension_-Pronated_Grip/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -2225,6 +2424,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/EZ-Bar_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2235,6 +2435,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/EZ-Bar_Skullcrusher/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -2245,6 +2446,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Elbow_to_Knee/0.webp',
+      movements: ['spine:flexion','spine:rotation'],
     is_custom: false,
   },
   {
@@ -2255,6 +2457,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Elevated_Back_Lunge/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2265,16 +2468,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['traps'],
     image: '/exercises/Elevated_Cable_Rows/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Elliptical Trainer',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Elliptical_Trainer/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -2285,6 +2479,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Exercise_Ball_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -2295,6 +2490,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Exercise_Ball_Pull-In/0.webp',
+      movements: ['hip:flexion','knee:flexion'],
     is_custom: false,
   },
   {
@@ -2305,6 +2501,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Extended_Range_One-Arm_Kettlebell_Floor_Press/0.webp',
+      movements: ['shoulder:adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2315,6 +2512,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/External_Rotation/0.webp',
+      movements: ['shoulder:external rotation'],
     is_custom: false,
   },
   {
@@ -2325,6 +2523,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/External_Rotation_with_Band/0.webp',
+      movements: ['shoulder:external rotation'],
     is_custom: false,
   },
   {
@@ -2335,6 +2534,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/External_Rotation_with_Cable/0.webp',
+      movements: ['shoulder:external rotation'],
     is_custom: false,
   },
   {
@@ -2345,6 +2545,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['lats'],
     image: '/exercises/Face_Pull/0.webp',
+      movements: ['shoulder:horizontal abduction','shoulder:external rotation','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -2355,6 +2556,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Fast_Skipping/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2365,6 +2567,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Flat_Bench_Cable_Flyes/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -2375,6 +2578,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Flat_Bench_Leg_Pull-In/0.webp',
+      movements: ['hip:flexion','knee:flexion'],
     is_custom: false,
   },
   {
@@ -2385,6 +2589,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Flat_Bench_Lying_Leg_Raise/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -2395,6 +2600,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Flexor_Incline_Dumbbell_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2405,6 +2611,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Floor_Glute-Ham_Raise/0.webp',
+      movements: ['knee:extension'],
     is_custom: false,
   },
   {
@@ -2415,6 +2622,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Floor_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2425,6 +2633,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Floor_Press_with_Chains/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2435,6 +2644,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Flutter_Kicks/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -2445,6 +2655,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['calves', 'glutes', 'hamstrings', 'quads', 'side delt', 'triceps'],
     image: '/exercises/Forward_Drag_with_Press/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2455,6 +2666,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings'],
     image: '/exercises/Frankenstein_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2465,6 +2677,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Freehand_Jump_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2475,6 +2688,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Frog_Sit-Ups/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -2485,6 +2699,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Front_Barbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2495,6 +2710,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Front_Barbell_Squat_To_A_Bench/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2505,6 +2721,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Front_Box_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2515,6 +2732,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Front_Cable_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2525,6 +2743,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Front_Cone_Hops_or_hurdle_hops/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2535,6 +2754,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Front_Dumbbell_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2545,6 +2765,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Front_Incline_Dumbbell_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2555,6 +2776,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Front_Plate_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2565,6 +2787,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['lats', 'side delt', 'triceps'],
     image: '/exercises/Front_Raise_And_Pullover/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2575,6 +2798,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'glutes', 'hamstrings'],
     image: '/exercises/Front_Squat_Clean_Grip/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2585,6 +2809,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Front_Squats_With_Two_Kettlebells/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2595,6 +2820,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Front_Two-Dumbbell_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -2605,6 +2831,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Full_Range-Of-Motion_Lat_Pulldown/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2615,6 +2842,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Gironda_Sternum_Chins/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2625,6 +2853,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Glute_Ham_Raise/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -2635,6 +2864,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Glute_Kickback/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -2645,6 +2875,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt'],
     image: '/exercises/Goblet_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2655,6 +2886,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['abs', 'glutes', 'lats'],
     image: '/exercises/Good_Morning/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -2665,6 +2897,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['abs', 'glutes', 'lats'],
     image: '/exercises/Good_Morning_off_Pins/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -2675,6 +2908,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['biceps', 'lats'],
     image: '/exercises/Gorilla_Chin_Crunch/0.webp',
+      movements: ['elbow:flexion','hip:flexion'],
     is_custom: false,
   },
   {
@@ -2685,6 +2919,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Hack_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2695,6 +2930,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Hammer_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2705,6 +2941,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Hammer_Grip_Incline_DB_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2715,6 +2952,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Handstand_Push-Ups/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2725,6 +2963,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps'],
     image: '/exercises/Hang_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2735,6 +2974,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps'],
     image: '/exercises/Hang_Clean_-_Below_the_Knees/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2745,6 +2985,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['abs', 'calves', 'glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Hang_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -2755,6 +2996,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['abs', 'calves', 'glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Hang_Snatch_-_Below_Knees/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -2765,6 +3007,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['abs', 'glutes', 'lats'],
     image: '/exercises/Hanging_Bar_Good_Morning/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -2775,6 +3018,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Hanging_Leg_Raise/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -2785,6 +3029,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Hanging_Pike/0.webp',
+      movements: ['hip:flexion','knee:extension'],
     is_custom: false,
   },
   {
@@ -2795,6 +3040,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Heaving_Snatch_Balance/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2805,6 +3051,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Heavy_Bag_Thrust/0.webp',
+      movements: ['shoulder:flexion','elbow:extension','spine:rotation'],
     is_custom: false,
   },
   {
@@ -2815,6 +3062,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/High_Cable_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2825,6 +3073,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Hip_Extension_with_Bands/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -2835,6 +3084,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: [],
     image: '/exercises/Hip_Flexion_with_Band/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -2845,6 +3095,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Hip_Lift_with_Band/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -2855,6 +3106,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Hurdle_Hops/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -2865,6 +3117,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Hyperextensions_Back_Extensions/0.webp',
+      movements: ['spine:extension'],
     is_custom: false,
   },
   {
@@ -2875,6 +3128,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.webp',
+      movements: ['spine:extension'],
     is_custom: false,
   },
   {
@@ -2885,6 +3139,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Incline_Barbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -2895,6 +3150,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['side delt'],
     image: '/exercises/Incline_Bench_Pull/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -2905,6 +3161,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Incline_Cable_Chest_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2915,6 +3172,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Incline_Cable_Flye/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -2925,6 +3183,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Incline_Dumbbell_Bench_With_Palms_Facing_In/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2935,6 +3194,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Incline_Dumbbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2945,6 +3205,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Incline_Dumbbell_Flyes/0.webp',
+      movements: ['shoulder:horizontal adduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -2955,6 +3216,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Incline_Dumbbell_Flyes_-_With_A_Twist/0.webp',
+      movements: ['shoulder:horizontal adduction','scapula:retraction','shoulder:internal rotation'],
     is_custom: false,
   },
   {
@@ -2965,6 +3227,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Incline_Dumbbell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -2975,6 +3238,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Incline_Hammer_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -2985,6 +3249,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Incline_Inner_Biceps_Curl/0.webp',
+      movements: ['elbow:flexion','shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -2995,6 +3260,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Incline_Push-Up/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3005,6 +3271,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Incline_Push-Up_Close-Grip/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3015,6 +3282,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Incline_Push-Up_Depth_Jump/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3025,6 +3293,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Incline_Push-Up_Medium/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3035,6 +3304,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Incline_Push-Up_Reverse_Grip/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3045,6 +3315,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Incline_Push-Up_Wide/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3055,6 +3326,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Internal_Rotation_with_Band/0.webp',
+      movements: ['shoulder:internal rotation'],
     is_custom: false,
   },
   {
@@ -3065,6 +3337,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Inverted_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3075,6 +3348,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Inverted_Row_with_Straps/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3085,6 +3359,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest', 'glutes', 'hamstrings', 'lats', 'quads', 'traps'],
     image: '/exercises/Iron_Cross/0.webp',
+      movements: ['shoulder:abduction','elbow:extension','scapula:depression'],
     is_custom: false,
   },
   {
@@ -3095,6 +3370,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Isometric_Chest_Squeezes/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -3105,6 +3381,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Isometric_Wipers/0.webp',
+      movements: ['elbow:extension','shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -3115,6 +3392,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/JM_Press/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3125,6 +3403,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Jackknife_Sit-Up/0.webp',
+      movements: ['spine:flexion','hip:flexion'],
     is_custom: false,
   },
   {
@@ -3135,6 +3414,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Janda_Sit-Up/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -3145,6 +3425,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/Jefferson_Squats/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3155,6 +3436,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['glutes', 'hamstrings', 'quads', 'triceps'],
     image: '/exercises/Jerk_Balance/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3165,16 +3447,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves'],
     image: '/exercises/Jerk_Dip_Squat/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Jogging, Treadmill',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['glutes', 'hamstrings'],
-    image: '/exercises/Jogging_Treadmill/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3185,6 +3458,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'biceps', 'calves', 'glutes', 'hamstrings', 'quads', 'side delt', 'traps'],
     image: '/exercises/Keg_Load/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3195,6 +3469,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Kettlebell_Arnold_Press/0.webp',
+      movements: ['shoulder:flexion','shoulder:external rotation','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3205,6 +3480,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Kettlebell_Dead_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -3215,6 +3491,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['hamstrings', 'side delt'],
     image: '/exercises/Kettlebell_Figure_8/0.webp',
+      movements: ['hip:flexion','hip:extension'],
     is_custom: false,
   },
   {
@@ -3225,6 +3502,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'side delt', 'traps'],
     image: '/exercises/Kettlebell_Hang_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -3235,6 +3513,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Kettlebell_One-Legged_Deadlift/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -3245,6 +3524,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'side delt'],
     image: '/exercises/Kettlebell_Pass_Between_The_Legs/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -3255,6 +3535,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs'],
     image: '/exercises/Kettlebell_Pirate_Ships/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -3265,6 +3546,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt'],
     image: '/exercises/Kettlebell_Pistol_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -3275,6 +3557,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Kettlebell_Seated_Press/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -3285,6 +3568,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Kettlebell_Seesaw_Press/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -3295,6 +3579,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['glutes', 'hamstrings', 'quads', 'side delt'],
     image: '/exercises/Kettlebell_Sumo_High_Pull/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:horizontal abduction'],
     is_custom: false,
   },
   {
@@ -3305,6 +3590,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['quads', 'triceps'],
     image: '/exercises/Kettlebell_Thruster/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3315,6 +3601,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'hamstrings', 'quads', 'triceps'],
     image: '/exercises/Kettlebell_Turkish_Get-Up_Lunge_style/0.webp',
+      movements: ['hip:extension','knee:extension','elbow:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -3325,6 +3612,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'calves', 'hamstrings', 'quads', 'triceps'],
     image: '/exercises/Kettlebell_Turkish_Get-Up_Squat_style/0.webp',
+      movements: ['hip:extension','knee:extension','elbow:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -3335,6 +3623,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Kettlebell_Windmill/0.webp',
+      movements: ['hip:abduction','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -3345,6 +3634,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'biceps', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Kipping_Muscle_Up/0.webp',
+      movements: ['shoulder:flexion','elbow:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3355,6 +3645,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -3365,6 +3656,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Knee_Tuck_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','hip:flexion','knee:flexion'],
     is_custom: false,
   },
   {
@@ -3375,6 +3667,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs'],
     image: '/exercises/Kneeling_Arm_Drill/0.webp',
+      movements: ['shoulder:flexion','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -3385,6 +3678,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists/0.webp',
+      movements: ['spine:flexion','spine:rotation'],
     is_custom: false,
   },
   {
@@ -3395,6 +3689,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Kneeling_Cable_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3405,6 +3700,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Kneeling_High_Pulley_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3415,6 +3711,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['calves', 'hamstrings', 'quads'],
     image: '/exercises/Kneeling_Jump_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3425,6 +3722,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Kneeling_Single-Arm_High_Pulley_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3435,6 +3733,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['abs', 'hamstrings', 'lats'],
     image: '/exercises/Kneeling_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -3445,6 +3744,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'lats', 'side delt'],
     image: '/exercises/Landmine_180s/0.webp',
+    movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -3455,6 +3755,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'calves', 'chest', 'hamstrings', 'quads', 'triceps'],
     image: '/exercises/Landmine_Linear_Jammer/0.webp',
+      movements: ['hip:flexion','knee:flexion','ankle:dorsiflexion'],
     is_custom: false,
   },
   {
@@ -3465,6 +3766,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Lateral_Raise_-_With_Bands/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -3475,6 +3777,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Leg-Over_Floor_Press/0.webp',
+      movements: ['elbow:extension','shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -3485,6 +3788,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: [],
     image: '/exercises/Leg_Extensions/0.webp',
+      movements: ['knee:extension'],
     is_custom: false,
   },
   {
@@ -3495,6 +3799,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Leg_Lift/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -3505,6 +3810,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Leg_Press/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -3515,6 +3821,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Leg_Pull-In/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -3525,6 +3832,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Leverage_Chest_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3535,6 +3843,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Leverage_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -3545,6 +3854,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Leverage_Decline_Chest_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3555,6 +3865,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Leverage_High_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3565,6 +3876,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Leverage_Incline_Chest_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3575,6 +3887,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Leverage_Iso_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3585,6 +3898,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Leverage_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3595,6 +3909,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: [],
     image: '/exercises/Leverage_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -3605,6 +3920,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'quads'],
     image: '/exercises/Linear_3-Part_Start_Technique/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3615,6 +3931,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Linear_Acceleration_Wall_Drill/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -3625,6 +3942,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Linear_Depth_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3635,6 +3953,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'chest', 'glutes', 'hamstrings', 'lats', 'quads', 'traps', 'triceps'],
     image: '/exercises/Log_Lift/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3645,6 +3964,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/London_Bridges/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3655,6 +3975,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt'],
     image: '/exercises/Low_Cable_Crossover/0.webp',
+      movements: ['shoulder:flexion','shoulder:horizontal adduction','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3665,6 +3986,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Low_Cable_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3675,6 +3997,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps', 'lats', 'traps'],
     image: '/exercises/Low_Pulley_Row_To_Neck/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3685,6 +4008,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'quads'],
     image: '/exercises/Lunge_Pass_Through/0.webp',
+      movements: ['hip:flexion','knee:flexion','ankle:dorsiflexion'],
     is_custom: false,
   },
   {
@@ -3695,6 +4019,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Lunge_Sprint/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3705,6 +4030,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Lying_Cable_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3715,6 +4041,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'traps'],
     image: '/exercises/Lying_Cambered_Barbell_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3725,6 +4052,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Lying_Close-Grip_Bar_Curl_On_High_Pulley/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3735,6 +4063,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3745,6 +4074,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Lying_Close-Grip_Barbell_Triceps_Press_To_Chin/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3755,6 +4085,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Lying_Dumbbell_Tricep_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3765,6 +4096,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Lying_High_Bench_Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3775,6 +4107,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: [],
     image: '/exercises/Lying_Leg_Curls/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -3785,6 +4118,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Lying_Machine_Squat/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -3795,6 +4129,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Lying_One-Arm_Lateral_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -3805,6 +4140,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Lying_Rear_Delt_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -3815,6 +4151,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Lying_Supine_Dumbbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3825,6 +4162,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Lying_T-Bar_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3835,6 +4173,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Lying_Triceps_Press/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3845,6 +4184,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Machine_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -3855,6 +4195,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Machine_Bicep_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3865,6 +4206,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Machine_Preacher_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -3875,6 +4217,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Machine_Shoulder_Military_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3885,6 +4228,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Machine_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -3895,6 +4239,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Medicine_Ball_Chest_Pass/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3905,6 +4250,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['side delt'],
     image: '/exercises/Medicine_Ball_Full_Twist/0.webp',
+      movements: ['spine:rotation','hip:internal rotation'],
     is_custom: false,
   },
   {
@@ -3915,6 +4261,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'hamstrings', 'quads'],
     image: '/exercises/Medicine_Ball_Scoop_Throw/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -3925,6 +4272,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Middle_Back_Shrug/0.webp',
+      movements: ['scapula:retraction'],
     is_custom: false,
   },
   {
@@ -3935,6 +4283,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Mixed_Grip_Chin/0.webp',
+      movements: ['elbow:flexion','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -3945,6 +4294,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['chest', 'hamstrings', 'side delt'],
     image: '/exercises/Mountain_Climbers/0.webp',
+      movements: ['hip:flexion','hip:extension','knee:flexion','knee:extension'],
     is_custom: false,
   },
   {
@@ -3955,6 +4305,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'quads'],
     image: '/exercises/Moving_Claw_Series/0.webp',
+      movements: ['hip:extension','knee:flexion'],
     is_custom: false,
   },
   {
@@ -3965,6 +4316,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'side delt', 'triceps'],
     image: '/exercises/Muscle_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3975,6 +4327,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['abs', 'biceps', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Muscle_Up/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:protraction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -3985,6 +4338,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Narrow_Stance_Hack_Squats/0.webp',
+      movements: ['knee:extension','hip:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -3995,6 +4349,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Narrow_Stance_Leg_Press/0.webp',
+      movements: ['knee:extension','hip:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4005,6 +4360,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Narrow_Stance_Squats/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4015,6 +4371,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats'],
     image: '/exercises/Natural_Glute_Ham_Raise/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -4025,6 +4382,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Neck_Press/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4035,6 +4393,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Oblique_Crunches/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -4045,6 +4404,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Oblique_Crunches_-_On_The_Floor/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -4055,6 +4415,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Olympic_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4065,6 +4426,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/One-Arm_Dumbbell_Row/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4075,6 +4437,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/0.webp',
+      movements: ['shoulder:horizontal adduction'],
     is_custom: false,
   },
   {
@@ -4085,6 +4448,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/One-Arm_High-Pulley_Cable_Side_Bends/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -4095,6 +4459,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/One-Arm_Incline_Lateral_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -4105,6 +4470,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'side delt', 'traps'],
     image: '/exercises/One-Arm_Kettlebell_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4115,6 +4481,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/One-Arm_Kettlebell_Clean_and_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4125,6 +4492,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['triceps'],
     image: '/exercises/One-Arm_Kettlebell_Floor_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4135,6 +4503,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/One-Arm_Kettlebell_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4145,6 +4514,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/One-Arm_Kettlebell_Military_Press_To_The_Side/0.webp',
+      movements: ['shoulder:abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4155,6 +4525,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/One-Arm_Kettlebell_Para_Press/0.webp',
+      movements: ['shoulder:abduction','shoulder:external rotation','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4165,6 +4536,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/One-Arm_Kettlebell_Push_Press/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4175,6 +4547,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/One-Arm_Kettlebell_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4185,6 +4558,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'traps', 'triceps'],
     image: '/exercises/One-Arm_Kettlebell_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4195,6 +4569,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['glutes', 'hamstrings', 'quads', 'triceps'],
     image: '/exercises/One-Arm_Kettlebell_Split_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4205,6 +4580,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['hamstrings', 'quads'],
     image: '/exercises/One-Arm_Kettlebell_Split_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4215,6 +4591,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'side delt'],
     image: '/exercises/One-Arm_Kettlebell_Swings/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4225,6 +4602,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/One-Arm_Long_Bar_Row/0.webp',
+      movements: ['elbow:flexion','shoulder:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4235,6 +4613,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['lats', 'side delt'],
     image: '/exercises/One-Arm_Medicine_Ball_Slam/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -4245,6 +4624,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'side delt'],
     image: '/exercises/One-Arm_Open_Palm_Kettlebell_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4255,6 +4635,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt'],
     image: '/exercises/One-Arm_Overhead_Kettlebell_Squats/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4265,6 +4646,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/One-Arm_Side_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4275,6 +4657,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/One-Arm_Side_Laterals/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -4285,6 +4668,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/One-Legged_Cable_Kickback/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -4295,6 +4679,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/One_Arm_Chin-Up/0.webp',
+      movements: ['elbow:flexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4305,6 +4690,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/One_Arm_Dumbbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4315,6 +4701,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/One_Arm_Dumbbell_Preacher_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4325,6 +4712,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/One_Arm_Floor_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4335,6 +4723,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/One_Arm_Lat_Pulldown/0.webp',
+      movements: ['shoulder:extension','shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4345,6 +4734,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/One_Arm_Pronated_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -4355,6 +4745,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/One_Arm_Supinated_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -4365,6 +4756,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/One_Leg_Barbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4375,6 +4767,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'side delt'],
     image: '/exercises/Open_Palm_Kettlebell_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4385,6 +4778,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Otis-Up/0.webp',
+      movements: ['hip:flexion','spine:flexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4395,6 +4789,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Overhead_Cable_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4405,6 +4800,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Overhead_Slam/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4415,6 +4811,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'triceps'],
     image: '/exercises/Overhead_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4425,6 +4822,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Pallof_Press/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4435,6 +4833,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Pallof_Press_With_Rotation/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:extension','spine:rotation'],
     is_custom: false,
   },
   {
@@ -4445,6 +4844,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Parallel_Bar_Dip/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -4455,6 +4855,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Physioball_Hip_Bridge/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -4465,6 +4866,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Pin_Presses/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4475,6 +4877,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Plank/0.webp',
+      movements: ['spine:extension'],
     is_custom: false,
   },
   {
@@ -4485,6 +4888,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Plate_Twist/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -4495,6 +4899,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes'],
     image: '/exercises/Platform_Hamstring_Slides/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -4505,6 +4910,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings'],
     image: '/exercises/Plie_Dumbbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4515,6 +4921,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Plyo_Kettlebell_Pushups/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4525,6 +4932,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Plyo_Push-up/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4535,6 +4943,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Power_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4545,6 +4954,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['quads'],
     image: '/exercises/Power_Clean_from_Blocks/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4555,6 +4965,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Power_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:extension','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4565,6 +4976,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Power_Partials/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -4575,6 +4987,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Power_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -4585,6 +4998,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Power_Snatch_from_Blocks/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -4595,6 +5009,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Power_Stairs/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4605,6 +5020,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Preacher_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4615,6 +5031,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Preacher_Hammer_Dumbbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4625,6 +5042,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Press_Sit-Up/0.webp',
+      movements: ['spine:flexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4635,16 +5053,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: [],
     image: '/exercises/Prone_Manual_Hamstring/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Prowler Sprint',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['hamstrings'],
-    secondary: ['calves', 'chest', 'glutes', 'quads', 'side delt'],
-    image: '/exercises/Prowler_Sprint/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -4655,6 +5064,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings', 'lats'],
     image: '/exercises/Pull_Through/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -4665,6 +5075,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Pullups/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion','scapula:depression','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4675,6 +5086,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Push-Up_Wide/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4685,6 +5097,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Push-Ups_-_Close_Triceps_Position/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4695,6 +5108,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Push-Ups_With_Feet_Elevated/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4705,6 +5119,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Push-Ups_With_Feet_On_An_Exercise_Ball/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4715,6 +5130,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['quads', 'triceps'],
     image: '/exercises/Push_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension','hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4725,6 +5141,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/Push_Press_-_Behind_the_Neck/0.webp',
+      movements: ['shoulder:extension','elbow:extension','hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4735,6 +5152,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['abs', 'side delt', 'triceps'],
     image: '/exercises/Push_Up_to_Side_Plank/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction','spine:rotation','shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -4745,6 +5163,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Pushups/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4755,6 +5174,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Pushups_Close_and_Wide_Hand_Positions/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4765,6 +5185,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Quick_Leap/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4775,6 +5196,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Rack_Delivery/0.webp',
+      movements: ['shoulder:internal rotation','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -4785,6 +5207,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'quads', 'traps'],
     image: '/exercises/Rack_Pull_with_Bands/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4795,16 +5218,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings', 'traps'],
     image: '/exercises/Rack_Pulls/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Recumbent Bike',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Recumbent_Bike/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -4815,6 +5229,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest', 'triceps'],
     image: '/exercises/Return_Push_from_Stance/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -4825,6 +5240,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Reverse_Band_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4835,6 +5251,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Reverse_Band_Box_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4845,6 +5262,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['calves', 'glutes', 'hamstrings', 'quads'],
     image: '/exercises/Reverse_Band_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4855,6 +5273,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Reverse_Band_Power_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4865,6 +5284,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Reverse_Band_Sumo_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -4875,6 +5295,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Reverse_Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4885,6 +5306,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Reverse_Barbell_Preacher_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4895,6 +5317,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Reverse_Cable_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4905,6 +5328,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Reverse_Crunch/0.webp',
+      movements: ['hip:flexion','knee:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -4915,6 +5339,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Reverse_Flyes/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4925,6 +5350,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Reverse_Flyes_With_External_Rotation/0.webp',
+      movements: ['shoulder:horizontal abduction','shoulder:external rotation','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4935,6 +5361,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Reverse_Grip_Bent-Over_Rows/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4945,6 +5372,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Reverse_Grip_Triceps_Pushdown/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -4955,6 +5383,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes'],
     image: '/exercises/Reverse_Hyperextension/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -4965,6 +5394,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Reverse_Machine_Flyes/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -4975,6 +5405,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Reverse_Plate_Curls/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -4985,6 +5416,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Reverse_Triceps_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -4995,6 +5427,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/Rickshaw_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -5005,6 +5438,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Ring_Dips/0.webp',
+      movements: ['shoulder:extension','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5015,6 +5449,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Rocket_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5025,6 +5460,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Rocking_Standing_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5035,6 +5471,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Rocky_Pull-Ups_Pulldowns/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5045,6 +5482,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats'],
     image: '/exercises/Romanian_Deadlift/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -5055,6 +5493,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'traps'],
     image: '/exercises/Romanian_Deadlift_from_Deficit/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -5065,6 +5504,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Rope_Climb/0.webp',
+      movements: ['shoulder:flexion','elbow:flexion','hip:flexion','knee:flexion'],
     is_custom: false,
   },
   {
@@ -5075,16 +5515,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Rope_Crunch/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Rope Jumping',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'hamstrings'],
-    image: '/exercises/Rope_Jumping/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -5095,26 +5526,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Rope_Straight-Arm_Pulldown/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Rowing, Stationary',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['biceps', 'calves', 'glutes', 'hamstrings', 'lats'],
-    image: '/exercises/Rowing_Stationary/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Running, Treadmill',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Running_Treadmill/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -5125,6 +5537,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['lats'],
     image: '/exercises/Russian_Twist/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -5135,6 +5548,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'biceps', 'calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps'],
     image: '/exercises/Sandbag_Load/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5145,6 +5559,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['lats'],
     image: '/exercises/Scapular_Pull-Up/0.webp',
+      movements: ['scapula:depression'],
     is_custom: false,
   },
   {
@@ -5155,6 +5570,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Scissors_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5165,6 +5581,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: [],
     image: '/exercises/Seated_Band_Hamstring_Curl/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -5175,6 +5592,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Seated_Barbell_Military_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5185,6 +5603,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Seated_Barbell_Twist/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -5195,6 +5614,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -5205,6 +5625,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Seated_Bent-Over_Rear_Delt_Raise/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5215,6 +5636,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -5225,6 +5647,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Seated_Cable_Rows/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5235,6 +5658,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Seated_Cable_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5245,6 +5669,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Seated_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5255,6 +5680,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Seated_Close-Grip_Concentration_Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5265,6 +5691,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Seated_Dumbbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5275,6 +5702,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Seated_Dumbbell_Inner_Biceps_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5285,6 +5713,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Seated_Dumbbell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5295,6 +5724,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Seated_Flat_Bench_Leg_Pull-In/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -5305,6 +5735,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes'],
     image: '/exercises/Seated_Good_Mornings/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -5315,6 +5746,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: [],
     image: '/exercises/Seated_Leg_Curl/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -5325,6 +5757,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Seated_Leg_Tucks/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -5335,6 +5768,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'traps'],
     image: '/exercises/Seated_One-arm_Cable_Pulley_Rows/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5345,6 +5779,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Seated_Side_Lateral_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -5355,6 +5790,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Seated_Triceps_Press/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -5365,6 +5801,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['abs', 'triceps'],
     image: '/exercises/See-Saw_Press_Alternating_Side_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5375,6 +5812,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Shotgun_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5385,6 +5823,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Shoulder_Press_-_With_Bands/0.webp',
+      movements: ['shoulder:flexion','elbow:extension','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5395,6 +5834,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['side delt'],
     image: '/exercises/Side_Bridge/0.webp',
+      movements: ['hip:abduction','spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -5405,6 +5845,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Side_Hop-Sprint/0.webp',
+      movements: ['hip:abduction','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5415,6 +5856,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Side_Jackknife/0.webp',
+      movements: ['spine:flexion','hip:flexion'],
     is_custom: false,
   },
   {
@@ -5425,6 +5867,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Side_Lateral_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -5435,6 +5878,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Side_Laterals_to_Front_Raise/0.webp',
+      movements: ['shoulder:abduction','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -5445,6 +5889,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Side_Standing_Long_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5455,6 +5900,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Side_To_Side_Chins/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5465,6 +5911,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Side_to_Side_Box_Shuffle/0.webp',
+      movements: ['hip:abduction','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5475,6 +5922,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: [],
     image: '/exercises/Single-Arm_Cable_Crossover/0.webp',
+      movements: ['shoulder:horizontal adduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5485,6 +5933,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest', 'triceps'],
     image: '/exercises/Single-Arm_Linear_Jammer/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5495,6 +5944,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Single-Arm_Push-Up/0.webp',
+      movements: ['shoulder:extension','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5505,6 +5955,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Single-Cone_Sprint_Drill/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5515,6 +5966,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Single-Leg_High_Box_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5525,6 +5977,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Single-Leg_Hop_Progression/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5535,6 +5988,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Single-Leg_Lateral_Hop/0.webp',
+      movements: ['hip:abduction','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5545,6 +5999,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: [],
     image: '/exercises/Single-Leg_Leg_Extension/0.webp',
+      movements: ['knee:extension'],
     is_custom: false,
   },
   {
@@ -5555,6 +6010,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Single-Leg_Stride_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5565,6 +6021,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Single_Dumbbell_Raise/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -5575,6 +6032,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Single_Leg_Butt_Kick/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5585,6 +6043,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings'],
     image: '/exercises/Single_Leg_Glute_Bridge/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -5595,6 +6054,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Single_Leg_Push-off/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5605,16 +6065,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Sit-Up/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Skating',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Skating/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -5625,6 +6076,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Sled_Drag_-_Harness/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -5635,6 +6087,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'lats', 'quads'],
     image: '/exercises/Sled_Overhead_Backward_Walk/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -5645,6 +6098,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Sled_Overhead_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -5655,6 +6109,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'chest', 'glutes', 'hamstrings', 'triceps'],
     image: '/exercises/Sled_Push/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5665,6 +6120,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Sled_Reverse_Flye/0.webp',
+      movements: ['shoulder:horizontal abduction','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5675,6 +6131,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Sled_Row/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -5685,6 +6142,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['calves', 'lats', 'side delt'],
     image: '/exercises/Sledgehammer_Swings/0.webp',
+      movements: ['hip:extension','spine:rotation'],
     is_custom: false,
   },
   {
@@ -5695,6 +6153,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest'],
     image: '/exercises/Smith_Incline_Shoulder_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -5705,6 +6164,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['side delt'],
     image: '/exercises/Smith_Machine_Behind_the_Back_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5715,6 +6175,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Smith_Machine_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5725,6 +6186,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Smith_Machine_Bent_Over_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -5735,6 +6197,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Smith_Machine_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5745,6 +6208,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Smith_Machine_Close-Grip_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5755,6 +6219,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Smith_Machine_Decline_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5765,6 +6230,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'side delt', 'traps'],
     image: '/exercises/Smith_Machine_Hang_Power_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5775,6 +6241,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Smith_Machine_Hip_Raise/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -5785,6 +6252,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Smith_Machine_Incline_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -5795,6 +6263,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Smith_Machine_Leg_Press/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -5805,6 +6274,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['biceps', 'traps'],
     image: '/exercises/Smith_Machine_One-Arm_Upright_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5815,6 +6285,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Smith_Machine_Overhead_Shoulder_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5825,6 +6296,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Smith_Machine_Pistol_Squat/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -5835,6 +6307,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Smith_Machine_Reverse_Calf_Raises/0.webp',
+      movements: ['ankle:dorsiflexion'],
     is_custom: false,
   },
   {
@@ -5845,6 +6318,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Smith_Machine_Squat/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -5855,6 +6329,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Smith_Machine_Stiff-Legged_Deadlift/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -5865,6 +6340,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['biceps', 'lats', 'side delt'],
     image: '/exercises/Smith_Machine_Upright_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5875,6 +6351,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Smith_Single-Leg_Split_Squat/0.webp',
+      movements: ['knee:extension','hip:extension'],
     is_custom: false,
   },
   {
@@ -5885,6 +6362,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['biceps', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5895,6 +6373,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Snatch_Balance/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5905,6 +6384,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Snatch_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5915,6 +6395,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Snatch_Pull/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5925,6 +6406,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['side delt'],
     image: '/exercises/Snatch_Shrug/0.webp',
+      movements: ['scapula:elevation'],
     is_custom: false,
   },
   {
@@ -5935,6 +6417,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Snatch_from_Blocks/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -5945,6 +6428,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Speed_Band_Overhead_Triceps/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -5955,6 +6439,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Speed_Box_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5965,6 +6450,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Speed_Squats/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -5975,6 +6461,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['glutes', 'side delt'],
     image: '/exercises/Spell_Caster/0.webp',
+      movements: ['spine:rotation'],
     is_custom: false,
   },
   {
@@ -5985,6 +6472,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'side delt', 'triceps'],
     image: '/exercises/Spider_Crawl/0.webp',
+      movements: ['shoulder:flexion','hip:flexion'],
     is_custom: false,
   },
   {
@@ -5995,6 +6483,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Spider_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6005,6 +6494,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps'],
     image: '/exercises/Split_Clean/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -6015,6 +6505,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Split_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:extension'],
     is_custom: false,
   },
   {
@@ -6025,6 +6516,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Split_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6035,6 +6527,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['calves', 'glutes', 'lats', 'quads', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Split_Snatch/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -6045,6 +6538,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Split_Squat_with_Dumbbells/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6055,6 +6549,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt', 'triceps'],
     image: '/exercises/Squat_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6065,6 +6560,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Squat_with_Bands/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6075,6 +6571,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Squat_with_Chains/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6085,6 +6582,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Squat_with_Plate_Movers/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6095,16 +6593,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Squats_-_With_Bands/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Stairmaster',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Stairmaster/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6115,6 +6604,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Alternating_Dumbbell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6125,6 +6615,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Standing_Barbell_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6135,6 +6626,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Barbell_Press_Behind_Neck/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6145,6 +6637,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['side delt'],
     image: '/exercises/Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6155,6 +6648,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6165,6 +6659,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_Biceps_Cable_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6175,6 +6670,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Bradford_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6185,6 +6681,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Standing_Cable_Chest_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -6195,6 +6692,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['side delt'],
     image: '/exercises/Standing_Cable_Lift/0.webp',
+      movements: ['shoulder:horizontal abduction','spine:rotation'],
     is_custom: false,
   },
   {
@@ -6205,6 +6703,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['side delt'],
     image: '/exercises/Standing_Cable_Wood_Chop/0.webp',
+      movements: ['shoulder:horizontal adduction','spine:rotation'],
     is_custom: false,
   },
   {
@@ -6215,6 +6714,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Standing_Calf_Raises/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6225,6 +6725,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_Concentration_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6235,6 +6736,7 @@ export const EXERCISES = [
     primary: ['calves'],
     secondary: [],
     image: '/exercises/Standing_Dumbbell_Calf_Raise/0.webp',
+      movements: ['ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6245,6 +6747,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Dumbbell_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6255,6 +6758,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_Dumbbell_Reverse_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6265,6 +6769,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -6275,6 +6780,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Standing_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6285,6 +6791,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Standing_Dumbbell_Upright_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -6295,6 +6802,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Standing_Front_Barbell_Raise_Over_Head/0.webp',
+      movements: ['shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -6305,6 +6813,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_Inner-Biceps_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6315,6 +6824,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: [],
     image: '/exercises/Standing_Leg_Curl/0.webp',
+      movements: ['knee:flexion'],
     is_custom: false,
   },
   {
@@ -6325,6 +6835,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Standing_Long_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6335,6 +6846,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: [],
     image: '/exercises/Standing_Low-Pulley_Deltoid_Raise/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -6345,6 +6857,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Standing_Low-Pulley_One-Arm_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6355,6 +6868,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Military_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6365,6 +6879,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_One-Arm_Cable_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6375,6 +6890,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6385,6 +6901,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6395,6 +6912,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['side delt'],
     image: '/exercises/Standing_Overhead_Barbell_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6405,6 +6923,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Palm-In_One-Arm_Dumbbell_Press/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -6415,6 +6934,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Standing_Palms-In_Dumbbell_Press/0.webp',
+      movements: ['shoulder:abduction'],
     is_custom: false,
   },
   {
@@ -6425,6 +6945,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Standing_Rope_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -6435,6 +6956,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Standing_Towel_Triceps_Extension/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6445,6 +6967,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['chest', 'lats'],
     image: '/exercises/Standing_Two-Arm_Overhead_Throw/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -6455,6 +6978,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'side delt'],
     image: '/exercises/Star_Jump/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6465,16 +6989,7 @@ export const EXERCISES = [
     primary: ['glutes'],
     secondary: ['hamstrings', 'quads'],
     image: '/exercises/Step-up_with_Knee_Raise/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Step Mill',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Step_Mill/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -6485,6 +7000,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Stiff-Legged_Barbell_Deadlift/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6495,6 +7011,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Stiff-Legged_Dumbbell_Deadlift/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6505,6 +7022,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Stiff_Leg_Barbell_Good_Morning/0.webp',
+      movements: ['hip:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6515,6 +7033,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['lats', 'side delt', 'triceps'],
     image: '/exercises/Straight-Arm_Dumbbell_Pullover/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -6525,6 +7044,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: [],
     image: '/exercises/Straight-Arm_Pulldown/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -6535,6 +7055,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Straight_Bar_Bench_Mid_Rows/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -6545,6 +7066,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Straight_Raises_on_Incline_Bench/0.webp',
+      movements: ['shoulder:flexion','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -6555,6 +7077,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'hamstrings'],
     image: '/exercises/Stride_Jump_Crossover/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6565,6 +7088,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Sumo_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6575,6 +7099,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Sumo_Deadlift_with_Bands/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6585,6 +7110,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats', 'quads', 'traps'],
     image: '/exercises/Sumo_Deadlift_with_Chains/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6595,6 +7121,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Supine_Chest_Throw/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6605,6 +7132,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Supine_One-Arm_Overhead_Throw/0.webp',
+      movements: ['spine:flexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6615,6 +7143,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Supine_Two-Arm_Overhead_Throw/0.webp',
+      movements: ['spine:flexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6625,6 +7154,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: ['chest', 'lats', 'side delt'],
     image: '/exercises/Suspended_Fallout/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -6635,6 +7165,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Suspended_Push-Up/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -6645,6 +7176,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Suspended_Reverse_Crunch/0.webp',
+      movements: ['hip:flexion','spine:flexion'],
     is_custom: false,
   },
   {
@@ -6655,6 +7187,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Suspended_Row/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -6665,6 +7198,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Suspended_Split_Squat/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -6675,6 +7209,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Svend_Press/0.webp',
+      movements: ['shoulder:horizontal abduction','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6685,6 +7220,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/T-Bar_Row_with_Handle/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -6695,6 +7231,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Tate_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -6705,16 +7242,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'chest', 'glutes', 'hamstrings', 'lats', 'side delt', 'traps', 'triceps'],
     image: '/exercises/Tire_Flip/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Trail Running/Walking',
-    movement_pattern: 'carry',
-    equipment: 'bodyweight',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Trail_Running_Walking/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6725,6 +7253,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Trap_Bar_Deadlift/0.webp',
+      movements: ['hip:extension','knee:extension','spine:extension'],
     is_custom: false,
   },
   {
@@ -6735,6 +7264,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Tricep_Dumbbell_Kickback/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6745,6 +7275,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Triceps_Overhead_Extension_with_Rope/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6755,6 +7286,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Triceps_Pushdown/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6765,6 +7297,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Triceps_Pushdown_-_Rope_Attachment/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6775,6 +7308,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: [],
     image: '/exercises/Triceps_Pushdown_-_V-Bar_Attachment/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6785,6 +7319,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Tuck_Crunch/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -6795,6 +7330,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Two-Arm_Dumbbell_Preacher_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6805,6 +7341,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats', 'traps'],
     image: '/exercises/Two-Arm_Kettlebell_Clean/0.webp',
+      movements: ['hip:extension','knee:extension','shoulder:flexion'],
     is_custom: false,
   },
   {
@@ -6815,6 +7352,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['calves', 'quads', 'triceps'],
     image: '/exercises/Two-Arm_Kettlebell_Jerk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion','shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6825,6 +7363,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['triceps'],
     image: '/exercises/Two-Arm_Kettlebell_Military_Press/0.webp',
+      movements: ['shoulder:flexion','elbow:extension'],
     is_custom: false,
   },
   {
@@ -6835,6 +7374,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Two-Arm_Kettlebell_Row/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:flexion','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -6845,6 +7385,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Underhand_Cable_Pulldowns/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6855,6 +7396,7 @@ export const EXERCISES = [
     primary: ['side delt'],
     secondary: ['traps'],
     image: '/exercises/Upright_Barbell_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -6865,6 +7407,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['side delt'],
     image: '/exercises/Upright_Cable_Row/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -6875,6 +7418,7 @@ export const EXERCISES = [
     primary: ['traps'],
     secondary: ['side delt'],
     image: '/exercises/Upright_Row_-_With_Bands/0.webp',
+      movements: ['shoulder:abduction','elbow:flexion','scapula:elevation'],
     is_custom: false,
   },
   {
@@ -6885,6 +7429,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/V-Bar_Pulldown/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6895,6 +7440,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/V-Bar_Pullup/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6905,16 +7451,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'quads', 'side delt'],
     image: '/exercises/Vertical_Swing/0.webp',
-    is_custom: false,
-  },
-  {
-    name: 'Walking, Treadmill',
-    movement_pattern: 'carry',
-    equipment: 'machine',
-    is_unilateral: false,
-    primary: ['quads'],
-    secondary: ['calves', 'glutes', 'hamstrings'],
-    image: '/exercises/Walking_Treadmill/0.webp',
+      movements: ['hip:extension','knee:extension'],
     is_custom: false,
   },
   {
@@ -6925,6 +7462,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['glutes', 'hamstrings'],
     image: '/exercises/Weighted_Ball_Hyperextension/0.webp',
+      movements: ['spine:extension'],
     is_custom: false,
   },
   {
@@ -6935,6 +7473,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Weighted_Ball_Side_Bend/0.webp',
+      movements: ['spine:lateral flexion'],
     is_custom: false,
   },
   {
@@ -6945,6 +7484,7 @@ export const EXERCISES = [
     primary: ['triceps'],
     secondary: ['chest', 'side delt'],
     image: '/exercises/Weighted_Bench_Dip/0.webp',
+      movements: ['elbow:extension'],
     is_custom: false,
   },
   {
@@ -6955,6 +7495,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Weighted_Crunches/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -6965,6 +7506,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Weighted_Jump_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -6975,6 +7517,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps'],
     image: '/exercises/Weighted_Pull_Ups/0.webp',
+      movements: ['shoulder:extension','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -6985,6 +7528,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Weighted_Sissy_Squat/0.webp',
+      movements: ['knee:extension'],
     is_custom: false,
   },
   {
@@ -6995,6 +7539,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Weighted_Sit-Ups_-_With_Bands/0.webp',
+      movements: ['spine:flexion'],
     is_custom: false,
   },
   {
@@ -7005,6 +7550,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Weighted_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -7015,6 +7561,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Wide-Grip_Barbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -7025,6 +7572,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Wide-Grip_Decline_Barbell_Bench_Press/0.webp',
+      movements: ['shoulder:horizontal adduction','elbow:extension','scapula:protraction'],
     is_custom: false,
   },
   {
@@ -7035,6 +7583,7 @@ export const EXERCISES = [
     primary: ['chest'],
     secondary: ['side delt', 'triceps'],
     image: '/exercises/Wide-Grip_Decline_Barbell_Pullover/0.webp',
+      movements: ['shoulder:extension'],
     is_custom: false,
   },
   {
@@ -7045,6 +7594,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Wide-Grip_Lat_Pulldown/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -7055,6 +7605,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Wide-Grip_Pulldown_Behind_The_Neck/0.webp',
+      movements: ['shoulder:adduction','elbow:flexion'],
     is_custom: false,
   },
   {
@@ -7065,6 +7616,7 @@ export const EXERCISES = [
     primary: ['lats'],
     secondary: ['biceps', 'side delt'],
     image: '/exercises/Wide-Grip_Rear_Pull-Up/0.webp',
+      movements: ['shoulder:extension','elbow:flexion','scapula:elevation','scapula:retraction'],
     is_custom: false,
   },
   {
@@ -7075,6 +7627,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Wide-Grip_Standing_Barbell_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -7085,6 +7638,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Wide_Stance_Barbell_Squat/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -7095,6 +7649,7 @@ export const EXERCISES = [
     primary: ['hamstrings'],
     secondary: ['glutes', 'lats'],
     image: '/exercises/Wide_Stance_Stiff_Legs/0.webp',
+      movements: ['hip:extension'],
     is_custom: false,
   },
   {
@@ -7105,6 +7660,7 @@ export const EXERCISES = [
     primary: ['abs'],
     secondary: [],
     image: '/exercises/Wind_Sprints/0.webp',
+      movements: ['hip:flexion'],
     is_custom: false,
   },
   {
@@ -7115,6 +7671,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['abs', 'calves', 'glutes', 'hamstrings', 'lats'],
     image: '/exercises/Yoke_Walk/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -7125,6 +7682,7 @@ export const EXERCISES = [
     primary: ['quads'],
     secondary: ['calves', 'glutes', 'hamstrings'],
     image: '/exercises/Zercher_Squats/0.webp',
+      movements: ['hip:extension','knee:extension','ankle:plantarflexion'],
     is_custom: false,
   },
   {
@@ -7135,6 +7693,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Zottman_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
   {
@@ -7145,6 +7704,7 @@ export const EXERCISES = [
     primary: ['biceps'],
     secondary: [],
     image: '/exercises/Zottman_Preacher_Curl/0.webp',
+      movements: ['elbow:flexion'],
     is_custom: false,
   },
 ]
