@@ -275,4 +275,4 @@ async function hydrateExercises(exs) {
 | Add a new muscle group | `seed.js` → add to `MUSCLE_GROUPS` array |
 | Add exercise editing (not just create/delete) | New handler in `localApi.js`, new UI in `Exercises.jsx` |
 | Add exercise categories/tags | New field in `db.js` schema, new column in `localApi.js` handlers, new filter in `Exercises.jsx` |
-| Change filter behavior | `Exercises.jsx` → `matchesFilter()` function |
+| Change filter behavior | `lib/exerciseFilter.js` → `matchesFilter()` function |

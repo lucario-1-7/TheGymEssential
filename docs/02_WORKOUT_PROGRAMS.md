@@ -7,8 +7,8 @@
 ## What the user does
 
 1. Go to **My Workouts** (`/workouts`)
-2. Click **"New program"** → give it a name (e.g. "Push Pull Legs")
-3. For each day of the week, toggle rest/training, add a label ("Push"), and pick exercises
+2. Click **"New program"** → opens its own page (`/workouts/new`); give it a name (e.g. "Push Pull Legs")
+3. For each day of the week, toggle rest/training, add a label ("Push"), and tap **"+ Add exercise"** to open the full-screen search, where you can select several exercises at once
 4. Set target sets and rep ranges for each exercise
 5. Click **"Save program"**
 6. Click **"Set active"** on the program you want to use
@@ -37,57 +37,23 @@ Program (e.g. "PPL")
 
 ## Creating a program
 
-### The UI (Workouts.jsx)
+### The UI (ProgramBuilder.jsx)
 
-The `ProgramBuilder` component (line 129) manages the form state:
+`ProgramBuilder` serves both `/workouts/new` and `/workouts/:programId/edit`. It loads the
+exercises (and the program, when editing), then renders `ProgramForm`, which holds the unsaved
+program: a name plus all seven days. `toDraft()` builds that starting state, with every day a
+rest day by default.
 
-```jsx
-// State: 7 days, each with rest flag, label, and exercise list
-const [days, setDays] = useState(
-  DAYS.map((_, i) => ({
-    day_of_week: i,       // 0=Monday ... 6=Sunday
-    is_rest: true,         // starts as rest; user toggles
-    label: '',             // "Push", "Pull", "Legs"
-    exercises: [],         // starts empty; user adds
-  }))
-)
-```
+`addExercises()` appends the exercises picked in the search to the active day, each at 2 sets of
+4-8 reps. `order_index` is assigned from the list order when the program is saved.
 
-When the user adds an exercise to a day:
+**Leaving with unsaved changes:** `useBlocker` compares the form with its starting state and asks
+before discarding. This needs a data router, which is why `main.jsx` uses `createBrowserRouter`.
 
-```jsx
-function addExercise(exercise) {
-  setDays(prev => prev.map((d, i) =>
-    i === activeDay ? {
-      ...d,
-      exercises: [...d.exercises, {
-        exercise_id: exercise.id,
-        exercise_name: exercise.name,   // for display only
-        order_index: d.exercises.length, // position in the list
-        target_sets: 2,                  // defaults
-        target_reps_min: 4,
-        target_reps_max: 8,
-      }]
-    } : d
-  ))
-}
-```
+### Save button → API call
 
-### Save button → API call (Workouts.jsx, lines 32-42)
-
-```jsx
-async function handleSaveProgram(program) {
-  if (editingProgram) {
-    // EDIT mode: PUT request
-    const updated = await put(`/programs/${USER_ID}/${editingProgram.id}`, program)
-    setPrograms(prev => prev.map(p => p.id === updated.id ? updated : p))
-  } else {
-    // CREATE mode: POST request
-    const created = await post(`/programs/${USER_ID}`, program)
-    setPrograms(prev => [...prev, created])
-  }
-}
-```
+`handleSave()` sends a `POST /programs/:userId` for a new program or a
+`PUT /programs/:userId/:programId` for an edit, then returns to My Workouts.
 
 ### The handler (localApi.js)
 
@@ -266,60 +232,19 @@ This hydration chain: `hydrateProgram` → `hydrateExercise` → `hydrateExercis
 
 ---
 
-## The exercise picker sub-component
+## The exercise search (ExerciseSearch.jsx)
 
-Both `Workouts.jsx` and `Session.jsx` have exercise pickers. The one in Workouts is a separate component:
+`ExerciseSearch` is a full-screen layer over the builder, so the unsaved program underneath is
+kept. Opening it adds a history entry (`?add=1`), so the Android back button closes the search
+and returns to the builder.
 
-```jsx
-// Workouts.jsx, ExercisePicker component (line 330)
-function ExercisePicker({ exercises, onSelect }) {
-  const [search, setSearch] = useState('')
-  const filtered = exercises.filter(ex =>
-    ex.name.toLowerCase().includes(search.toLowerCase())
-  )
-  // Renders a search input + scrollable list of exercises
-}
-```
+It shares its rows and filters with the Exercises page:
 
----
+- `components/ExerciseDetails.jsx`: image, name, equipment, muscles and joint movements
+- `components/ExerciseFilter.jsx`: filter button, active filter label and filter sheet
+- `lib/exerciseFilter.js`: the `useExerciseFilter()` hook with the filter state and matching
 
-## Editing a program (Workouts.jsx, lines 44-47)
-
-When you click "Edit", the existing program data is passed to `ProgramBuilder` as `initialProgram`:
-
-```jsx
-function handleEditStart(p) {
-  setEditingProgram(p)     // stores the program object
-  setShowCreate(true)      // opens the builder
-}
-```
-
-The `ProgramBuilder` initializes its state from that object:
-
-```jsx
-const [days, setDays] = useState(() => {
-  if (initialProgram) {
-    return DAYS.map((_, i) => {
-      const pDay = initialProgram.days.find(d => d.day_of_week === i)
-      if (pDay) {
-        return {
-          day_of_week: i,
-          is_rest: pDay.is_rest,
-          label: pDay.label || '',
-          exercises: pDay.exercises.map(ex => ({
-            exercise_id: ex.exercise.id,
-            exercise_name: ex.exercise.name,
-            // ... copy all fields
-          }))
-        }
-      }
-      return { day_of_week: i, is_rest: true, label: '', exercises: [] }
-    })
-  }
-  // No initial program → all days start as rest
-  return DAYS.map((_, i) => ({ day_of_week: i, is_rest: true, label: '', exercises: [] }))
-})
-```
+The live session (`Session.jsx`) has its own separate picker.
 
 ---
 
@@ -351,7 +276,7 @@ async function deleteProgramDays(pid) {
 
 | Change | File(s) |
 |---|---|
-| Add a field to programs (e.g. description) | `localApi.js` → `createProgram` + `updateProgram` + `hydrateProgram`, then `Workouts.jsx` |
-| Change default rep ranges | `Workouts.jsx` → `ProgramBuilder.addExercise()` (line 170) |
-| Add reordering of exercises | `Workouts.jsx` → `ProgramBuilder` state management |
+| Add a field to programs (e.g. description) | `localApi.js` → `createProgram` + `updateProgram` + `hydrateProgram`, then `ProgramBuilder.jsx` |
+| Change default rep ranges | `ProgramBuilder.jsx` → `addExercises()` |
+| Add reordering of exercises | `ProgramBuilder.jsx` → `ProgramForm` state |
 | Show program details on Dashboard differently | `Dashboard.jsx` → the "Today" card section |

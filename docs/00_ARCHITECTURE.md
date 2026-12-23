@@ -130,7 +130,7 @@ Session  ──has many──▸  SessionExercise  ──has many──▸  SetL
 
 1. Browser loads `index.html` → it has a single `<div id="root">`.
 2. `main.jsx` picks up that div and renders the entire React app into it.
-3. `main.jsx` wraps everything in: `StrictMode > BrowserRouter > AuthProvider > App`
+3. `main.jsx` wraps everything in: `StrictMode > RouterProvider > AuthProvider > App`
 4. `App.jsx` defines all routes. The `<Layout>` component wraps every page.
 5. The **first time any API call happens**, `localApi.js` runs `ensureSeeded()` from `db.js`, which populates the exercise catalog if it's empty.
 6. `Onboarding.jsx` shows up on first launch (checked via `localStorage`) to offer a Drive restore.
@@ -159,6 +159,7 @@ Bottom tabs (mobile) / Sidebar (desktop):
 ├── Progress (/progress) → Progress.jsx
 └── More ▾
     ├── My Workouts (/workouts) → Workouts.jsx
+    │   └── Create / edit (/workouts/new, /workouts/:programId/edit) → ProgramBuilder.jsx
     ├── Workout Outlines (/outlines) → Outlines.jsx
     ├── Bodyweight (/bodyweight) → Bodyweight.jsx
     ├── Exercises (/exercises) → Exercises.jsx

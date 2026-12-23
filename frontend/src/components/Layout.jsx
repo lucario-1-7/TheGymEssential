@@ -44,7 +44,7 @@ function Logo({ className }) {
 export default function Layout() {
   const [moreOpen, setMoreOpen] = useState(false)
   const { pathname } = useLocation()
-  const onSecondary = secondaryNav.some(l => l.to === pathname)
+  const onSecondary = secondaryNav.some(l => pathname === l.to || pathname.startsWith(`${l.to}/`))
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground md:flex">

@@ -5,6 +5,7 @@ import Exercises from './pages/Exercises'
 import Session from './pages/Session'
 import Layout from './components/Layout'
 import Workouts from './pages/Workouts'
+import ProgramBuilder from './pages/ProgramBuilder'
 import Progress from './pages/Progress'
 import Bodyweight from './pages/Bodyweight'
 import History from './pages/History'
@@ -22,6 +23,8 @@ function App() {
         <Route path="exercises" element={<Exercises />} />
         <Route path="session/:sessionId" element={<Session />} />
         <Route path="workouts" element={<Workouts />} />
+        <Route path="workouts/new" element={<ProgramBuilder />} />
+        <Route path="workouts/:programId/edit" element={<ProgramBuilder />} />
         <Route path="progress" element={<Progress />} />
         <Route path="bodyweight" element={<Bodyweight />} />
         <Route path="history" element={<History />} />
