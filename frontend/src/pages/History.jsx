@@ -3,9 +3,11 @@ import { get } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent } from '../components/ui/card'
 import { Input } from '../components/ui/input'
+import Page from '../components/Page'
 
 export default function History() {
   const USER_ID = useUserId()
+  const [loading, setLoading] = useState(true)
   const [sessions, setSessions] = useState([])
   const [missed, setMissed] = useState([])
   const [openId, setOpenId] = useState(null)
@@ -15,8 +17,10 @@ export default function History() {
   const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
-    get(`/sessions/${USER_ID}`).then(setSessions)
-    get(`/missed/${USER_ID}`).then(setMissed).catch(() => {})
+    Promise.allSettled([
+      get(`/sessions/${USER_ID}`).then(setSessions),
+      get(`/missed/${USER_ID}`).then(setMissed),
+    ]).then(() => setLoading(false))
   }, [])
 
   const INITIAL_VISIBLE = 10
@@ -30,11 +34,12 @@ export default function History() {
 
   async function toggle(id) {
     if (openId === id) { setOpenId(null); return }
-    setOpenId(id)
+    // Load first, so the row opens once at its full height.
     if (!details[id]) {
       const d = await get(`/sessions/detail/${id}`)
       setDetails(prev => ({ ...prev, [id]: d }))
     }
+    setOpenId(id)
   }
 
   async function lookupDate(d) {
@@ -45,73 +50,75 @@ export default function History() {
   }
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-medium">History</h2>
+    <Page loading={loading}>
+      <div className="space-y-6">
+        <h2 className="text-xl font-medium">History</h2>
 
-      {/* Date lookup */}
-      <Card>
-        <CardContent className="pt-4 space-y-3">
-          <div className="flex items-end gap-3">
-            <div>
-              <label className="text-xs text-muted-foreground block mb-1">Jump to a date</label>
-              <Input
-                type="date"
-                value={date}
-                onChange={e => lookupDate(e.target.value)}
-                className="bg-secondary border-border w-44"
-              />
+        {/* Date lookup */}
+        <Card>
+          <CardContent className="pt-4 space-y-3">
+            <div className="flex items-end gap-3">
+              <div>
+                <label className="text-xs text-muted-foreground block mb-1">Jump to a date</label>
+                <Input
+                  type="date"
+                  value={date}
+                  onChange={e => lookupDate(e.target.value)}
+                  className="bg-secondary border-border w-44"
+                />
+              </div>
             </div>
-          </div>
-          {dateResults !== null && (
-            dateResults.length > 0
-              ? <div className="space-y-3">{dateResults.map(s => <SessionDetail key={s.id} detail={s} />)}</div>
-              : missedByDate[date]
-                ? <MissedCard missed={missedByDate[date]} />
-                : <p className="text-sm text-muted-foreground">No session logged on {date}.</p>
-          )}
-        </CardContent>
-      </Card>
+            {dateResults !== null && (
+              dateResults.length > 0
+                ? <div className="space-y-3">{dateResults.map(s => <SessionDetail key={s.id} detail={s} />)}</div>
+                : missedByDate[date]
+                  ? <MissedCard missed={missedByDate[date]} />
+                  : <p className="text-sm text-muted-foreground">No session logged on {date}.</p>
+            )}
+          </CardContent>
+        </Card>
 
-      {/* Timeline: logged sessions + missed days */}
-      <div className="space-y-2">
-        <p className="text-xs text-muted-foreground uppercase tracking-wide">
-          History ({items.length})
-        </p>
-        {items.length === 0 && <p className="text-sm text-muted-foreground">No sessions logged yet.</p>}
-        {visible.map(item => (
-          item.type === 'missed'
-            ? <MissedCard key={`m-${item.missed.id}`} missed={item.missed} />
-            : (
-              <Card key={item.session.id}>
-                <button
-                  onClick={() => toggle(item.session.id)}
-                  className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-secondary/50 transition-colors rounded-lg"
-                >
-                  <span className="font-medium">{item.session.date}</span>
-                  <span className="text-muted-foreground text-sm">
-                    {item.session.session_rpe != null ? `RPE ${item.session.session_rpe}` : ''} {openId === item.session.id ? '▲' : '▼'}
-                  </span>
-                </button>
-                {openId === item.session.id && (
-                  <CardContent className="pt-0">
-                    {details[item.session.id]
-                      ? <SessionDetail detail={details[item.session.id]} bare />
-                      : <p className="text-sm text-muted-foreground">Loading...</p>}
-                  </CardContent>
-                )}
-              </Card>
-            )
-        ))}
-        {items.length > INITIAL_VISIBLE && (
-          <button
-            onClick={() => setShowAll(v => !v)}
-            className="w-full text-sm text-primary hover:text-primary/80 py-2"
-          >
-            {showAll ? 'Show less' : `View all ${items.length} entries`}
-          </button>
-        )}
+        {/* Timeline: logged sessions + missed days */}
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground uppercase tracking-wide">
+            History ({items.length})
+          </p>
+          {items.length === 0 && <p className="text-sm text-muted-foreground">No sessions logged yet.</p>}
+          {visible.map(item => (
+            item.type === 'missed'
+              ? <MissedCard key={`m-${item.missed.id}`} missed={item.missed} />
+              : (
+                <Card key={item.session.id}>
+                  <button
+                    onClick={() => toggle(item.session.id)}
+                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-secondary/50 transition-colors rounded-lg"
+                  >
+                    <span className="font-medium">{item.session.date}</span>
+                    <span className="text-muted-foreground text-sm">
+                      {item.session.session_rpe != null ? `RPE ${item.session.session_rpe}` : ''} {openId === item.session.id ? '▲' : '▼'}
+                    </span>
+                  </button>
+                  {openId === item.session.id && (
+                    <CardContent className="pt-0">
+                      {details[item.session.id]
+                        ? <SessionDetail detail={details[item.session.id]} bare />
+                        : <p className="text-sm text-muted-foreground">Loading...</p>}
+                    </CardContent>
+                  )}
+                </Card>
+              )
+          ))}
+          {items.length > INITIAL_VISIBLE && (
+            <button
+              onClick={() => setShowAll(v => !v)}
+              className="w-full text-sm text-primary hover:text-primary/80 py-2"
+            >
+              {showAll ? 'Show less' : `View all ${items.length} entries`}
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </Page>
   )
 }
 

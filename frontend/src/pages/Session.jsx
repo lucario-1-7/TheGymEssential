@@ -6,6 +6,7 @@ import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
+import Page from '../components/Page'
 import Popup from '../components/Popup'
 import { tapLight, celebrate } from '../lib/haptics'
 import excitedHappy from '../assets/excited-happy.png'
@@ -58,7 +59,7 @@ export default function Session() {
 
   useEffect(() => {
     get(`/sessions/detail/${sessionId}`).then(async (s) => {
-      setSession(s)
+      if (s.session_exercises?.length > 0) setSession(s)
 
       // if session has no exercises yet, auto-populate from today's program
       if (s.session_exercises?.length === 0) {
@@ -87,6 +88,7 @@ export default function Session() {
         } catch {
           // no active program, user adds exercises manually
         }
+        setSession(prev => prev ?? s) // nothing to add, so open it empty
       } else {
         // fetch suggestions for already existing exercises
         for (const se of s.session_exercises) {
@@ -94,6 +96,11 @@ export default function Session() {
           setSuggestion(prev => ({ ...prev, [se.exercise.id]: sg }))
         }
       }
+    }).catch(err => {
+      // The session was deleted, so there is nothing to resume.
+      if (err.status !== 404) throw err
+      setActiveSession(null)
+      navigate('/', { replace: true })
     })
 
     get('/exercises').then(setExercises)
@@ -186,184 +193,186 @@ export default function Session() {
     }))
   }
 
-  if (!session) return <p className="text-sm text-muted-foreground">Loading...</p>
+  if (!session) return <Page loading />
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          onClick={() => navigate('/')}
-          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
-        <button
-          className="rounded-full border border-border/80 bg-secondary/80 px-4 py-1.5 text-xs font-semibold text-red-500 transition-all hover:bg-secondary hover:text-red-400"
-          onClick={() => {
-            setShowEndConfirm(true)
-            setEndFlow(null)
-          }}
-        >
-          End session
-        </button>
-      </div>
-
-      {showEndConfirm && (
-        <Card className="border-green-900/40 relative">
-          <button 
-            onClick={() => setShowEndConfirm(false)} 
-            className="absolute right-3 top-3 text-muted-foreground hover:text-foreground text-xs"
+    <Page>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            ✕
+            <ArrowLeft className="h-4 w-4" />
+            Back
           </button>
-          <CardContent className="pt-6 space-y-4">
+          <button
+            className="rounded-full border border-border/80 bg-secondary/80 px-4 py-1.5 text-xs font-semibold text-red-500 transition-all hover:bg-secondary hover:text-red-400"
+            onClick={() => {
+              setShowEndConfirm(true)
+              setEndFlow(null)
+            }}
+          >
+            End session
+          </button>
+        </div>
+
+        {showEndConfirm && (
+          <Card className="border-green-900/40 relative">
+            <button 
+              onClick={() => setShowEndConfirm(false)} 
+              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground text-xs"
+            >
+              ✕
+            </button>
+            <CardContent className="pt-6 space-y-4">
             
-            {!endFlow && (
-              <div className="text-center pb-2">
-                <p className="text-base font-medium mb-6">Did it go well?</p>
-                <div className="flex justify-center gap-4">
-                  <Button onClick={() => setEndFlow('yes')}>Yes</Button>
-                  <Button variant="outline" onClick={() => setEndFlow('no')}>No</Button>
+              {!endFlow && (
+                <div className="text-center pb-2">
+                  <p className="text-base font-medium mb-6">Did it go well?</p>
+                  <div className="flex justify-center gap-4">
+                    <Button onClick={() => setEndFlow('yes')}>Yes</Button>
+                    <Button variant="outline" onClick={() => setEndFlow('no')}>No</Button>
+                  </div>
+                  <button 
+                    onClick={endSession} 
+                    className="text-xs text-muted-foreground mt-6 hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4"
+                  >
+                    Skip
+                  </button>
                 </div>
-                <button 
-                  onClick={endSession} 
-                  className="text-xs text-muted-foreground mt-6 hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4"
+              )}
+
+              {endFlow === 'yes' && (
+                <div className="text-center py-2 flex flex-col items-center">
+                  <img src={myMan} alt="my man" className="h-40 mb-5 rounded shadow-lg object-contain bg-black/20" />
+                  <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
+                </div>
+              )}
+
+              {endFlow === 'no' && (
+                <div className="py-2 flex flex-col items-center space-y-4">
+                  <img src={madFace} alt="fuck you mean no?" className="h-40 rounded shadow-lg object-contain bg-black/20" />
+                  <div className="w-full">
+                    <Input
+                      placeholder="Comments (optional)"
+                      value={endNotes}
+                      onChange={e => setEndNotes(e.target.value)}
+                      className="bg-secondary border-border w-full"
+                      autoFocus
+                    />
+                  </div>
+                  <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
+                </div>
+              )}
+            
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-medium">Session, {session.date}</h2>
+            {!session.is_cardio && session.session_exercises?.length > 0 && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {session.session_exercises.length} exercises
+              </p>
+            )}
+          </div>
+        </div>
+
+        {session.is_cardio ? (
+          <Card className="border-blue-900/40 bg-secondary shadow-lg">
+            <CardContent className="pt-6 pb-8 space-y-6 flex flex-col items-center">
+              <h3 className="text-2xl font-bold text-blue-400 text-center">Cardio Day</h3>
+              {session.target_time && (
+                <p className="text-sm text-muted-foreground">Target: {session.target_time} mins</p>
+              )}
+            
+              <div className="text-6xl font-mono tracking-wider py-4 text-primary font-bold">
+                {String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:{String(timerSeconds % 60).padStart(2, '0')}
+              </div>
+
+              <div className="flex gap-4">
+                <Button 
+                  size="lg"
+                  variant={timerRunning ? 'destructive' : 'default'} 
+                  onClick={() => setTimerRunning(!timerRunning)}
+                  className="w-32 text-lg h-14"
                 >
-                  Skip
-                </button>
+                  {timerRunning ? 'Stop' : (timerSeconds > 0 ? 'Resume' : 'Start')}
+                </Button>
               </div>
-            )}
+            
+              {timerSeconds > 0 && !timerRunning && (
+                <p className="text-sm text-green-400 mt-2">Ready to end session when you are!</p>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => { setShowExercisePicker(s => !s); setSearch('') }}
+                className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+              >
+                {showExercisePicker ? 'Cancel' : 'Add exercise'}
+              </button>
+            </div>
 
-            {endFlow === 'yes' && (
-              <div className="text-center py-2 flex flex-col items-center">
-                <img src={myMan} alt="my man" className="h-40 mb-5 rounded shadow-lg object-contain bg-black/20" />
-                <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
-              </div>
-            )}
-
-            {endFlow === 'no' && (
-              <div className="py-2 flex flex-col items-center space-y-4">
-                <img src={madFace} alt="fuck you mean no?" className="h-40 rounded shadow-lg object-contain bg-black/20" />
-                <div className="w-full">
+            {showExercisePicker && (
+              <Card>
+                <CardContent className="pt-4 space-y-2">
                   <Input
-                    placeholder="Comments (optional)"
-                    value={endNotes}
-                    onChange={e => setEndNotes(e.target.value)}
-                    className="bg-secondary border-border w-full"
+                    placeholder="Search exercises..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    className="bg-secondary border-border"
                     autoFocus
                   />
-                </div>
-                <Button size="sm" onClick={endSession} className="w-full h-10">Save session</Button>
-              </div>
+                  <div className="space-y-1 max-h-48 overflow-y-auto">
+                    {filtered.map(ex => (
+                      <button
+                        key={ex.id}
+                        onClick={() => addExercise(ex.id)}
+                        className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors"
+                      >
+                        <span className="font-medium">{ex.name}</span>
+                        <span className="text-muted-foreground ml-2 text-xs">
+                          {ex.muscle_targets.filter(m => m.is_primary).map(m => m.muscle_group.name).join(', ')}
+                        </span>
+                      </button>
+                    ))}
+                    {filtered.length === 0 && (
+                      <p className="text-xs text-muted-foreground px-3 py-2">No exercises found</p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             )}
-            
-          </CardContent>
-        </Card>
-      )}
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-medium">Session, {session.date}</h2>
-          {!session.is_cardio && session.session_exercises?.length > 0 && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {session.session_exercises.length} exercises
-            </p>
-          )}
-        </div>
-      </div>
-
-      {session.is_cardio ? (
-        <Card className="border-blue-900/40 bg-secondary shadow-lg">
-          <CardContent className="pt-6 pb-8 space-y-6 flex flex-col items-center">
-            <h3 className="text-2xl font-bold text-blue-400 text-center">Cardio Day</h3>
-            {session.target_time && (
-              <p className="text-sm text-muted-foreground">Target: {session.target_time} mins</p>
-            )}
-            
-            <div className="text-6xl font-mono tracking-wider py-4 text-primary font-bold">
-              {String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:{String(timerSeconds % 60).padStart(2, '0')}
-            </div>
-
-            <div className="flex gap-4">
-              <Button 
-                size="lg"
-                variant={timerRunning ? 'destructive' : 'default'} 
-                onClick={() => setTimerRunning(!timerRunning)}
-                className="w-32 text-lg h-14"
-              >
-                {timerRunning ? 'Stop' : (timerSeconds > 0 ? 'Resume' : 'Start')}
-              </Button>
-            </div>
-            
-            {timerSeconds > 0 && !timerRunning && (
-              <p className="text-sm text-green-400 mt-2">Ready to end session when you are!</p>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              onClick={() => { setShowExercisePicker(s => !s); setSearch('') }}
-              className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
-            >
-              {showExercisePicker ? 'Cancel' : 'Add exercise'}
-            </button>
-          </div>
-
-          {showExercisePicker && (
-            <Card>
-              <CardContent className="pt-4 space-y-2">
-                <Input
-                  placeholder="Search exercises..."
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  className="bg-secondary border-border"
-                  autoFocus
+            <div className="space-y-4">
+              {session.session_exercises?.map(se => (
+                <ExerciseBlock
+                  key={se.id}
+                  se={se}
+                  suggestion={suggestion[se.exercise.id]}
+                  onLogSet={(data) => logSet(se.id, se.exercise.id, data)}
+                  onDeleteSet={(setId) => deleteSet(se.id, setId)}
                 />
-                <div className="space-y-1 max-h-48 overflow-y-auto">
-                  {filtered.map(ex => (
-                    <button
-                      key={ex.id}
-                      onClick={() => addExercise(ex.id)}
-                      className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors"
-                    >
-                      <span className="font-medium">{ex.name}</span>
-                      <span className="text-muted-foreground ml-2 text-xs">
-                        {ex.muscle_targets.filter(m => m.is_primary).map(m => m.muscle_group.name).join(', ')}
-                      </span>
-                    </button>
-                  ))}
-                  {filtered.length === 0 && (
-                    <p className="text-xs text-muted-foreground px-3 py-2">No exercises found</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <div className="space-y-4">
-            {session.session_exercises?.map(se => (
-              <ExerciseBlock
-                key={se.id}
-                se={se}
-                suggestion={suggestion[se.exercise.id]}
-                onLogSet={(data) => logSet(se.id, se.exercise.id, data)}
-                onDeleteSet={(setId) => deleteSet(se.id, setId)}
-              />
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <Popup show={showPr} onClose={() => setShowPr(false)}>
-        <div className="flex flex-col items-center gap-3 text-center">
-          <img src={excitedHappy} alt="" className="h-24 w-24" />
-          <p className="text-base font-bold text-yellow-300">You hit your PR! Well done!</p>
-        </div>
-      </Popup>
-    </div>
+        <Popup show={showPr} onClose={() => setShowPr(false)}>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <img src={excitedHappy} alt="" className="h-24 w-24" />
+            <p className="text-base font-bold text-yellow-300">You hit your PR! Well done!</p>
+          </div>
+        </Popup>
+      </div>
+    </Page>
   )
 }
 
@@ -426,7 +435,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     ? new Set(se.sets.filter(s => !s.is_warmup).map(s => s.set_number)).size
     : 0
   const repTarget = se.target_reps_min
-    ? `${se.target_reps_min}–${se.target_reps_max} reps`
+    ? `${se.target_reps_min}-${se.target_reps_max} reps`
     : null
 
   let setStatus = { text: `${setsDone}/${se.target_sets} sets`, cls: 'text-muted-foreground' }

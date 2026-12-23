@@ -70,13 +70,16 @@ frontend/src/
 │   ├── Progress.jsx          ← Per-exercise charts (e1RM, volume, top weight)
 │   ├── Bodyweight.jsx        ← Log and chart bodyweight
 │   ├── Backup.jsx            ← Google Drive backup/restore
+│   ├── More.jsx              ← Links to every page without its own bottom tab
 │   └── Outlines.jsx          ← Placeholder page (not built yet)
 │
 ├── components/
-│   ├── Layout.jsx            ← Shell: sidebar (desktop) + bottom tabs (mobile)
+│   ├── Layout.jsx            ← Shell: sidebar (desktop) + bottom tabs with a sliding bubble (mobile)
+│   ├── Page.jsx              ← Wraps every page: spinner while loading, then one fade in
+│   ├── ExerciseImage.jsx     ← Exercise picture, or a "New" tile for custom ones without one
 │   ├── Onboarding.jsx        ← First-launch: restore from Drive or start fresh
 │   ├── Popup.jsx             ← Auto-dismissing notification toast
-│   ├── TrendChart.jsx        ← Reusable Recharts line chart wrapper
+│   ├── TrendChart.jsx        ← Line chart; loads Recharts (TrendChartImpl.jsx) only when needed
 │   └── ui/                   ← shadcn/ui primitives (Button, Card, Input, etc.)
 │
 ├── auth/
@@ -85,6 +88,8 @@ frontend/src/
 ├── lib/
 │   ├── googleAuth.js         ← OAuth token provider (web GIS + native PKCE)
 │   ├── driveBackup.js        ← Backup/restore via Drive REST API
+│   ├── nav.js                ← Page links used by Layout and More
+│   ├── bootScreen.js         ← Fades out the opening screen from index.html
 │   ├── haptics.js            ← Phone vibration on set log / PR celebration
 │   └── utils.js              ← cn() helper for Tailwind class merging
 │
@@ -129,12 +134,18 @@ Session  ──has many──▸  SessionExercise  ──has many──▸  SetL
 
 ## How the startup sequence works
 
-1. Browser loads `index.html` → it has a single `<div id="root">`.
+Every page keeps a `loading` flag, clears it once all its first reads are done, and passes it to
+`<Page loading={loading}>`. That way a page never appears empty and then fills up. When adding a
+read to `localApi.js`, fetch rows for many ids at once with `rowsBy()`, not one id per query: the
+latter gets slower with every workout logged.
+
+1. Browser loads `index.html` → it has `<div id="root">` and `#boot`, an opening screen in plain HTML that shows before any JavaScript loads.
 2. `main.jsx` picks up that div and renders the entire React app into it.
 3. `main.jsx` wraps everything in: `StrictMode > RouterProvider > AuthProvider > App`
 4. `App.jsx` defines all routes. The `<Layout>` component wraps every page.
 5. The **first time any API call happens**, `localApi.js` runs `ensureSeeded()` from `db.js`, which populates the exercise catalog if it's empty.
-6. `Onboarding.jsx` shows up on first launch (checked via `localStorage`) to offer a Drive restore.
+6. The first page wrapped in `<Page>` finishes loading its data and fades the opening screen out.
+7. `Onboarding.jsx` shows up on first launch (checked via `localStorage`) to offer a Drive restore.
 
 ---
 

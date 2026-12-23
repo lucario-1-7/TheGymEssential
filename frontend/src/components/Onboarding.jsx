@@ -10,17 +10,18 @@ const KEY = 'tge.onboarded'
 // anyone who already has local data is treated as an existing user and skipped.
 export default function Onboarding() {
   const [done, setDone] = useState(() => !!localStorage.getItem(KEY))
+  const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   // Existing users predate this screen — don't show it to them.
   useEffect(() => {
     if (localStorage.getItem(KEY)) return
-    hasUserData().then(has => { if (has) finish() })
+    hasUserData().then(has => { if (has) finish() }).finally(() => setChecked(true))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (done) return null
+  if (done || !checked) return null
 
   function finish() {
     localStorage.setItem(KEY, '1')

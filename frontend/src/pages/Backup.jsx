@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { backupToDrive, restoreFromDrive, getBackupInfo } from '../lib/driveBackup'
 import { Button } from '../components/ui/button'
+import Page from '../components/Page'
 import Popup from '../components/Popup'
 
 // Drive backup screen: versioned backups in the hidden appData folder. Backup is
@@ -56,48 +57,50 @@ export default function Backup() {
   const last = info?.latest?.createdTime ? new Date(info.latest.createdTime).toLocaleString() : null
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="mb-1 text-2xl font-medium">Backup &amp; Restore</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Your data lives on this device. Back it up to a private folder in your Google
-        Drive so you can recover it on a new phone.
-      </p>
-
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-sm text-muted-foreground">
-          {checking
-            ? 'Checking Drive...'
-            : last
-              ? `Last backed up: ${last}${info.count > 1 ? ` (${info.count} versions kept)` : ''}`
-              : 'No backup found yet.'}
+    <Page>
+      <div className="mx-auto max-w-xl">
+        <h1 className="mb-1 text-2xl font-medium">Backup &amp; Restore</h1>
+        <p className="mb-6 text-sm text-muted-foreground">
+          Your data lives on this device. Back it up to a private folder in your Google
+          Drive so you can recover it on a new phone.
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button onClick={handleBackup} disabled={busy !== null}>
-            {busy === 'backup' ? 'Backing up...' : 'Back up now'}
-          </Button>
-          <Button variant="outline" onClick={() => setConfirming(true)} disabled={busy !== null}>
-            {busy === 'restore' ? 'Restoring...' : 'Restore from Drive'}
-          </Button>
+        <div className="rounded-xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">
+            {checking
+              ? 'Checking Drive...'
+              : last
+                ? `Last backed up: ${last}${info.count > 1 ? ` (${info.count} versions kept)` : ''}`
+                : 'No backup found yet.'}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button onClick={handleBackup} disabled={busy !== null}>
+              {busy === 'backup' ? 'Backing up...' : 'Back up now'}
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(true)} disabled={busy !== null}>
+              {busy === 'restore' ? 'Restoring...' : 'Restore from Drive'}
+            </Button>
+          </div>
+
+          {confirming && (
+            <div className="mt-5 rounded-md border border-destructive/40 bg-background p-4">
+              <p className="text-sm text-muted-foreground">
+                Restoring replaces everything currently on this device with the data from
+                your latest Drive backup. This cannot be undone.
+              </p>
+              <div className="mt-4 flex gap-3">
+                <Button variant="destructive" onClick={handleRestore}>Replace my data</Button>
+                <Button variant="outline" onClick={() => setConfirming(false)}>Cancel</Button>
+              </div>
+            </div>
+          )}
         </div>
 
-        {confirming && (
-          <div className="mt-5 rounded-md border border-destructive/40 bg-background p-4">
-            <p className="text-sm text-muted-foreground">
-              Restoring replaces everything currently on this device with the data from
-              your latest Drive backup. This cannot be undone.
-            </p>
-            <div className="mt-4 flex gap-3">
-              <Button variant="destructive" onClick={handleRestore}>Replace my data</Button>
-              <Button variant="outline" onClick={() => setConfirming(false)}>Cancel</Button>
-            </div>
-          </div>
-        )}
+        <Popup show={!!popup} onClose={() => setPopup('')}>
+          <span className="text-sm text-foreground">{popup}</span>
+        </Popup>
       </div>
-
-      <Popup show={!!popup} onClose={() => setPopup('')}>
-        <span className="text-sm text-foreground">{popup}</span>
-      </Popup>
-    </div>
+    </Page>
   )
 }

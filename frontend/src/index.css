@@ -47,3 +47,25 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Pages fade in once their data is ready. "backwards" leaves no transform behind, which
+   would otherwise trap position: fixed children such as full-screen search. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.page-in {
+  animation: page-in 180ms ease-out backwards;
+}
+@keyframes loading-in {
+  from { opacity: 0; }
+}
+.loading-in {
+  animation: loading-in 200ms ease-out 200ms backwards;
+}
+.tab-bubble {
+  transition: transform 320ms cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
+  .tab-bubble { transition: none; }
+}

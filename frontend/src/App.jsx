@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import Dashboard from './pages/Dashboard'
 import Exercises from './pages/Exercises'
@@ -11,6 +11,7 @@ import Bodyweight from './pages/Bodyweight'
 import History from './pages/History'
 import Outlines from './pages/Outlines'
 import Backup from './pages/Backup'
+import More from './pages/More'
 import Onboarding from './components/Onboarding'
 
 function App() {
@@ -30,6 +31,8 @@ function App() {
         <Route path="history" element={<History />} />
         <Route path="outlines" element={<Outlines />} />
         <Route path="backup" element={<Backup />} />
+        <Route path="more" element={<More />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </MotionConfig>

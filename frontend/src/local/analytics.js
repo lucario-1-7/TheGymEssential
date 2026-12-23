@@ -42,7 +42,7 @@ export function doubleProgressionCue(sets, targetRepsMax) {
     return { level: 'add', message: `Add weight next session!! You hit the top of your rep range(${targetRepsMax}) last time.` }
   }
   if (working.some(s => (s.reps + s.rir) >= targetRepsMax)) {
-    return { level: 'try', message: `Try adding weight — you had reps in reserve at the top of your range (${targetRepsMax}) last time.` }
+    return { level: 'try', message: `Try adding weight, you had reps in reserve at the top of your range (${targetRepsMax}) last time.` }
   }
   return null
 }
@@ -89,7 +89,7 @@ export function detectPlateau(series, { minSessions = 4, windowWeeks = 4, minGai
   const isPlateaued = slopePerWeek < minGainPerWeek
   const sign = (n) => (n >= 0 ? `+${n.toFixed(1)}` : n.toFixed(1))
   const message = isPlateaued
-    ? `e1RM has moved ${sign(slopePerWeek)} kg/week over the last ${round2(spanWeeks).toFixed(1)} weeks — progress has stalled.`
+    ? `e1RM has moved ${sign(slopePerWeek)} kg/week over the last ${round2(spanWeeks).toFixed(1)} weeks, so progress has stalled.`
     : `Progressing at ${sign(slopePerWeek)} kg/week.`
 
   return {
@@ -116,7 +116,7 @@ export function computeSuggestion(exercise, lastSets) {
 
   const avgRir = working.reduce((a, s) => a + s.rir, 0) / working.length
   let action, weightChange
-  if (avgRir >= 3) { action = 'Add weight — too easy'; weightChange = step }
+  if (avgRir >= 3) { action = 'Add weight, too easy'; weightChange = step }
   else if (avgRir >= 1) { action = 'Same weight, aim for more reps'; weightChange = 0 }
   else { action = 'Consolidate before progressing'; weightChange = 0 }
 

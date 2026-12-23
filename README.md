@@ -87,6 +87,12 @@ One-time setup:
    - set `versionCode` to a number that rises with every build, such as
      `(int) (System.currentTimeMillis() / 60000)`
 
+4. Match the splash to the app's opening screen (`#boot` in `index.html`), or the app flashes the
+   default white Capacitor splash. In `android/app/src/main/res/values/styles.xml`, give
+   `AppTheme.NoActionBarLaunch` a `windowSplashScreenBackground` of `#0a0a0b` and your icon as
+   `windowSplashScreenAnimatedIcon`, and set `android:windowBackground` in
+   `AppTheme.NoActionBar` to the same color.
+
 Android only installs an APK over an existing app if both were signed with the same key and
 the version code has not gone down. Signing both build types with one key means any build
 updates the app in place. Uninstalling instead would delete the workouts stored on the phone.

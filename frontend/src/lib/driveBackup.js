@@ -42,7 +42,7 @@ async function listBackups(token) {
 // Refuses to run on an empty DB so a fresh install can't wipe out cloud history.
 export async function backupToDrive() {
   if (!(await hasUserData())) {
-    throw new Error('Nothing to back up yet — log a workout first')
+    throw new Error('Nothing to back up yet. Log a workout first.')
   }
   const token = await getAccessToken()
   const dump = await exportAll()

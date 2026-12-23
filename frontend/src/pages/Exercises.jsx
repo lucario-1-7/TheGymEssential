@@ -5,12 +5,14 @@ import ExerciseDetails from '../components/ExerciseDetails'
 import ExerciseForm from '../components/ExerciseForm'
 import ExerciseGroup from '../components/ExerciseGroup'
 import { ActiveFilter, FilterButton, FilterSheet } from '../components/ExerciseFilter'
+import Page from '../components/Page'
 import Popup from '../components/Popup'
 import SearchBox from '../components/SearchBox'
 import { useExerciseFilter } from '../lib/exerciseFilter.js'
 import { useExerciseList } from '../lib/exerciseGroups.js'
 
 export default function Exercises() {
+  const [loading, setLoading] = useState(true)
   const [exercises, setExercises] = useState([])
   const [muscleGroups, setMuscleGroups] = useState([])
   const [form, setForm] = useState(null) // null when closed, else { exercise } to edit or { base } to vary
@@ -23,8 +25,10 @@ export default function Exercises() {
     useExerciseList(exercises, exerciseFilter.matches)
 
   useEffect(() => {
-    get('/exercises').then(setExercises)
-    get('/exercises/muscle-groups').then(setMuscleGroups)
+    Promise.allSettled([
+      get('/exercises').then(setExercises),
+      get('/exercises/muscle-groups').then(setMuscleGroups),
+    ]).then(() => setLoading(false))
   }, [])
 
   // The form is at the top of the page, which can be far above the row that opened it.
@@ -63,84 +67,86 @@ export default function Exercises() {
   )
 
   return (
-    <div ref={pageRef} className="space-y-6 scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-medium">Exercises</h2>
-        <div className="flex items-center gap-2">
-          <FilterButton filter={exerciseFilter} onClick={() => setShowFilterModal(true)} />
-          <button
-            onClick={() => setForm(f => f ? null : {})}
-            className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
-          >
-            {form ? 'Cancel' : 'Add exercise'}
-          </button>
-        </div>
-      </div>
-
-      {form && (
-        <ExerciseForm
-          key={form.exercise ? `edit-${form.exercise.id}` : `new-${form.base?.id}`}
-          exercise={form.exercise}
-          initialBase={form.base}
-          exercises={exercises}
-          muscleGroups={muscleGroups}
-          onSave={handleSave}
-          onError={notify}
-        />
-      )}
-
-      <SearchBox value={search} onChange={setSearch} />
-      <ActiveFilter filter={exerciseFilter} />
-
-      {/* Exercise list */}
-      <div className="space-y-2">
-        {groups.map(({ exercise, variations }) => (
-          <ExerciseGroup
-            key={exercise.id}
-            exercise={exercise}
-            row={row(exercise)}
-            count={variations.length}
-            expanded={isExpanded(exercise.id)}
-            onExpand={setExpanded}
-          >
-            {variations.map(row)}
+    <Page loading={loading}>
+      <div ref={pageRef} className="space-y-6 scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-medium">Exercises</h2>
+          <div className="flex items-center gap-2">
+            <FilterButton filter={exerciseFilter} onClick={() => setShowFilterModal(true)} />
             <button
-              onClick={() => setForm({ base: exercise })}
-              className="min-h-10 rounded-full border border-border/80 bg-secondary/80 px-4 text-xs font-medium text-foreground transition-all hover:bg-secondary"
+              onClick={() => setForm(f => f ? null : {})}
+              className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
             >
-              Add a variation
-            </button>
-          </ExerciseGroup>
-        ))}
-        {exercises.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No exercises yet. Add one above.</p>
-        ) : results.length === 0 && (
-          <div className="rounded-lg border border-border/60 bg-secondary/30 p-6 text-center">
-            <p className="text-sm text-muted-foreground">No exercises found.</p>
-            <button
-              onClick={() => { setSearch(''); exerciseFilter.clearFilters() }}
-              className="mt-3 inline-flex items-center rounded-full border border-border bg-secondary/80 px-4 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
-            >
-              Clear search and filters
+              {form ? 'Cancel' : 'Add exercise'}
             </button>
           </div>
+        </div>
+
+        {form && (
+          <ExerciseForm
+            key={form.exercise ? `edit-${form.exercise.id}` : `new-${form.base?.id}`}
+            exercise={form.exercise}
+            initialBase={form.base}
+            exercises={exercises}
+            muscleGroups={muscleGroups}
+            onSave={handleSave}
+            onError={notify}
+          />
         )}
+
+        <SearchBox value={search} onChange={setSearch} />
+        <ActiveFilter filter={exerciseFilter} />
+
+        {/* Exercise list */}
+        <div className="space-y-2">
+          {groups.map(({ exercise, variations }) => (
+            <ExerciseGroup
+              key={exercise.id}
+              exercise={exercise}
+              row={row(exercise)}
+              count={variations.length}
+              expanded={isExpanded(exercise.id)}
+              onExpand={setExpanded}
+            >
+              {variations.map(row)}
+              <button
+                onClick={() => setForm({ base: exercise })}
+                className="min-h-10 rounded-full border border-border/80 bg-secondary/80 px-4 text-xs font-medium text-foreground transition-all hover:bg-secondary"
+              >
+                Add a variation
+              </button>
+            </ExerciseGroup>
+          ))}
+          {exercises.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No exercises yet. Add one above.</p>
+          ) : results.length === 0 && (
+            <div className="rounded-lg border border-border/60 bg-secondary/30 p-6 text-center">
+              <p className="text-sm text-muted-foreground">No exercises found.</p>
+              <button
+                onClick={() => { setSearch(''); exerciseFilter.clearFilters() }}
+                className="mt-3 inline-flex items-center rounded-full border border-border bg-secondary/80 px-4 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
+              >
+                Clear search and filters
+              </button>
+            </div>
+          )}
+        </div>
+
+        {showFilterModal && (
+          <FilterSheet
+            filter={exerciseFilter}
+            muscleGroups={muscleGroups}
+            count={results.length}
+            onClose={() => setShowFilterModal(false)}
+          />
+        )}
+
+        {/* Keyed so each new message gets its full time on screen. */}
+        <Popup key={popup?.id} show={!!popup} onClose={() => setPopup(null)}>
+          <span role="alert" className="text-sm text-foreground">{popup?.text}</span>
+        </Popup>
       </div>
-
-      {showFilterModal && (
-        <FilterSheet
-          filter={exerciseFilter}
-          muscleGroups={muscleGroups}
-          count={results.length}
-          onClose={() => setShowFilterModal(false)}
-        />
-      )}
-
-      {/* Keyed so each new message gets its full time on screen. */}
-      <Popup key={popup?.id} show={!!popup} onClose={() => setPopup(null)}>
-        <span role="alert" className="text-sm text-foreground">{popup?.text}</span>
-      </Popup>
-    </div>
+    </Page>
   )
 }
 

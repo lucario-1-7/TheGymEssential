@@ -6,6 +6,7 @@ import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import ExerciseSearch from '../components/ExerciseSearch'
+import Page from '../components/Page'
 import { DAYS } from '../constants/days.js'
 
 // Create (/workouts/new) or edit (/workouts/:programId/edit) a program on its own page.
@@ -14,30 +15,29 @@ export default function ProgramBuilder() {
   const { programId } = useParams()
   const [exercises, setExercises] = useState([])
   const [program, setProgram] = useState(null)
-  const [loading, setLoading] = useState(!!programId)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    get('/exercises').then(data => setExercises(Array.isArray(data) ? data : []))
-  }, [])
-
-  useEffect(() => {
-    if (!programId) return
-    get(`/programs/${USER_ID}`)
-      .then(data => setProgram(data.find(p => p.id === programId) || null))
-      .finally(() => setLoading(false))
+    Promise.allSettled([
+      get('/exercises').then(data => setExercises(Array.isArray(data) ? data : [])),
+      programId && get(`/programs/${USER_ID}`)
+        .then(data => setProgram(data.find(p => p.id === programId) || null)),
+    ]).then(() => setLoading(false))
   }, [USER_ID, programId])
 
-  if (loading) return <p className="text-sm text-muted-foreground">Loading...</p>
-  if (programId && !program) return <p className="text-sm text-muted-foreground">Program not found.</p>
+  if (loading) return <Page loading />
+  if (programId && !program) return <Page><p className="text-sm text-muted-foreground">Program not found.</p></Page>
 
   return (
-    <ProgramForm
-      exercises={exercises}
-      initialProgram={program}
-      onSave={draft => programId
-        ? put(`/programs/${USER_ID}/${programId}`, draft)
-        : post(`/programs/${USER_ID}`, draft)}
-    />
+    <Page>
+      <ProgramForm
+        exercises={exercises}
+        initialProgram={program}
+        onSave={draft => programId
+          ? put(`/programs/${USER_ID}/${programId}`, draft)
+          : post(`/programs/${USER_ID}`, draft)}
+      />
+    </Page>
   )
 }
 

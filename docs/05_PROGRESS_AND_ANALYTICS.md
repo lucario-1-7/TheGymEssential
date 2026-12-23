@@ -189,12 +189,12 @@ function linregSlope(xs, ys) {
 
 ---
 
-## The chart (TrendChart.jsx)
+## The chart (TrendChartImpl.jsx)
 
-`TrendChart` is a thin wrapper around [Recharts](https://recharts.org/):
+`TrendChart` lazy-loads `TrendChartImpl`, a thin wrapper around [Recharts](https://recharts.org/):
 
 ```jsx
-export default function TrendChart({ data, xKey = 'date', yKey, color, unit }) {
+export default function TrendChartImpl({ data, xKey = 'date', yKey, color, unit }) {
   return (
     <ResponsiveContainer width="100%" height={260}>
       <LineChart data={data}>
@@ -277,5 +277,5 @@ Progress.jsx
 | Add a new chart metric (e.g. average RIR) | `localApi.js` → `exerciseProgress` (add to series), `Progress.jsx` → `METRICS` array |
 | Change plateau thresholds | `analytics.js` → `detectPlateau()` default params |
 | Use a different 1RM formula | `analytics.js` → `e1rm()` function |
-| Change chart appearance | `TrendChart.jsx` → Recharts configuration |
+| Change chart appearance | `TrendChartImpl.jsx` → Recharts configuration |
 | Add multi-exercise comparison | New handler in `localApi.js`, new UI in `Progress.jsx` |
