@@ -4,7 +4,7 @@
 
 import { db, uuid, ensureSeeded } from './db.js'
 import {
-  e1rm, bestE1rm, doubleProgressionCue, detectPlateau,
+  bestE1rm, doubleProgressionCue, detectPlateau,
   computeSuggestion, pyWeekday, todayLocal,
 } from './analytics.js'
 import { rankSubstitutes } from './substitutions.js'
@@ -28,6 +28,12 @@ async function hydrateExercises(exs) {
   const ems = await db.exerciseMuscles.where('exercise_id').anyOf(ids).toArray()
   const byEx = {}
   for (const em of ems) (byEx[em.exercise_id] ||= []).push(em)
+  // A base can be gone (e.g. deleted), so only report links that still lead somewhere.
+  const known = new Set(ids)
+  const otherBases = [...new Set(exs.map(e => e.variation_of).filter(b => b && !known.has(b)))]
+  if (otherBases.length) {
+    for (const b of await db.exercises.bulkGet(otherBases)) if (b) known.add(b.id)
+  }
   return exs.map(ex => ({
     id: ex.id,
     name: ex.name,
@@ -37,6 +43,7 @@ async function hydrateExercises(exs) {
     image: ex.image || null,
     is_custom: ex.is_custom ?? false,
     movements: ex.movements || [],
+    variation_of: known.has(ex.variation_of) ? ex.variation_of : null,
     muscle_targets: (byEx[ex.id] || []).map(em => ({
       muscle_group: mgMap[em.muscle_group_id],
       is_primary: em.is_primary,
@@ -48,6 +55,36 @@ async function hydrateExercise(id) {
   const ex = await db.exercises.get(id)
   if (!ex) throw new LocalError('Exercise not found', 404)
   return (await hydrateExercises([ex]))[0]
+}
+
+// Trimmed name for a new or renamed exercise, refusing one another exercise already has.
+function uniqueName(all, name, selfId = null) {
+  const trimmed = (name || '').trim()
+  if (!trimmed) throw new LocalError('Exercise name is required.')
+  const taken = all.some(e => e.id !== selfId && e.name.trim().toLowerCase() === trimmed.toLowerCase())
+  if (taken) throw new LocalError('An exercise with this name already exists.')
+  return trimmed
+}
+
+// Variations are one level deep: picking a variation as the base links to its base instead.
+function resolveBase(all, baseId, selfId = null) {
+  if (!baseId) return null
+  const byId = new Map(all.map(e => [e.id, e]))
+  if (!byId.has(baseId)) throw new LocalError('Base exercise not found', 404)
+  let id = baseId
+  const seen = new Set()
+  while (id !== selfId && !seen.has(id) && byId.has(byId.get(id).variation_of)) {
+    seen.add(id)
+    id = byId.get(id).variation_of
+  }
+  if (id === selfId) throw new LocalError('An exercise cannot be a variation of itself or of its own variation.')
+  return id
+}
+
+async function addMuscles(exId, muscles) {
+  await db.exerciseMuscles.bulkAdd(muscles.map(m => ({
+    id: uuid(), exercise_id: exId, muscle_group_id: m.muscle_group_id, is_primary: m.is_primary,
+  })))
 }
 
 const setOut = (s) => ({
@@ -166,19 +203,23 @@ const handlers = {
     }
   },
   createProgram: async (body) => {
-    const isActive = (await db.programs.count()) === 0
     const pid = uuid()
-    await db.programs.add({ id: pid, name: body.name, is_active: isActive })
-    await writeProgramDays(pid, body.days || [])
+    await db.transaction('rw', programTables, async () => {
+      const isActive = (await db.programs.count()) === 0
+      await db.programs.add({ id: pid, name: body.name, is_active: isActive })
+      await writeProgramDays(pid, body.days || [])
+    })
     return hydrateProgram(await db.programs.get(pid))
   },
   updateProgram: async (pid, body) => {
-    const program = await db.programs.get(pid)
-    if (!program) throw new LocalError('Program not found', 404)
-    program.name = body.name
-    await db.programs.put(program)
-    await deleteProgramDays(pid)
-    await writeProgramDays(pid, body.days || [])
+    await db.transaction('rw', programTables, async () => {
+      const program = await db.programs.get(pid)
+      if (!program) throw new LocalError('Program not found', 404)
+      program.name = body.name
+      await db.programs.put(program)
+      await deleteProgramDays(pid)
+      await writeProgramDays(pid, body.days || [])
+    })
     return hydrateProgram(await db.programs.get(pid))
   },
   activateProgram: async (pid) => {
@@ -190,9 +231,11 @@ const handlers = {
     return { detail: 'Activated' }
   },
   deleteProgram: async (pid) => {
-    if (!(await db.programs.get(pid))) throw new LocalError('Program not found', 404)
-    await deleteProgramDays(pid)
-    await db.programs.delete(pid)
+    await db.transaction('rw', programTables, async () => {
+      if (!(await db.programs.get(pid))) throw new LocalError('Program not found', 404)
+      await deleteProgramDays(pid)
+      await db.programs.delete(pid)
+    })
     return { detail: 'Deleted' }
   },
 
@@ -219,26 +262,58 @@ const handlers = {
   },
   createExercise: async (body) => {
     const exId = uuid()
-    await db.exercises.add({
-      id: exId, name: body.name, movement_pattern: body.movement_pattern,
-      equipment: body.equipment, is_unilateral: body.is_unilateral,
-      image: body.image || null, is_custom: true,
-      movements: body.movements || [],
+    await db.transaction('rw', db.exercises, db.exerciseMuscles, async () => {
+      const all = await db.exercises.toArray()
+      await db.exercises.add({
+        id: exId, name: uniqueName(all, body.name), movement_pattern: body.movement_pattern,
+        equipment: body.equipment, is_unilateral: body.is_unilateral,
+        image: body.image || null, is_custom: true,
+        movements: body.movements || [],
+        variation_of: resolveBase(all, body.variation_of),
+      })
+      await addMuscles(exId, body.muscles || [])
     })
-    for (const m of body.muscles || []) {
-      await db.exerciseMuscles.add({ id: uuid(), exercise_id: exId, muscle_group_id: m.muscle_group_id, is_primary: m.is_primary })
-    }
     return hydrateExercise(exId)
   },
+  updateExercise: async (id, body) => {
+    await db.transaction('rw', db.exercises, db.exerciseMuscles, async () => {
+      const all = await db.exercises.toArray()
+      const ex = all.find(e => e.id === id)
+      if (!ex) throw new LocalError('Exercise not found', 404)
+      // Catalog rows are rewritten from the seed on launch, so edits to them wouldn't stick.
+      if (ex.is_custom !== true) throw new LocalError('Only exercises you created can be edited.')
+
+      const updated = {
+        ...ex, name: uniqueName(all, body.name, id), movement_pattern: body.movement_pattern,
+        equipment: body.equipment, is_unilateral: body.is_unilateral,
+      }
+      // Optional fields the form didn't send keep what they had.
+      if (body.image !== undefined) updated.image = body.image || null
+      if (body.movements !== undefined) updated.movements = body.movements || []
+      if (body.variation_of !== undefined) updated.variation_of = resolveBase(all, body.variation_of, id)
+      await db.exercises.put(updated)
+
+      if (updated.variation_of) {
+        const children = all.filter(e => e.variation_of === id)
+        await db.exercises.bulkPut(children.map(e => ({ ...e, variation_of: updated.variation_of })))
+      }
+      await db.exerciseMuscles.where('exercise_id').equals(id).delete()
+      await addMuscles(id, body.muscles || [])
+    })
+    return hydrateExercise(id)
+  },
   deleteExercise: async (id) => {
-    if (!(await db.exercises.get(id))) throw new LocalError('Exercise not found', 404)
-    const usedInProgram = await db.programExercises.where('exercise_id').equals(id).count()
-    const usedInSession = await db.sessionExercises.where('exercise_id').equals(id).count()
-    if (usedInProgram || usedInSession) {
-      throw new LocalError('Cannot delete this exercise because it is used in a program or session.', 400)
-    }
-    await db.exerciseMuscles.where('exercise_id').equals(id).delete()
-    await db.exercises.delete(id)
+    await db.transaction('rw', db.exercises, db.exerciseMuscles, db.programExercises, db.sessionExercises, async () => {
+      if (!(await db.exercises.get(id))) throw new LocalError('Exercise not found', 404)
+      const usedInProgram = await db.programExercises.where('exercise_id').equals(id).count()
+      const usedInSession = await db.sessionExercises.where('exercise_id').equals(id).count()
+      if (usedInProgram || usedInSession) {
+        throw new LocalError('Cannot delete this exercise because it is used in a program or session.', 400)
+      }
+      await db.exercises.filter(e => e.variation_of === id).modify({ variation_of: null })
+      await db.exerciseMuscles.where('exercise_id').equals(id).delete()
+      await db.exercises.delete(id)
+    })
     return { detail: 'Deleted' }
   },
 
@@ -264,11 +339,7 @@ const handlers = {
         valid.push(s)
       } else if (s.id !== activeId) {
         // Garbage collect empty session
-        for (const se of ses) {
-          await db.setLogs.where('session_exercise_id').equals(se.id).delete()
-        }
-        await db.sessionExercises.where('session_id').equals(s.id).delete()
-        await db.sessions.delete(s.id)
+        await deleteSessionRows(s.id)
       }
     }
     valid.sort((a, b) => b.date.localeCompare(a.date))
@@ -348,12 +419,7 @@ const handlers = {
   },
   deleteSession: async (sid) => {
     if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
-    const ses = await db.sessionExercises.where('session_id').equals(sid).toArray()
-    for (const se of ses) {
-      await db.setLogs.where('session_exercise_id').equals(se.id).delete()
-    }
-    await db.sessionExercises.where('session_id').equals(sid).delete()
-    await db.sessions.delete(sid)
+    await deleteSessionRows(sid)
     return { detail: 'Deleted' }
   },
   suggestion: async (exId, queryParams = {}) => {
@@ -522,6 +588,18 @@ async function missedPending() {
   return pending.map(m => ({ id: m.id, date: m.date, reason: m.reason }))
 }
 
+// Multi-table writes run in one transaction so a crash can't leave half of them behind.
+const programTables = [db.programs, db.programDays, db.programExercises]
+
+async function deleteSessionRows(sid) {
+  await db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
+    const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
+    await db.setLogs.where('session_exercise_id').anyOf(seIds).delete()
+    await db.sessionExercises.bulkDelete(seIds)
+    await db.sessions.delete(sid)
+  })
+}
+
 async function writeProgramDays(pid, days) {
   for (const din of days) {
     const dayId = uuid()
@@ -565,6 +643,7 @@ const routes = [
   ['GET', /^\/exercises\/muscle-groups$/, () => handlers.listMuscleGroups()],
   ['GET', /^\/exercises\/?$/, () => handlers.listExercises()],
   ['POST', /^\/exercises\/?$/, (m, body) => handlers.createExercise(body)],
+  ['PATCH', /^\/exercises\/([^/]+)$/, (m, body) => handlers.updateExercise(m[1], body)],
   ['DELETE', /^\/exercises\/([^/]+)$/, (m) => handlers.deleteExercise(m[1])],
   ['GET', /^\/exercises\/([^/]+)\/substitutes$/, (m, body, query) => handlers.exerciseSubstitutes(m[1], query)],
   ['GET', /^\/exercises\/([^/]+)$/, (m) => handlers.getExercise(m[1])],
@@ -591,7 +670,8 @@ const routes = [
 let seededOnce = null
 
 export async function dispatch(method, rawPath, body) {
-  if (!seededOnce) seededOnce = ensureSeeded()
+  // A failed catalog update rolls back, so the existing data is still good to open with.
+  if (!seededOnce) seededOnce = ensureSeeded().catch(err => console.error('Catalog update failed', err))
   await seededOnce
 
   const [path, qs] = rawPath.split('?')

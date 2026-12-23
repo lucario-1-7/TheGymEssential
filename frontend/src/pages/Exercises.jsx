@@ -1,192 +1,127 @@
-import { useEffect, useState } from 'react'
-import { get, post, del } from '../api/index.js'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { get, post, patch, del } from '../api/index.js'
 import { Button } from '../components/ui/button'
-import { Input } from '../components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import ExerciseDetails from '../components/ExerciseDetails'
+import ExerciseForm from '../components/ExerciseForm'
+import ExerciseGroup from '../components/ExerciseGroup'
 import { ActiveFilter, FilterButton, FilterSheet } from '../components/ExerciseFilter'
+import Popup from '../components/Popup'
+import SearchBox from '../components/SearchBox'
 import { useExerciseFilter } from '../lib/exerciseFilter.js'
-
-const MOVEMENT_PATTERNS = ['push', 'pull', 'hinge', 'squat', 'carry']
-const EQUIPMENT = ['barbell', 'dumbbell', 'cable', 'machine', 'bodyweight']
+import { useExerciseList } from '../lib/exerciseGroups.js'
 
 export default function Exercises() {
   const [exercises, setExercises] = useState([])
   const [muscleGroups, setMuscleGroups] = useState([])
-  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState(null) // null when closed, else { exercise } to edit or { base } to vary
+  const [popup, setPopup] = useState(null)
   const [showFilterModal, setShowFilterModal] = useState(false)
+  const pageRef = useRef(null)
+  const deleting = useRef(false)
   const exerciseFilter = useExerciseFilter()
-  const matchingExercises = exercises.filter(exerciseFilter.matches)
-
-  const [form, setForm] = useState({
-    name: '',
-    movement_pattern: 'push',
-    equipment: 'barbell',
-    is_unilateral: false,
-    muscles: [],
-  })
+  const { search, setSearch, results, groups, isExpanded, setExpanded } =
+    useExerciseList(exercises, exerciseFilter.matches)
 
   useEffect(() => {
     get('/exercises').then(setExercises)
     get('/exercises/muscle-groups').then(setMuscleGroups)
   }, [])
 
-  function toggleMuscle(id) {
-    setForm(f => {
-      const exists = f.muscles.find(m => m.muscle_group_id === id)
-      if (!exists) {
-        return { ...f, muscles: [...f.muscles, { muscle_group_id: id, is_primary: true }] }
-      } else if (exists.is_primary) {
-        return {
-          ...f,
-          muscles: f.muscles.map(m => m.muscle_group_id === id ? { ...m, is_primary: false } : m)
-        }
-      } else {
-        return { ...f, muscles: f.muscles.filter(m => m.muscle_group_id !== id) }
-      }
-    })
+  // The form is at the top of the page, which can be far above the row that opened it.
+  useEffect(() => {
+    if (form?.exercise || form?.base) pageRef.current?.scrollIntoView({ block: 'start' })
+  }, [form])
+
+  const notify = useCallback(text => setPopup({ text, id: Date.now() }), [])
+  const editExercise = useCallback(exercise => setForm({ exercise }), [])
+
+  async function handleSave(body) {
+    if (form.exercise) await patch(`/exercises/${form.exercise.id}`, body)
+    else await post('/exercises/', body)
+    setForm(null)
+    if (body.variation_of) setExpanded(body.variation_of, true)
+    notify(`Saved ${body.name}.`)
+    setExercises(await get('/exercises')) // one save can change how several rows are grouped
   }
 
-  function isMuscleSelected(id) {
-    return form.muscles.some(m => m.muscle_group_id === id)
-  }
+  const handleDelete = useCallback(async id => {
+    if (deleting.current) return
+    deleting.current = true
+    try {
+      await del(`/exercises/${id}`)
+      setForm(f => f?.exercise?.id === id || f?.base?.id === id ? null : f)
+      setExercises(await get('/exercises'))
+    } catch (e) {
+      notify(e.message)
+    } finally {
+      deleting.current = false
+    }
+  }, [notify])
 
-  async function handleSubmit() {
-    if (!form.name || form.muscles.length === 0) return
-    const created = await post('/exercises/', form)
-    setExercises(prev => [...prev, created])
-    setForm({ name: '', movement_pattern: 'push', equipment: 'barbell', is_unilateral: false, muscles: [] })
-    setShowForm(false)
-  }
-
-  async function handleDelete(id) {
-    await del(`/exercises/${id}`)
-    setExercises(prev => prev.filter(e => e.id !== id))
-  }
+  const row = ex => (
+    <ExerciseRow key={ex.id} exercise={ex} onEdit={editExercise} onDelete={handleDelete} />
+  )
 
   return (
-    <div className="space-y-6">
+    <div ref={pageRef} className="space-y-6 scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-medium">Exercises</h2>
         <div className="flex items-center gap-2">
           <FilterButton filter={exerciseFilter} onClick={() => setShowFilterModal(true)} />
           <button
-            onClick={() => setShowForm(s => !s)}
+            onClick={() => setForm(f => f ? null : {})}
             className="rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
           >
-            {showForm ? 'Cancel' : 'Add exercise'}
+            {form ? 'Cancel' : 'Add exercise'}
           </button>
         </div>
       </div>
 
-      <ActiveFilter filter={exerciseFilter} />
-
-      {showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">New exercise</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Input
-              placeholder="Exercise name"
-              value={form.name}
-              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-              className="bg-secondary border-border"
-            />
-
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="text-xs text-muted-foreground mb-1 block">Movement</label>
-                <select
-                  value={form.movement_pattern}
-                  onChange={e => setForm(f => ({ ...f, movement_pattern: e.target.value }))}
-                  className="w-full bg-secondary border border-border rounded-md px-3 py-2 text-sm"
-                >
-                  {MOVEMENT_PATTERNS.map(p => <option key={p}>{p}</option>)}
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="text-xs text-muted-foreground mb-1 block">Equipment</label>
-                <select
-                  value={form.equipment}
-                  onChange={e => setForm(f => ({ ...f, equipment: e.target.value }))}
-                  className="w-full bg-secondary border border-border rounded-md px-3 py-2 text-sm"
-                >
-                  {EQUIPMENT.map(e => <option key={e}>{e}</option>)}
-                </select>
-              </div>
-            </div>
-
-            <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.is_unilateral}
-                onChange={e => setForm(f => ({ ...f, is_unilateral: e.target.checked }))}
-              />
-              Unilateral exercise
-            </label>
-
-            <div>
-              <label className="text-xs text-muted-foreground mb-2 block">
-                Muscles (click once for primary, twice for secondary, again to remove)
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {muscleGroups.map(mg => {
-                  const selected = form.muscles.find(m => m.muscle_group_id === mg.id)
-                  return (
-                    <button
-                      key={mg.id}
-                      onClick={() => toggleMuscle(mg.id)}
-                      className={`px-3 py-1 rounded-full text-xs border transition-colors ${
-                        selected?.is_primary
-                          ? 'bg-primary text-primary-foreground border-primary'
-                          : selected
-                          ? 'bg-muted text-foreground border-border'
-                          : 'bg-transparent text-muted-foreground border-border hover:border-primary/40'
-                      }`}
-                    >
-                      {mg.name} {selected?.is_primary ? '(primary)' : selected ? '(secondary)' : ''}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <Button onClick={handleSubmit} className="w-full">Save exercise</Button>
-          </CardContent>
-        </Card>
+      {form && (
+        <ExerciseForm
+          key={form.exercise ? `edit-${form.exercise.id}` : `new-${form.base?.id}`}
+          exercise={form.exercise}
+          initialBase={form.base}
+          exercises={exercises}
+          muscleGroups={muscleGroups}
+          onSave={handleSave}
+          onError={notify}
+        />
       )}
+
+      <SearchBox value={search} onChange={setSearch} />
+      <ActiveFilter filter={exerciseFilter} />
 
       {/* Exercise list */}
       <div className="space-y-2">
-        {matchingExercises.map(ex => (
-          <div
-            key={ex.id}
-            className="flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg"
+        {groups.map(({ exercise, variations }) => (
+          <ExerciseGroup
+            key={exercise.id}
+            exercise={exercise}
+            row={row(exercise)}
+            count={variations.length}
+            expanded={isExpanded(exercise.id)}
+            onExpand={setExpanded}
           >
-            <ExerciseDetails exercise={ex} />
-            {ex.is_custom !== false && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-red-400"
-                onClick={() => handleDelete(ex.id)}
-              >
-                Delete
-              </Button>
-            )}
-          </div>
+            {variations.map(row)}
+            <button
+              onClick={() => setForm({ base: exercise })}
+              className="min-h-10 rounded-full border border-border/80 bg-secondary/80 px-4 text-xs font-medium text-foreground transition-all hover:bg-secondary"
+            >
+              Add a variation
+            </button>
+          </ExerciseGroup>
         ))}
         {exercises.length === 0 ? (
           <p className="text-sm text-muted-foreground">No exercises yet. Add one above.</p>
-        ) : matchingExercises.length === 0 && (
+        ) : results.length === 0 && (
           <div className="rounded-lg border border-border/60 bg-secondary/30 p-6 text-center">
-            <p className="text-sm text-muted-foreground">No exercises match this filter.</p>
+            <p className="text-sm text-muted-foreground">No exercises found.</p>
             <button
-              onClick={exerciseFilter.clearFilters}
+              onClick={() => { setSearch(''); exerciseFilter.clearFilters() }}
               className="mt-3 inline-flex items-center rounded-full border border-border bg-secondary/80 px-4 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
             >
-              Clear filters
+              Clear search and filters
             </button>
           </div>
         )}
@@ -196,10 +131,46 @@ export default function Exercises() {
         <FilterSheet
           filter={exerciseFilter}
           muscleGroups={muscleGroups}
-          count={matchingExercises.length}
+          count={results.length}
           onClose={() => setShowFilterModal(false)}
         />
       )}
+
+      {/* Keyed so each new message gets its full time on screen. */}
+      <Popup key={popup?.id} show={!!popup} onClose={() => setPopup(null)}>
+        <span role="alert" className="text-sm text-foreground">{popup?.text}</span>
+      </Popup>
     </div>
   )
 }
+
+// Memoized so typing in the search box only renders rows that were not already shown.
+const ExerciseRow = memo(function ExerciseRow({ exercise, onEdit, onDelete }) {
+  return (
+    <div className="flex items-center justify-between gap-2 px-4 py-3 bg-card border border-border rounded-lg">
+      <ExerciseDetails exercise={exercise} />
+      {exercise.is_custom === true && (
+        <div className="flex shrink-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Edit ${exercise.name}`}
+            className="h-10 text-muted-foreground"
+            onClick={() => onEdit(exercise)}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Delete ${exercise.name}`}
+            className="h-10 text-muted-foreground hover:text-red-400"
+            onClick={() => onDelete(exercise.id)}
+          >
+            Delete
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+})

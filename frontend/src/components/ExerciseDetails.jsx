@@ -3,7 +3,7 @@ import { formatJointActionLabel } from '../constants/jointActions.js'
 // Image, name, equipment, muscles and joint movements for one exercise in a list.
 export default function ExerciseDetails({ exercise: ex }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex min-w-0 items-center gap-4">
       {ex.image ? (
         <img loading="lazy" src={ex.image} alt={ex.name} className="w-12 h-12 shrink-0 rounded object-cover bg-muted" />
       ) : (
@@ -11,7 +11,7 @@ export default function ExerciseDetails({ exercise: ex }) {
           <span className="text-xs text-muted-foreground">No img</span>
         </div>
       )}
-      <div>
+      <div className="min-w-0">
         <p className="text-sm font-medium">{ex.name}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {ex.movement_pattern} · {ex.equipment}

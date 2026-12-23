@@ -53,7 +53,7 @@ function toDraft(program) {
       return {
         day_of_week: i,
         is_rest: day.is_rest,
-        is_cardio: day.is_cardio,
+        is_cardio: !!day.is_cardio,
         target_time: day.target_time,
         label: day.label || '',
         exercises: day.exercises.map(ex => ({

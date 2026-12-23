@@ -58,13 +58,14 @@ frontend/src/
 │   ├── db.js                 ← Database schema + export/import + seeding
 │   ├── localApi.js           ← The "fake server" — route table + all handlers
 │   ├── analytics.js          ← Pure math: e1RM, plateau detection, suggestions
-│   └── seed.js               ← Static exercise catalog (muscle groups + exercises)
+│   ├── seed.js               ← Static exercise catalog (muscle groups + exercises)
+│   └── retiredExercises.js   ← Names dropped from the catalog, removed from phones if unused
 │
 ├── pages/                    ← One file per screen
 │   ├── Dashboard.jsx         ← Home screen: today's plan, volume, recent sessions
 │   ├── Session.jsx           ← Live workout logging (the core feature)
 │   ├── Workouts.jsx          ← Create/edit/activate workout programs
-│   ├── Exercises.jsx         ← Browse/create/delete exercises
+│   ├── Exercises.jsx         ← Browse/search/create/edit/delete exercises
 │   ├── History.jsx           ← Past sessions + missed days timeline
 │   ├── Progress.jsx          ← Per-exercise charts (e1RM, volume, top weight)
 │   ├── Bodyweight.jsx        ← Log and chart bodyweight

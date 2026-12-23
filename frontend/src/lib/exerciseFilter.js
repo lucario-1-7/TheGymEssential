@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { formatJointActionLabel } from '../constants/jointActions.js'
 
-const LEG_MUSCLES = new Set(['quads', 'hamstrings', 'glutes', 'calves', 'adductor', 'abductor'])
+const LEG_MUSCLES = new Set(['quads', 'hamstrings', 'glutes', 'calves', 'tibialis', 'adductor', 'abductor'])
 const UPPER_MUSCLES = new Set(['chest', 'lats', 'traps', 'front delt', 'side delt', 'rear delt', 'biceps', 'triceps'])
 
 // True if an exercise matches the active filter in either tab.
