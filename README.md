@@ -75,23 +75,30 @@ After adding the platform, add the Google OAuth redirect intent-filter to
 `MainActivity` with `<data android:scheme="com.googleusercontent.apps.YOUR_IOS_CLIENT_ID" />`,
 so sign-in can return to the app.
 
-Debug build (local testing):
+One-time setup:
+
+1. Create a keystore once and keep it private and backed up (never commit it). Without this
+   exact file and its password, installed copies of the app can never be updated again:
+   `keytool -genkeypair -v -keystore thegymessential-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias thegym`
+2. Create `frontend/android/keystore.properties` (gitignored) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
+3. In `frontend/android/app/build.gradle`:
+   - load `keystore.properties` into a `signingConfigs.release` block, and use it for both the
+     `debug` and `release` build types
+   - set `versionCode` to a number that rises with every build, such as
+     `(int) (System.currentTimeMillis() / 60000)`
+
+Android only installs an APK over an existing app if both were signed with the same key and
+the version code has not gone down. Signing both build types with one key means any build
+updates the app in place. Uninstalling instead would delete the workouts stored on the phone.
+
+Build (JDK 21, set with `org.gradle.java.home` in `android/gradle.properties` or `JAVA_HOME`):
 
 ```bash
 cd frontend
-npm run build
-npx cap sync android
-cd android && ./gradlew assembleDebug   # with JDK 21 on JAVA_HOME
+npm run apk      # on macOS/Linux, run the same steps with ./gradlew
 ```
 
-The APK is at `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
-
-Release build (signed, shareable):
-
-1. Create a keystore once and keep it private and backed up (never commit it):
-   `keytool -genkeypair -v -keystore thegymessential-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias thegym`
-2. Create `frontend/android/keystore.properties` (gitignored) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
-3. Build: `npm run build`, then `npx cap sync android`, then `cd android && ./gradlew assembleRelease` with JDK 21. The signed APK is under `app/build/outputs/apk/release/`.
+The APK is at `frontend/android/app/build/outputs/apk/release/app-release.apk`.
 
 The signing certificate is not tied to Google sign-in (the Android build uses an
 iOS-type OAuth client), so there is no SHA-1 to register. For other people to sign in,
