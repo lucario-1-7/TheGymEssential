@@ -1,0 +1,2882 @@
+{
+  "3/4 Sit-Up": [
+    "hip:flexion",
+    "spine:flexion"
+  ],
+  "Ab Crunch Machine": [
+    "spine:flexion"
+  ],
+  "Ab Roller": [
+    "hip:flexion",
+    "spine:flexion"
+  ],
+  "Advanced Kettlebell Windmill": [
+    "hip:abduction",
+    "hip:external rotation",
+    "spine:lateral flexion"
+  ],
+  "Air Bike": [
+    "hip:flexion",
+    "spine:flexion",
+    "spine:rotation"
+  ],
+  "Alternate Hammer Curl": [
+    "elbow:flexion"
+  ],
+  "Alternate Heel Touchers": [
+    "spine:flexion",
+    "spine:lateral flexion"
+  ],
+  "Alternate Incline Dumbbell Curl": [
+    "elbow:flexion"
+  ],
+  "Alternate Leg Diagonal Bound": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Alternating Cable Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Alternating Deltoid Raise": [
+    "shoulder:flexion"
+  ],
+  "Alternating Floor Press": [
+    "elbow:extension",
+    "shoulder:horizontal adduction"
+  ],
+  "Alternating Hang Clean": [
+    "hip:extension",
+    "knee:extension",
+    "elbow:flexion"
+  ],
+  "Alternating Kettlebell Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Alternating Kettlebell Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Alternating Renegade Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Anti-Gravity Press": [
+    "elbow:extension"
+  ],
+  "Arnold Dumbbell Press": [
+    "shoulder:flexion",
+    "elbow:extension",
+    "shoulder:external rotation"
+  ],
+  "Around The Worlds": [
+    "shoulder:horizontal abduction"
+  ],
+  "Atlas Stone Trainer": [
+    "hip:extension"
+  ],
+  "Atlas Stones": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "ankle:plantarflexion"
+  ],
+  "Axle Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "ankle:plantarflexion",
+    "scapula:retraction"
+  ],
+  "Back Flyes - With Bands": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Backward Drag": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Backward Medicine Ball Throw": [
+    "shoulder:flexion",
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Balance Board": [
+    "ankle:plantarflexion"
+  ],
+  "Ball Leg Curl": [
+    "hip:extension",
+    "knee:flexion"
+  ],
+  "Band Assisted Pull-Up": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Band Good Morning": [
+    "hip:extension"
+  ],
+  "Band Good Morning (Pull Through)": [
+    "hip:extension"
+  ],
+  "Band Pull Apart": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Band Skull Crusher": [
+    "elbow:extension"
+  ],
+  "Barbell Ab Rollout": [
+    "spine:extension",
+    "hip:extension"
+  ],
+  "Barbell Ab Rollout - On Knees": [
+    "spine:extension",
+    "hip:extension"
+  ],
+  "Barbell Bench Press - Medium Grip": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Barbell Curls Lying Against An Incline": [
+    "elbow:flexion"
+  ],
+  "Barbell Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Full Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Glute Bridge": [
+    "hip:extension"
+  ],
+  "Barbell Guillotine Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Barbell Hack Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Hip Thrust": [
+    "hip:extension"
+  ],
+  "Barbell Incline Bench Press - Medium Grip": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Barbell Incline Shoulder Raise": [
+    "scapula:protraction",
+    "scapula:elevation"
+  ],
+  "Barbell Lunge": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Barbell Rear Delt Row": [
+    "shoulder:horizontal abduction",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Barbell Rollout from Bench": [
+    "hip:extension",
+    "shoulder:flexion",
+    "spine:flexion"
+  ],
+  "Barbell Seated Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Barbell Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Barbell Shrug": [
+    "scapula:elevation"
+  ],
+  "Barbell Shrug Behind The Back": [
+    "scapula:elevation"
+  ],
+  "Barbell Side Bend": [
+    "spine:lateral flexion"
+  ],
+  "Barbell Side Split Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Barbell Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Squat To A Bench": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Step Ups": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Barbell Walking Lunge": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Battling Ropes": [
+    "shoulder:abduction"
+  ],
+  "Bear Crawl Sled Drags": [
+    "hip:extension",
+    "scapula:protraction"
+  ],
+  "Bench Dips": [
+    "shoulder:extension",
+    "elbow:extension"
+  ],
+  "Bench Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Bench Press - Powerlifting": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Bench Press - With Bands": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Bench Press with Chains": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Bench Sprint": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Bent-Arm Barbell Pullover": [
+    "shoulder:flexion"
+  ],
+  "Bent-Arm Dumbbell Pullover": [
+    "shoulder:flexion"
+  ],
+  "Bent-Knee Hip Raise": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Bent Over Barbell Row": [
+    "elbow:flexion",
+    "shoulder:horizontal adduction",
+    "scapula:retraction"
+  ],
+  "Bent Over Dumbbell Rear Delt Raise With Head On Bench": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Bent Over Low-Pulley Side Lateral": [
+    "shoulder:abduction"
+  ],
+  "Bent Over One-Arm Long Bar Row": [
+    "elbow:flexion",
+    "shoulder:extension",
+    "scapula:retraction"
+  ],
+  "Bent Over Two-Arm Long Bar Row": [
+    "elbow:flexion",
+    "shoulder:extension",
+    "scapula:retraction"
+  ],
+  "Bent Over Two-Dumbbell Row": [
+    "elbow:flexion",
+    "shoulder:extension",
+    "scapula:retraction"
+  ],
+  "Bent Over Two-Dumbbell Row With Palms In": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Bent Press": [
+    "elbow:extension",
+    "spine:lateral flexion"
+  ],
+  "Board Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Body-Up": [
+    "elbow:extension"
+  ],
+  "Body Tricep Press": [
+    "elbow:flexion"
+  ],
+  "Bodyweight Flyes": [
+    "shoulder:horizontal adduction",
+    "scapula:protraction"
+  ],
+  "Bodyweight Mid Row": [
+    "elbow:flexion",
+    "shoulder:extension",
+    "scapula:retraction"
+  ],
+  "Bodyweight Squat": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Bodyweight Walking Lunge": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Bosu Ball Cable Crunch With Side Bends": [
+    "spine:flexion",
+    "spine:lateral flexion"
+  ],
+  "Bottoms Up": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Box Jump (Multiple Response)": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Box Skip": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Box Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Box Squat with Bands": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Box Squat with Chains": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Bradford/Rocky Presses": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Butt-Ups": [
+    "hip:extension"
+  ],
+  "Butt Lift (Bridge)": [
+    "hip:extension"
+  ],
+  "Butterfly": [
+    "shoulder:horizontal adduction"
+  ],
+  "Cable Chest Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Cable Crossover": [
+    "shoulder:horizontal abduction"
+  ],
+  "Cable Crunch": [
+    "spine:flexion"
+  ],
+  "Cable Deadlifts": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Cable Hammer Curls - Rope Attachment": [
+    "elbow:flexion"
+  ],
+  "Cable Hip Adduction": [
+    "hip:adduction"
+  ],
+  "Cable Incline Pushdown": [
+    "shoulder:extension"
+  ],
+  "Cable Incline Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Cable Internal Rotation": [
+    "shoulder:internal rotation"
+  ],
+  "Cable Iron Cross": [
+    "shoulder:adduction"
+  ],
+  "Cable Judo Flip": [
+    "spine:rotation",
+    "spine:flexion"
+  ],
+  "Cable Lying Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Cable One Arm Tricep Extension": [
+    "elbow:extension"
+  ],
+  "Cable Preacher Curl": [
+    "elbow:flexion"
+  ],
+  "Cable Rear Delt Fly": [
+    "shoulder:horizontal abduction"
+  ],
+  "Cable Reverse Crunch": [
+    "spine:flexion"
+  ],
+  "Cable Rope Overhead Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Cable Rope Rear-Delt Rows": [
+    "shoulder:horizontal abduction",
+    "elbow:flexion"
+  ],
+  "Cable Russian Twists": [
+    "spine:rotation"
+  ],
+  "Cable Seated Crunch": [
+    "spine:flexion"
+  ],
+  "Cable Seated Lateral Raise": [
+    "shoulder:abduction"
+  ],
+  "Cable Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Cable Shrugs": [
+    "scapula:elevation"
+  ],
+  "Calf-Machine Shoulder Shrug": [
+    "scapula:elevation"
+  ],
+  "Calf Press": [
+    "ankle:plantarflexion",
+    "knee:extension"
+  ],
+  "Calf Press On The Leg Press Machine": [
+    "ankle:plantarflexion"
+  ],
+  "Calf Raise On A Dumbbell": [
+    "ankle:plantarflexion"
+  ],
+  "Calf Raises - With Bands": [
+    "ankle:plantarflexion"
+  ],
+  "Car Deadlift": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Car Drivers": [
+    "shoulder:internal rotation",
+    "shoulder:external rotation"
+  ],
+  "Catch and Overhead Throw": [
+    "shoulder:extension",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Chain Handle Extension": [
+    "elbow:extension"
+  ],
+  "Chain Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Chair Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Chest Push from 3 point stance": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Chest Push (multiple response)": [
+    "hip:extension",
+    "elbow:extension",
+    "shoulder:horizontal abduction"
+  ],
+  "Chest Push (single response)": [
+    "hip:extension",
+    "elbow:extension",
+    "shoulder:horizontal abduction"
+  ],
+  "Chest Push with Run Release": [
+    "hip:extension",
+    "elbow:extension",
+    "shoulder:horizontal abduction"
+  ],
+  "Chin-Up": [
+    "elbow:flexion",
+    "shoulder:flexion"
+  ],
+  "Circus Bell": [
+    "hip:extension",
+    "knee:extension",
+    "elbow:extension",
+    "shoulder:flexion"
+  ],
+  "Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Clean Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Clean Pull": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Clean Shrug": [
+    "scapula:elevation"
+  ],
+  "Clean and Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Clean and Press": [
+    "knee:extension",
+    "hip:extension",
+    "ankle:plantarflexion",
+    "scapula:elevation",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Clean from Blocks": [
+    "knee:extension",
+    "hip:extension",
+    "ankle:plantarflexion",
+    "scapula:elevation",
+    "elbow:flexion"
+  ],
+  "Clock Push-Up": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Close-Grip Barbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Close-Grip Dumbbell Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Close-Grip EZ-Bar Curl with Band": [
+    "elbow:flexion"
+  ],
+  "Close-Grip EZ-Bar Press": [
+    "elbow:extension"
+  ],
+  "Close-Grip EZ Bar Curl": [
+    "elbow:flexion"
+  ],
+  "Close-Grip Front Lat Pulldown": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Close-Grip Push-Up off of a Dumbbell": [
+    "elbow:extension"
+  ],
+  "Close-Grip Standing Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Cocoons": [
+    "hip:flexion",
+    "spine:flexion"
+  ],
+  "Conan\\": [],
+  "Concentration Curls": [
+    "elbow:flexion"
+  ],
+  "Cross-Body Crunch": [
+    "spine:flexion",
+    "hip:flexion"
+  ],
+  "Cross Body Hammer Curl": [
+    "shoulder:flexion",
+    "elbow:flexion"
+  ],
+  "Cross Over - With Bands": [
+    "shoulder:horizontal adduction"
+  ],
+  "Crucifix": [
+    "shoulder:abduction"
+  ],
+  "Crunch - Hands Overhead": [
+    "spine:flexion"
+  ],
+  "Crunch - Legs On Exercise Ball": [
+    "spine:flexion"
+  ],
+  "Crunches": [
+    "spine:flexion"
+  ],
+  "Cuban Press": [
+    "shoulder:external rotation",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Dead Bug": [
+    "hip:extension",
+    "shoulder:extension"
+  ],
+  "Deadlift with Bands": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "scapula:retraction"
+  ],
+  "Deadlift with Chains": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "scapula:retraction"
+  ],
+  "Decline Barbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Decline Close-Grip Bench To Skull Crusher": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Decline Crunch": [
+    "spine:flexion"
+  ],
+  "Decline Dumbbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Decline Dumbbell Flyes": [
+    "shoulder:horizontal adduction"
+  ],
+  "Decline Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Decline EZ Bar Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Decline Oblique Crunch": [
+    "spine:flexion"
+  ],
+  "Decline Push-Up": [
+    "elbow:extension",
+    "shoulder:horizontal adduction"
+  ],
+  "Decline Reverse Crunch": [
+    "hip:flexion"
+  ],
+  "Decline Smith Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Deficit Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "scapula:retraction"
+  ],
+  "Depth Jump Leap": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dip Machine": [
+    "elbow:extension",
+    "shoulder:extension"
+  ],
+  "Dips - Chest Version": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Dips - Triceps Version": [
+    "elbow:extension",
+    "shoulder:extension"
+  ],
+  "Donkey Calf Raises": [
+    "ankle:plantarflexion"
+  ],
+  "Double Kettlebell Alternating Hang Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "Double Kettlebell Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "Double Kettlebell Push Press": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "Double Kettlebell Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Double Kettlebell Windmill": [
+    "hip:abduction",
+    "spine:lateral flexion",
+    "shoulder:abduction"
+  ],
+  "Double Leg Butt Kick": [
+    "hip:extension",
+    "knee:extension",
+    "knee:flexion"
+  ],
+  "Downward Facing Balance": [
+    "elbow:extension",
+    "knee:extension"
+  ],
+  "Drag Curl": [
+    "elbow:flexion"
+  ],
+  "Drop Push": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Dumbbell Alternate Bicep Curl": [
+    "elbow:flexion"
+  ],
+  "Dumbbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Dumbbell Bench Press with Neutral Grip": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Dumbbell Bicep Curl": [
+    "elbow:flexion"
+  ],
+  "Dumbbell Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Floor Press": [
+    "elbow:extension",
+    "shoulder:horizontal adduction"
+  ],
+  "Dumbbell Flyes": [
+    "shoulder:horizontal adduction"
+  ],
+  "Dumbbell Incline Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Dumbbell Incline Shoulder Raise": [
+    "scapula:elevation"
+  ],
+  "Dumbbell Lunges": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Dumbbell Lying One-Arm Rear Lateral Raise": [
+    "shoulder:horizontal abduction"
+  ],
+  "Dumbbell Lying Rear Lateral Raise": [
+    "shoulder:horizontal abduction"
+  ],
+  "Dumbbell One-Arm Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Dumbbell One-Arm Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Dumbbell One-Arm Upright Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Dumbbell Prone Incline Curl": [
+    "elbow:flexion"
+  ],
+  "Dumbbell Raise": [
+    "shoulder:abduction"
+  ],
+  "Dumbbell Rear Lunge": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Scaption": [
+    "shoulder:flexion"
+  ],
+  "Dumbbell Seated Box Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Seated One-Leg Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Dumbbell Shrug": [
+    "scapula:elevation"
+  ],
+  "Dumbbell Side Bend": [
+    "spine:lateral flexion"
+  ],
+  "Dumbbell Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Squat To A Bench": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Step Ups": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Dumbbell Tricep Extension -Pronated Grip": [
+    "elbow:extension"
+  ],
+  "EZ-Bar Curl": [
+    "elbow:flexion"
+  ],
+  "EZ-Bar Skullcrusher": [
+    "elbow:extension"
+  ],
+  "Elbow to Knee": [
+    "spine:flexion",
+    "spine:rotation"
+  ],
+  "Elevated Back Lunge": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Elevated Cable Rows": [
+    "shoulder:horizontal adduction",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Exercise Ball Crunch": [
+    "spine:flexion"
+  ],
+  "Exercise Ball Pull-In": [
+    "hip:flexion",
+    "knee:flexion"
+  ],
+  "Extended Range One-Arm Kettlebell Floor Press": [
+    "shoulder:adduction",
+    "elbow:extension"
+  ],
+  "External Rotation": [
+    "shoulder:external rotation"
+  ],
+  "External Rotation with Band": [
+    "shoulder:external rotation"
+  ],
+  "External Rotation with Cable": [
+    "shoulder:external rotation"
+  ],
+  "Face Pull": [
+    "shoulder:horizontal abduction",
+    "shoulder:external rotation",
+    "scapula:retraction"
+  ],
+  "Fast Skipping": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Flat Bench Cable Flyes": [
+    "shoulder:horizontal adduction"
+  ],
+  "Flat Bench Leg Pull-In": [
+    "hip:flexion",
+    "knee:flexion"
+  ],
+  "Flat Bench Lying Leg Raise": [
+    "hip:flexion"
+  ],
+  "Flexor Incline Dumbbell Curls": [
+    "elbow:flexion"
+  ],
+  "Floor Glute-Ham Raise": [
+    "knee:extension"
+  ],
+  "Floor Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Floor Press with Chains": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Flutter Kicks": [
+    "hip:flexion"
+  ],
+  "Forward Drag with Press": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Frankenstein Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Freehand Jump Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Frog Sit-Ups": [
+    "spine:flexion"
+  ],
+  "Front Barbell Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Front Barbell Squat To A Bench": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Front Box Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Front Cable Raise": [
+    "shoulder:flexion"
+  ],
+  "Front Cone Hops (or hurdle hops)": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Front Dumbbell Raise": [
+    "shoulder:flexion"
+  ],
+  "Front Incline Dumbbell Raise": [
+    "shoulder:flexion"
+  ],
+  "Front Plate Raise": [
+    "shoulder:flexion"
+  ],
+  "Front Raise And Pullover": [
+    "shoulder:flexion"
+  ],
+  "Front Squat (Clean Grip)": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Front Squats With Two Kettlebells": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Front Two-Dumbbell Raise": [
+    "shoulder:flexion"
+  ],
+  "Full Range-Of-Motion Lat Pulldown": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Gironda Sternum Chins": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Glute Ham Raise": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Glute Kickback": [
+    "hip:extension"
+  ],
+  "Goblet Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Good Morning": [
+    "hip:extension"
+  ],
+  "Good Morning off Pins": [
+    "hip:extension"
+  ],
+  "Gorilla Chin/Crunch": [
+    "elbow:flexion",
+    "hip:flexion"
+  ],
+  "Hack Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Hammer Curls": [
+    "elbow:flexion"
+  ],
+  "Hammer Grip Incline DB Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Handstand Push-Ups": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Hang Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Hang Clean - Below the Knees": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Hang Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension",
+    "scapula:elevation"
+  ],
+  "Hang Snatch - Below Knees": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension",
+    "scapula:elevation"
+  ],
+  "Hanging Bar Good Morning": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Hanging Leg Raise": [
+    "hip:flexion"
+  ],
+  "Hanging Pike": [
+    "hip:flexion",
+    "knee:extension"
+  ],
+  "Heaving Snatch Balance": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Heavy Bag Thrust": [
+    "shoulder:flexion",
+    "elbow:extension",
+    "spine:rotation"
+  ],
+  "High Cable Curls": [
+    "elbow:flexion"
+  ],
+  "Hip Extension with Bands": [
+    "hip:extension"
+  ],
+  "Hip Flexion with Band": [
+    "hip:flexion"
+  ],
+  "Hip Lift with Band": [
+    "hip:extension"
+  ],
+  "Hurdle Hops": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Hyperextensions (Back Extensions)": [
+    "spine:extension"
+  ],
+  "Hyperextensions With No Hyperextension Bench": [
+    "spine:extension"
+  ],
+  "Incline Barbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Incline Bench Pull": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Incline Cable Chest Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Incline Cable Flye": [
+    "shoulder:horizontal adduction"
+  ],
+  "Incline Dumbbell Bench With Palms Facing In": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Incline Dumbbell Curl": [
+    "elbow:flexion"
+  ],
+  "Incline Dumbbell Flyes": [
+    "shoulder:horizontal adduction",
+    "scapula:retraction"
+  ],
+  "Incline Dumbbell Flyes - With A Twist": [
+    "shoulder:horizontal adduction",
+    "scapula:retraction",
+    "shoulder:internal rotation"
+  ],
+  "Incline Dumbbell Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Incline Hammer Curls": [
+    "elbow:flexion"
+  ],
+  "Incline Inner Biceps Curl": [
+    "elbow:flexion",
+    "shoulder:abduction"
+  ],
+  "Incline Push-Up": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Incline Push-Up Close-Grip": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Incline Push-Up Depth Jump": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Incline Push-Up Medium": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Incline Push-Up Reverse Grip": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Incline Push-Up Wide": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Internal Rotation with Band": [
+    "shoulder:internal rotation"
+  ],
+  "Inverted Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Inverted Row with Straps": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Iron Cross": [
+    "shoulder:abduction",
+    "elbow:extension",
+    "scapula:depression"
+  ],
+  "Isometric Chest Squeezes": [
+    "shoulder:horizontal adduction"
+  ],
+  "Isometric Wipers": [
+    "elbow:extension",
+    "shoulder:horizontal adduction"
+  ],
+  "JM Press": [
+    "elbow:extension"
+  ],
+  "Jackknife Sit-Up": [
+    "spine:flexion",
+    "hip:flexion"
+  ],
+  "Janda Sit-Up": [
+    "spine:flexion"
+  ],
+  "Jefferson Squats": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Jerk Balance": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Jerk Dip Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Keg Load": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Kettlebell Arnold Press": [
+    "shoulder:flexion",
+    "shoulder:external rotation",
+    "elbow:extension"
+  ],
+  "Kettlebell Dead Clean": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion"
+  ],
+  "Kettlebell Figure 8": [
+    "hip:flexion",
+    "hip:extension"
+  ],
+  "Kettlebell Hang Clean": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion"
+  ],
+  "Kettlebell One-Legged Deadlift": [
+    "hip:extension"
+  ],
+  "Kettlebell Pass Between The Legs": [
+    "hip:extension"
+  ],
+  "Kettlebell Pirate Ships": [
+    "spine:rotation"
+  ],
+  "Kettlebell Pistol Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Kettlebell Seated Press": [
+    "shoulder:flexion"
+  ],
+  "Kettlebell Seesaw Press": [
+    "shoulder:flexion"
+  ],
+  "Kettlebell Sumo High Pull": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:horizontal abduction"
+  ],
+  "Kettlebell Thruster": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Kettlebell Turkish Get-Up (Lunge style)": [
+    "hip:extension",
+    "knee:extension",
+    "elbow:extension",
+    "spine:extension"
+  ],
+  "Kettlebell Turkish Get-Up (Squat style)": [
+    "hip:extension",
+    "knee:extension",
+    "elbow:extension",
+    "spine:extension"
+  ],
+  "Kettlebell Windmill": [
+    "hip:abduction",
+    "spine:lateral flexion"
+  ],
+  "Kipping Muscle Up": [
+    "shoulder:flexion",
+    "elbow:flexion",
+    "elbow:extension"
+  ],
+  "Knee/Hip Raise On Parallel Bars": [
+    "hip:flexion"
+  ],
+  "Knee Tuck Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "hip:flexion",
+    "knee:flexion"
+  ],
+  "Kneeling Arm Drill": [
+    "shoulder:flexion",
+    "shoulder:extension"
+  ],
+  "Kneeling Cable Crunch With Alternating Oblique Twists": [
+    "spine:flexion",
+    "spine:rotation"
+  ],
+  "Kneeling Cable Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Kneeling High Pulley Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Kneeling Jump Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Kneeling Single-Arm High Pulley Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Kneeling Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Landmine 180\\": [
+    "spine:rotation"
+  ],
+  "Landmine Linear Jammer": [
+    "hip:flexion",
+    "knee:flexion",
+    "ankle:dorsiflexion"
+  ],
+  "Lateral Raise - With Bands": [
+    "shoulder:abduction"
+  ],
+  "Leg-Over Floor Press": [
+    "elbow:extension",
+    "shoulder:horizontal adduction"
+  ],
+  "Leg Extensions": [
+    "knee:extension"
+  ],
+  "Leg Lift": [
+    "hip:extension"
+  ],
+  "Leg Press": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Leg Pull-In": [
+    "hip:flexion"
+  ],
+  "Leverage Chest Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Leverage Deadlift": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Leverage Decline Chest Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Leverage High Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Leverage Incline Chest Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Leverage Iso Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Leverage Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Leverage Shrug": [
+    "scapula:elevation"
+  ],
+  "Linear 3-Part Start Technique": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Linear Acceleration Wall Drill": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Linear Depth Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Log Lift": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "London Bridges": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Low Cable Crossover": [
+    "shoulder:flexion",
+    "shoulder:horizontal adduction",
+    "scapula:protraction"
+  ],
+  "Low Cable Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Low Pulley Row To Neck": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Lunge Pass Through": [
+    "hip:flexion",
+    "knee:flexion",
+    "ankle:dorsiflexion"
+  ],
+  "Lunge Sprint": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Lying Cable Curl": [
+    "elbow:flexion"
+  ],
+  "Lying Cambered Barbell Row": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Lying Close-Grip Bar Curl On High Pulley": [
+    "elbow:flexion"
+  ],
+  "Lying Close-Grip Barbell Triceps Extension Behind The Head": [
+    "elbow:extension"
+  ],
+  "Lying Close-Grip Barbell Triceps Press To Chin": [
+    "elbow:extension"
+  ],
+  "Lying Dumbbell Tricep Extension": [
+    "elbow:extension"
+  ],
+  "Lying High Bench Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Lying Leg Curls": [
+    "knee:flexion"
+  ],
+  "Lying Machine Squat": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Lying One-Arm Lateral Raise": [
+    "shoulder:abduction"
+  ],
+  "Lying Rear Delt Raise": [
+    "shoulder:abduction"
+  ],
+  "Lying Supine Dumbbell Curl": [
+    "elbow:flexion"
+  ],
+  "Lying T-Bar Row": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Lying Triceps Press": [
+    "elbow:extension"
+  ],
+  "Machine Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Machine Bicep Curl": [
+    "elbow:flexion"
+  ],
+  "Machine Preacher Curls": [
+    "elbow:flexion"
+  ],
+  "Machine Shoulder (Military) Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Machine Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Medicine Ball Chest Pass": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Medicine Ball Full Twist": [
+    "spine:rotation",
+    "hip:internal rotation"
+  ],
+  "Medicine Ball Scoop Throw": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "Middle Back Shrug": [
+    "scapula:retraction"
+  ],
+  "Mixed Grip Chin": [
+    "elbow:flexion",
+    "shoulder:extension"
+  ],
+  "Mountain Climbers": [
+    "hip:flexion",
+    "hip:extension",
+    "knee:flexion",
+    "knee:extension"
+  ],
+  "Moving Claw Series": [
+    "hip:extension",
+    "knee:flexion"
+  ],
+  "Muscle Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Muscle Up": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:protraction",
+    "elbow:extension"
+  ],
+  "Narrow Stance Hack Squats": [
+    "knee:extension",
+    "hip:extension",
+    "ankle:plantarflexion"
+  ],
+  "Narrow Stance Leg Press": [
+    "knee:extension",
+    "hip:extension",
+    "ankle:plantarflexion"
+  ],
+  "Narrow Stance Squats": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Natural Glute Ham Raise": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Neck Press": [
+    "shoulder:flexion"
+  ],
+  "Oblique Crunches": [
+    "spine:lateral flexion"
+  ],
+  "Oblique Crunches - On The Floor": [
+    "spine:lateral flexion"
+  ],
+  "Olympic Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "One-Arm Dumbbell Row": [
+    "shoulder:horizontal adduction",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "One-Arm Flat Bench Dumbbell Flye": [
+    "shoulder:horizontal adduction"
+  ],
+  "One-Arm High-Pulley Cable Side Bends": [
+    "spine:lateral flexion"
+  ],
+  "One-Arm Incline Lateral Raise": [
+    "shoulder:abduction"
+  ],
+  "One-Arm Kettlebell Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "One-Arm Kettlebell Clean and Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Floor Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Military Press To The Side": [
+    "shoulder:abduction",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Para Press": [
+    "shoulder:abduction",
+    "shoulder:external rotation",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Push Press": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:abduction",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Row": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "One-Arm Kettlebell Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Split Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:abduction",
+    "elbow:extension"
+  ],
+  "One-Arm Kettlebell Split Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "One-Arm Kettlebell Swings": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "One-Arm Long Bar Row": [
+    "elbow:flexion",
+    "shoulder:extension",
+    "scapula:retraction"
+  ],
+  "One-Arm Medicine Ball Slam": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "spine:flexion"
+  ],
+  "One-Arm Open Palm Kettlebell Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:flexion"
+  ],
+  "One-Arm Overhead Kettlebell Squats": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "One-Arm Side Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "elbow:extension"
+  ],
+  "One-Arm Side Laterals": [
+    "shoulder:abduction"
+  ],
+  "One-Legged Cable Kickback": [
+    "hip:extension"
+  ],
+  "One Arm Chin-Up": [
+    "elbow:flexion",
+    "shoulder:flexion"
+  ],
+  "One Arm Dumbbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "One Arm Dumbbell Preacher Curl": [
+    "elbow:flexion"
+  ],
+  "One Arm Floor Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "One Arm Lat Pulldown": [
+    "shoulder:extension",
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "One Arm Pronated Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "One Arm Supinated Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "One Leg Barbell Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Open Palm Kettlebell Clean": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion"
+  ],
+  "Otis-Up": [
+    "hip:flexion",
+    "spine:flexion",
+    "shoulder:flexion"
+  ],
+  "Overhead Cable Curl": [
+    "elbow:flexion"
+  ],
+  "Overhead Slam": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Overhead Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Pallof Press": [
+    "shoulder:horizontal abduction",
+    "elbow:extension"
+  ],
+  "Pallof Press With Rotation": [
+    "shoulder:horizontal abduction",
+    "elbow:extension",
+    "spine:rotation"
+  ],
+  "Parallel Bar Dip": [
+    "elbow:extension"
+  ],
+  "Physioball Hip Bridge": [
+    "hip:extension"
+  ],
+  "Pin Presses": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Plank": [
+    "spine:extension"
+  ],
+  "Plate Twist": [
+    "spine:rotation"
+  ],
+  "Platform Hamstring Slides": [
+    "knee:flexion"
+  ],
+  "Plie Dumbbell Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Plyo Kettlebell Pushups": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Plyo Push-up": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Power Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Power Clean from Blocks": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Power Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:extension",
+    "elbow:extension"
+  ],
+  "Power Partials": [
+    "shoulder:abduction"
+  ],
+  "Power Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:extension"
+  ],
+  "Power Snatch from Blocks": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:extension"
+  ],
+  "Power Stairs": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Preacher Curl": [
+    "elbow:flexion"
+  ],
+  "Preacher Hammer Dumbbell Curl": [
+    "elbow:flexion"
+  ],
+  "Press Sit-Up": [
+    "spine:flexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Prone Manual Hamstring": [
+    "knee:flexion"
+  ],
+  "Pull Through": [
+    "hip:extension"
+  ],
+  "Pullups": [
+    "shoulder:adduction",
+    "elbow:flexion",
+    "scapula:depression",
+    "scapula:retraction"
+  ],
+  "Push-Up Wide": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Push-Ups - Close Triceps Position": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Push-Ups With Feet Elevated": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Push-Ups With Feet On An Exercise Ball": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Push Press": [
+    "shoulder:flexion",
+    "elbow:extension",
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Push Press - Behind the Neck": [
+    "shoulder:extension",
+    "elbow:extension",
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Push Up to Side Plank": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction",
+    "spine:rotation",
+    "shoulder:abduction"
+  ],
+  "Pushups": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Pushups (Close and Wide Hand Positions)": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Quick Leap": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Rack Delivery": [
+    "shoulder:internal rotation",
+    "scapula:protraction"
+  ],
+  "Rack Pull with Bands": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "scapula:retraction"
+  ],
+  "Rack Pulls": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Return Push from Stance": [
+    "shoulder:flexion"
+  ],
+  "Reverse Band Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:retraction"
+  ],
+  "Reverse Band Box Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Reverse Band Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension",
+    "ankle:plantarflexion"
+  ],
+  "Reverse Band Power Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Reverse Band Sumo Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Reverse Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Reverse Barbell Preacher Curls": [
+    "elbow:flexion"
+  ],
+  "Reverse Cable Curl": [
+    "elbow:flexion"
+  ],
+  "Reverse Crunch": [
+    "hip:flexion",
+    "knee:flexion",
+    "spine:flexion"
+  ],
+  "Reverse Flyes": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Reverse Flyes With External Rotation": [
+    "shoulder:horizontal abduction",
+    "shoulder:external rotation",
+    "scapula:retraction"
+  ],
+  "Reverse Grip Bent-Over Rows": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Reverse Grip Triceps Pushdown": [
+    "elbow:extension"
+  ],
+  "Reverse Hyperextension": [
+    "hip:extension"
+  ],
+  "Reverse Machine Flyes": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Reverse Plate Curls": [
+    "elbow:flexion"
+  ],
+  "Reverse Triceps Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Rickshaw Deadlift": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Ring Dips": [
+    "shoulder:extension",
+    "elbow:extension"
+  ],
+  "Rocket Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Rocking Standing Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Rocky Pull-Ups/Pulldowns": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Romanian Deadlift": [
+    "hip:extension"
+  ],
+  "Romanian Deadlift from Deficit": [
+    "hip:extension"
+  ],
+  "Rope Climb": [
+    "shoulder:flexion",
+    "elbow:flexion",
+    "hip:flexion",
+    "knee:flexion"
+  ],
+  "Rope Crunch": [
+    "spine:flexion"
+  ],
+  "Rope Straight-Arm Pulldown": [
+    "shoulder:extension"
+  ],
+  "Russian Twist": [
+    "spine:rotation"
+  ],
+  "Sandbag Load": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Scapular Pull-Up": [
+    "scapula:depression"
+  ],
+  "Scissors Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Seated Band Hamstring Curl": [
+    "knee:flexion"
+  ],
+  "Seated Barbell Military Press": [
+    "shoulder:flexion",
+    "elbow:extension",
+    "scapula:elevation"
+  ],
+  "Seated Barbell Twist": [
+    "spine:rotation"
+  ],
+  "Seated Bent-Over One-Arm Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Seated Bent-Over Rear Delt Raise": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Seated Bent-Over Two-Arm Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Seated Cable Rows": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Seated Cable Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Seated Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Seated Close-Grip Concentration Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Seated Dumbbell Curl": [
+    "elbow:flexion"
+  ],
+  "Seated Dumbbell Inner Biceps Curl": [
+    "elbow:flexion"
+  ],
+  "Seated Dumbbell Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Seated Flat Bench Leg Pull-In": [
+    "hip:flexion"
+  ],
+  "Seated Good Mornings": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Seated Leg Curl": [
+    "knee:flexion"
+  ],
+  "Seated Leg Tucks": [
+    "knee:flexion"
+  ],
+  "Seated One-arm Cable Pulley Rows": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Seated Side Lateral Raise": [
+    "shoulder:abduction"
+  ],
+  "Seated Triceps Press": [
+    "elbow:extension"
+  ],
+  "See-Saw Press (Alternating Side Press)": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Shotgun Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Shoulder Press - With Bands": [
+    "shoulder:flexion",
+    "elbow:extension",
+    "scapula:elevation"
+  ],
+  "Side Bridge": [
+    "hip:abduction",
+    "spine:lateral flexion"
+  ],
+  "Side Hop-Sprint": [
+    "hip:abduction",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Side Jackknife": [
+    "spine:flexion",
+    "hip:flexion"
+  ],
+  "Side Lateral Raise": [
+    "shoulder:abduction"
+  ],
+  "Side Laterals to Front Raise": [
+    "shoulder:abduction",
+    "shoulder:flexion"
+  ],
+  "Side Standing Long Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Side To Side Chins": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Side to Side Box Shuffle": [
+    "hip:abduction",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single-Arm Cable Crossover": [
+    "shoulder:horizontal adduction",
+    "scapula:retraction"
+  ],
+  "Single-Arm Linear Jammer": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Single-Arm Push-Up": [
+    "shoulder:extension",
+    "elbow:extension"
+  ],
+  "Single-Cone Sprint Drill": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single-Leg High Box Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single-Leg Hop Progression": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single-Leg Lateral Hop": [
+    "hip:abduction",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single-Leg Leg Extension": [
+    "knee:extension"
+  ],
+  "Single-Leg Stride Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single Dumbbell Raise": [
+    "shoulder:flexion"
+  ],
+  "Single Leg Butt Kick": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Single Leg Glute Bridge": [
+    "hip:extension"
+  ],
+  "Single Leg Push-off": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Sit-Up": [
+    "spine:flexion"
+  ],
+  "Sled Drag - Harness": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Sled Overhead Backward Walk": [
+    "shoulder:extension"
+  ],
+  "Sled Overhead Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Sled Push": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Sled Reverse Flye": [
+    "shoulder:horizontal abduction",
+    "scapula:retraction"
+  ],
+  "Sled Row": [
+    "shoulder:horizontal adduction",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Sledgehammer Swings": [
+    "hip:extension",
+    "spine:rotation"
+  ],
+  "Smith Incline Shoulder Raise": [
+    "shoulder:abduction"
+  ],
+  "Smith Machine Behind the Back Shrug": [
+    "scapula:elevation"
+  ],
+  "Smith Machine Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Smith Machine Bent Over Row": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Smith Machine Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Smith Machine Close-Grip Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Smith Machine Decline Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension"
+  ],
+  "Smith Machine Hang Power Clean": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Smith Machine Hip Raise": [
+    "hip:extension"
+  ],
+  "Smith Machine Incline Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Smith Machine Leg Press": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Smith Machine One-Arm Upright Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Smith Machine Overhead Shoulder Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Smith Machine Pistol Squat": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Smith Machine Reverse Calf Raises": [
+    "ankle:dorsiflexion"
+  ],
+  "Smith Machine Squat": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Smith Machine Stiff-Legged Deadlift": [
+    "hip:extension"
+  ],
+  "Smith Machine Upright Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Smith Single-Leg Split Squat": [
+    "knee:extension",
+    "hip:extension"
+  ],
+  "Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension",
+    "scapula:elevation"
+  ],
+  "Snatch Balance": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Snatch Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Snatch Pull": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "scapula:elevation"
+  ],
+  "Snatch Shrug": [
+    "scapula:elevation"
+  ],
+  "Snatch from Blocks": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Speed Band Overhead Triceps": [
+    "elbow:extension"
+  ],
+  "Speed Box Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Speed Squats": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Spell Caster": [
+    "spine:rotation"
+  ],
+  "Spider Crawl": [
+    "shoulder:flexion",
+    "hip:flexion"
+  ],
+  "Spider Curl": [
+    "elbow:flexion"
+  ],
+  "Split Clean": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Split Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:extension"
+  ],
+  "Split Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Split Snatch": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion"
+  ],
+  "Split Squat with Dumbbells": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Squat Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Squat with Bands": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Squat with Chains": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Squat with Plate Movers": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Squats - With Bands": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Standing Alternating Dumbbell Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Standing Barbell Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Standing Barbell Press Behind Neck": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Standing Bent-Over One-Arm Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Bent-Over Two-Arm Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Biceps Cable Curl": [
+    "elbow:flexion"
+  ],
+  "Standing Bradford Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Standing Cable Chest Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Standing Cable Lift": [
+    "shoulder:horizontal abduction",
+    "spine:rotation"
+  ],
+  "Standing Cable Wood Chop": [
+    "shoulder:horizontal adduction",
+    "spine:rotation"
+  ],
+  "Standing Calf Raises": [
+    "ankle:plantarflexion"
+  ],
+  "Standing Concentration Curl": [
+    "elbow:flexion"
+  ],
+  "Standing Dumbbell Calf Raise": [
+    "ankle:plantarflexion"
+  ],
+  "Standing Dumbbell Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Standing Dumbbell Reverse Curl": [
+    "elbow:flexion"
+  ],
+  "Standing Dumbbell Straight-Arm Front Delt Raise Above Head": [
+    "shoulder:flexion"
+  ],
+  "Standing Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Dumbbell Upright Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Standing Front Barbell Raise Over Head": [
+    "shoulder:flexion"
+  ],
+  "Standing Inner-Biceps Curl": [
+    "elbow:flexion"
+  ],
+  "Standing Leg Curl": [
+    "knee:flexion"
+  ],
+  "Standing Long Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Standing Low-Pulley Deltoid Raise": [
+    "shoulder:abduction"
+  ],
+  "Standing Low-Pulley One-Arm Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Military Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Standing One-Arm Cable Curl": [
+    "elbow:flexion"
+  ],
+  "Standing One-Arm Dumbbell Curl Over Incline Bench": [
+    "elbow:flexion"
+  ],
+  "Standing One-Arm Dumbbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Overhead Barbell Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Palm-In One-Arm Dumbbell Press": [
+    "shoulder:abduction"
+  ],
+  "Standing Palms-In Dumbbell Press": [
+    "shoulder:abduction"
+  ],
+  "Standing Rope Crunch": [
+    "spine:flexion"
+  ],
+  "Standing Towel Triceps Extension": [
+    "elbow:extension"
+  ],
+  "Standing Two-Arm Overhead Throw": [
+    "shoulder:extension"
+  ],
+  "Star Jump": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Step-up with Knee Raise": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Stiff-Legged Barbell Deadlift": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Stiff-Legged Dumbbell Deadlift": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Stiff Leg Barbell Good Morning": [
+    "hip:extension",
+    "spine:extension"
+  ],
+  "Straight-Arm Dumbbell Pullover": [
+    "shoulder:extension"
+  ],
+  "Straight-Arm Pulldown": [
+    "shoulder:extension"
+  ],
+  "Straight Bar Bench Mid Rows": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Straight Raises on Incline Bench": [
+    "shoulder:flexion",
+    "scapula:protraction"
+  ],
+  "Stride Jump Crossover": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Sumo Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Sumo Deadlift with Bands": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Sumo Deadlift with Chains": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Supine Chest Throw": [
+    "shoulder:horizontal abduction",
+    "elbow:extension"
+  ],
+  "Supine One-Arm Overhead Throw": [
+    "spine:flexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Supine Two-Arm Overhead Throw": [
+    "spine:flexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Suspended Fallout": [
+    "spine:flexion"
+  ],
+  "Suspended Push-Up": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Suspended Reverse Crunch": [
+    "hip:flexion",
+    "spine:flexion"
+  ],
+  "Suspended Row": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Suspended Split Squat": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Svend Press": [
+    "shoulder:horizontal abduction",
+    "elbow:extension"
+  ],
+  "T-Bar Row with Handle": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Tate Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Tire Flip": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Trap Bar Deadlift": [
+    "hip:extension",
+    "knee:extension",
+    "spine:extension"
+  ],
+  "Tricep Dumbbell Kickback": [
+    "elbow:extension"
+  ],
+  "Triceps Overhead Extension with Rope": [
+    "elbow:extension"
+  ],
+  "Triceps Pushdown": [
+    "elbow:extension"
+  ],
+  "Triceps Pushdown - Rope Attachment": [
+    "elbow:extension"
+  ],
+  "Triceps Pushdown - V-Bar Attachment": [
+    "elbow:extension"
+  ],
+  "Tuck Crunch": [
+    "spine:flexion"
+  ],
+  "Two-Arm Dumbbell Preacher Curl": [
+    "elbow:flexion"
+  ],
+  "Two-Arm Kettlebell Clean": [
+    "hip:extension",
+    "knee:extension",
+    "shoulder:flexion"
+  ],
+  "Two-Arm Kettlebell Jerk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion",
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Two-Arm Kettlebell Military Press": [
+    "shoulder:flexion",
+    "elbow:extension"
+  ],
+  "Two-Arm Kettlebell Row": [
+    "shoulder:horizontal adduction",
+    "elbow:flexion",
+    "scapula:retraction"
+  ],
+  "Underhand Cable Pulldowns": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Upright Barbell Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Upright Cable Row": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "Upright Row - With Bands": [
+    "shoulder:abduction",
+    "elbow:flexion",
+    "scapula:elevation"
+  ],
+  "V-Bar Pulldown": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "V-Bar Pullup": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Vertical Swing": [
+    "hip:extension",
+    "knee:extension"
+  ],
+  "Weighted Ball Hyperextension": [
+    "spine:extension"
+  ],
+  "Weighted Ball Side Bend": [
+    "spine:lateral flexion"
+  ],
+  "Weighted Bench Dip": [
+    "elbow:extension"
+  ],
+  "Weighted Crunches": [
+    "spine:flexion"
+  ],
+  "Weighted Jump Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Weighted Pull Ups": [
+    "shoulder:extension",
+    "elbow:flexion"
+  ],
+  "Weighted Sissy Squat": [
+    "knee:extension"
+  ],
+  "Weighted Sit-Ups - With Bands": [
+    "spine:flexion"
+  ],
+  "Weighted Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Wide-Grip Barbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Wide-Grip Decline Barbell Bench Press": [
+    "shoulder:horizontal adduction",
+    "elbow:extension",
+    "scapula:protraction"
+  ],
+  "Wide-Grip Decline Barbell Pullover": [
+    "shoulder:extension"
+  ],
+  "Wide-Grip Lat Pulldown": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Wide-Grip Pulldown Behind The Neck": [
+    "shoulder:adduction",
+    "elbow:flexion"
+  ],
+  "Wide-Grip Rear Pull-Up": [
+    "shoulder:extension",
+    "elbow:flexion",
+    "scapula:elevation",
+    "scapula:retraction"
+  ],
+  "Wide-Grip Standing Barbell Curl": [
+    "elbow:flexion"
+  ],
+  "Wide Stance Barbell Squat": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Wide Stance Stiff Legs": [
+    "hip:extension"
+  ],
+  "Wind Sprints": [
+    "hip:flexion"
+  ],
+  "Yoke Walk": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Zercher Squats": [
+    "hip:extension",
+    "knee:extension",
+    "ankle:plantarflexion"
+  ],
+  "Zottman Curl": [
+    "elbow:flexion"
+  ],
+  "Zottman Preacher Curl": [
+    "elbow:flexion"
+  ]
+}
