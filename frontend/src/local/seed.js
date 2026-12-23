@@ -226,7 +226,7 @@ export const EXERCISES = [
     movement_pattern: 'push', equipment: 'machine', is_unilateral: false,
     primary: ['chest'], secondary: ['triceps', 'front delt'],
     movements: ['shoulder:horizontal adduction', 'elbow:extension'],
-    image: null,
+    image: '/exercises/Parallel_Bar_Dip/0.webp',
     aliases: [],
   },
   {
@@ -426,7 +426,7 @@ export const EXERCISES = [
     movement_pattern: 'push', equipment: 'machine', is_unilateral: false,
     primary: ['side delt'], secondary: [],
     movements: ['shoulder:abduction'],
-    image: null,
+    image: '/exercises/Machine_Lateral_Raise/0.webp',
     aliases: [],
   },
   {
@@ -434,7 +434,7 @@ export const EXERCISES = [
     movement_pattern: 'push', equipment: 'machine', is_unilateral: true,
     primary: ['side delt'], secondary: [],
     movements: ['shoulder:abduction'],
-    image: null,
+    image: '/exercises/Single_Arm_Machine_Lateral_Raise/0.webp',
     aliases: [],
   },
   {
@@ -874,7 +874,7 @@ export const EXERCISES = [
     movement_pattern: 'pull', equipment: 'machine', is_unilateral: false,
     primary: ['lats'], secondary: ['biceps', 'rear delt'],
     movements: ['shoulder:adduction', 'elbow:flexion', 'scapula:depression'],
-    image: null,
+    image: '/exercises/Band_Assisted_Pull-Up/0.webp',
     aliases: [],
   },
   {
@@ -1218,7 +1218,7 @@ export const EXERCISES = [
     movement_pattern: 'pull', equipment: 'cable', is_unilateral: true,
     primary: ['biceps'], secondary: [],
     movements: ['elbow:flexion'],
-    image: null,
+    image: '/exercises/Standing_One-Arm_Cable_Curl/0.webp',
     aliases: [],
   },
   {
@@ -1442,7 +1442,7 @@ export const EXERCISES = [
     movement_pattern: 'squat', equipment: 'machine', is_unilateral: false,
     primary: ['quads'], secondary: ['glutes', 'adductor'],
     movements: ['hip:extension', 'knee:extension'],
-    image: null,
+    image: '/exercises/Pendulum_Squat/0.webp',
     aliases: [],
   },
   {
@@ -1450,7 +1450,7 @@ export const EXERCISES = [
     movement_pattern: 'squat', equipment: 'machine', is_unilateral: false,
     primary: ['quads'], secondary: ['glutes', 'adductor'],
     movements: ['hip:extension', 'knee:extension'],
-    image: null,
+    image: '/exercises/Belt_Squat/0.webp',
     aliases: [],
   },
   {
@@ -1746,7 +1746,7 @@ export const EXERCISES = [
     movement_pattern: 'hinge', equipment: 'machine', is_unilateral: false,
     primary: ['glutes'], secondary: ['hamstrings'],
     movements: ['hip:extension'],
-    image: null,
+    image: '/exercises/Barbell_Hip_Thrust/0.webp',
     aliases: [],
   },
   {
@@ -1754,7 +1754,7 @@ export const EXERCISES = [
     movement_pattern: 'hinge', equipment: 'machine', is_unilateral: false,
     primary: ['glutes'], secondary: ['hamstrings'],
     movements: ['hip:extension'],
-    image: null,
+    image: '/exercises/Barbell_Hip_Thrust/0.webp',
     aliases: [],
   },
   {
@@ -1842,7 +1842,7 @@ export const EXERCISES = [
     movement_pattern: 'carry', equipment: 'bodyweight', is_unilateral: true,
     primary: ['calves'], secondary: [],
     movements: ['ankle:plantarflexion'],
-    image: null,
+    image: '/exercises/Standing_Calf_Raises/0.webp',
     aliases: [],
   },
   {
@@ -1850,7 +1850,7 @@ export const EXERCISES = [
     movement_pattern: 'carry', equipment: 'bodyweight', is_unilateral: false,
     primary: ['tibialis'], secondary: [],
     movements: ['ankle:dorsiflexion'],
-    image: null,
+    image: '/exercises/Smith_Machine_Reverse_Calf_Raises/0.webp',
     aliases: [],
   },
   {

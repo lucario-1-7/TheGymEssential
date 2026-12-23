@@ -178,6 +178,14 @@ export async function ensureSeeded() {
         putExercises.set(row.id, { ...current, variation_of: base === row.id ? null : base })
       }
 
+      // Four pictures were first shipped as drawings (0.svg) and then replaced by photos.
+      // Catalog rows are updated above; this covers custom exercises that copied one.
+      for (const row of rows) {
+        const current = putExercises.get(row.id) || row
+        if (!current.image?.endsWith('/0.svg')) continue
+        putExercises.set(row.id, { ...current, image: current.image.replace(/svg$/, 'webp') })
+      }
+
       // Only names we shipped and dropped are retired. Any other unknown name is an exercise
       // the user made before is_custom existed, so mark it as theirs.
       const retired = new Set(RETIRED_EXERCISES.map(nameKey))
