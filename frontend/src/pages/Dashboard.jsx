@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'motion/react'
 import { get, post } from '../api/index.js'
+import { PageTransitionContext } from '../lib/pageTransition.js'
 import { todayLocal } from '../local/analytics.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
@@ -17,59 +18,66 @@ const VOLUME_PERIODS = [
   { key: 'all',  label: 'All time'  },
 ]
 
+// What Home last showed. Coming back shows it at once, while the effect below fetches fresh
+// data, so Home never slides in empty. Only used on the same day, since the plan is for today.
+let lastHome = null
+
 export default function Dashboard() {
+  const [saved] = useState(() => (lastHome?.date === todayLocal() ? lastHome : null))
   const USER_ID = useUserId()
-  const [loading, setLoading] = useState(true)
-  const [todayPlan, setTodayPlan] = useState(null)
-  const [lastWeekSession, setLastWeekSession] = useState(null)
+  const [loading, setLoading] = useState(!saved)
+  const [todayPlan, setTodayPlan] = useState(saved?.today ?? null)
+  const [lastWeekSession, setLastWeekSession] = useState(saved?.lastTime ?? null)
   const [missedPending, setMissedPending] = useState([])
   const [missedReason, setMissedReason] = useState('')
   const [missedDone, setMissedDone] = useState(false)
-  const [volume, setVolume] = useState(null)
+  const [volume, setVolume] = useState(saved?.weekVolume ?? null)
   const [volumePeriod, setVolumePeriod] = useState('week')
-  const [activeProgram, setActiveProgram] = useState(null)
+  const [activeProgram, setActiveProgram] = useState(saved?.program ?? null)
   const [showDayPicker, setShowDayPicker] = useState(false)
-  const [activeSessionId, setActiveSessionId] = useState(() => getActiveSession())
+  const [activeSessionId] = useState(() => getActiveSession())
   const navigate = useNavigate()
 
+  // With something to show already, fetching can wait until the page has stopped sliding.
+  const { settled } = useContext(PageTransitionContext)
+  const canFetch = !saved || settled
+
   useEffect(() => {
-    const history = get(`/sessions/${USER_ID}`)
-      .then(async data => {
-        const allSessions = Array.isArray(data) ? data : []
+    if (!canFetch) return
 
-        const currentDayOfWeek = new Date().getDay()
-        const todayStr = todayLocal()
-        const sameDaySession = allSessions.find(s => {
-          // Midday local time, so the weekday is right in every time zone.
-          const sDate = new Date(s.date + 'T12:00:00')
-          return sDate.getDay() === currentDayOfWeek && s.date !== todayStr
-        })
-
-        if (sameDaySession) {
-          try {
-            const detail = await get(`/sessions/detail/${sameDaySession.id}`)
-            setLastWeekSession(detail)
-          } catch(e) {}
-        }
+    async function sameDayLastTime() {
+      const sessions = await get(`/sessions/${USER_ID}`)
+      const currentDayOfWeek = new Date().getDay()
+      const todayStr = todayLocal()
+      const sameDaySession = sessions.find(s => {
+        // Midday local time, so the weekday is right in every time zone.
+        const sDate = new Date(s.date + 'T12:00:00')
+        return sDate.getDay() === currentDayOfWeek && s.date !== todayStr
       })
-      .catch(() => {})
+      return sameDaySession ? get(`/sessions/detail/${sameDaySession.id}`) : null
+    }
 
-    const today = get(`/programs/${USER_ID}/today`)
-      .then(data => setTodayPlan(data))
-      .catch(() => setTodayPlan(null))
-
-    // Active program's days, for the "doing a different workout?" picker.
-    const programs = get(`/programs/${USER_ID}`)
-      .then(ps => setActiveProgram(Array.isArray(ps) ? ps.find(p => p.is_active) || null : null))
-      .catch(() => setActiveProgram(null))
-
-    // Detect skipped scheduled sessions since the last time you trained.
-    const missed = post(`/missed/${USER_ID}/scan`).then(setMissedPending).catch(() => {})
-
-    const firstVolume = get(`/volume/${USER_ID}?period=week`).then(setVolume).catch(() => {})
-
-    Promise.all([history, today, programs, missed, firstVolume]).then(() => setLoading(false))
-  }, [])
+    // Shown together once all of it is in, so Home changes at most once. A part that fails
+    // is left out.
+    Promise.all([
+      sameDayLastTime().catch(() => null),
+      get(`/programs/${USER_ID}/today`).catch(() => null),
+      // Active program's days, for the "doing a different workout?" picker.
+      get(`/programs/${USER_ID}`).then(ps => ps.find(p => p.is_active) || null).catch(() => null),
+      // Detect skipped scheduled sessions since the last time you trained.
+      post(`/missed/${USER_ID}/scan`).catch(() => []),
+      get(`/volume/${USER_ID}?period=week`).catch(() => null),
+    ]).then(([lastTime, today, program, missed, weekVolume]) => {
+      lastHome = { date: todayLocal(), lastTime, today, program, weekVolume }
+      setLastWeekSession(lastTime)
+      setTodayPlan(today)
+      setActiveProgram(program)
+      setMissedPending(missed)
+      setVolume(weekVolume)
+      setVolumePeriod('week')
+      setLoading(false)
+    })
+  }, [USER_ID, canFetch])
 
   // Fetch before switching, so the old bars stay up until the new ones are ready.
   async function changePeriod(period) {
@@ -97,7 +105,8 @@ export default function Dashboard() {
       is_cardio: day.is_cardio,
       target_time: day.target_time,
     })
-    for (const [i, ex] of day.exercises.entries()) {
+    // A cardio session only shows a timer, so any exercises would be hidden in it.
+    for (const [i, ex] of (day.is_cardio ? [] : day.exercises).entries()) {
       await post(`/sessions/detail/${session.id}/exercises`, {
         exercise_id: ex.exercise.id,
         order_index: i,
@@ -128,7 +137,8 @@ export default function Dashboard() {
   return (
     <Page loading={loading}>
       <div className="space-y-6">
-        {(missedPending.length > 0 || missedDone) && (
+        {/* In a portal, so it covers the screen even while this page is sliding in. */}
+        {(missedPending.length > 0 || missedDone) && createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6">
             <Card className="w-full max-w-md">
               <CardContent className="space-y-4 pt-6">
@@ -161,7 +171,8 @@ export default function Dashboard() {
                 )}
               </CardContent>
             </Card>
-          </div>
+          </div>,
+          document.body,
         )}
 
         {/* Active session banner */}
@@ -245,7 +256,8 @@ export default function Dashboard() {
               </div>
             )}
 
-            {trainingDays.length > 0 && (
+            {/* Hidden during a session: starting another would drop the one in progress. */}
+            {!activeSessionId && trainingDays.length > 0 && (
               <div className="mt-4 border-t border-border pt-3">
                 <button
                   onClick={() => setShowDayPicker(s => !s)}
@@ -311,11 +323,9 @@ export default function Dashboard() {
                           <span className="tnum text-muted-foreground">{m.sets}</span>
                         </div>
                         <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                          <motion.div
-                            className="h-full rounded-full bg-primary"
-                            initial={{ width: 0 }}
-                            animate={{ width: max ? `${(m.sets / max) * 100}%` : '0%' }}
-                            transition={{ duration: 0.35, ease: 'easeOut' }}
+                          <div
+                            className="grow-bar h-full rounded-full bg-primary"
+                            style={{ transform: `translateX(${max ? (m.sets / max) * 100 - 100 : -100}%)` }}
                           />
                         </div>
                       </div>

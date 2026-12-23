@@ -1,5 +1,5 @@
 import {
-  ClipboardList, CloudUpload, Dumbbell, History, Home, LineChart, ListChecks, Scale,
+  ClipboardList, CloudUpload, Dumbbell, History, Home, LineChart, ListChecks, MoreHorizontal, Scale,
 } from 'lucide-react'
 
 // Bottom tabs on mobile, next to "More".
@@ -17,3 +17,23 @@ export const secondaryNav = [
   { to: '/bodyweight',label: 'Bodyweight',       icon: Scale,         description: 'Log your weight and see the trend' },
   { to: '/backup',    label: 'Backup',           icon: CloudUpload,   description: 'Save to Google Drive or restore' },
 ]
+
+export const tabs = [...primaryNav, { to: '/more', label: 'More', icon: MoreHorizontal }]
+
+const isUnder = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`)
+
+// Which bottom tab a page belongs to. A live session is started from Home, and every page
+// without a tab of its own is opened from More.
+export function activeTab(pathname) {
+  if (pathname === '/' || isUnder(pathname, '/session')) return 0
+  const i = tabs.findIndex(t => t.to !== '/' && isUnder(pathname, t.to))
+  return i === -1 ? tabs.length - 1 : i
+}
+
+// Where a page sits from left to right, so pages can slide in from the matching side: tabs in
+// their order, and pages opened from a tab just to its right, further for each level down.
+export function navPosition(pathname) {
+  const tab = activeTab(pathname)
+  if (pathname === tabs[tab].to) return tab
+  return tab + pathname.split('/').length / 10
+}

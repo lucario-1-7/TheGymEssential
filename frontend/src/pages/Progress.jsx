@@ -7,6 +7,7 @@ import Page, { Loading } from '../components/Page'
 import TrendChart from '../components/TrendChart'
 import { Input } from '../components/ui/input'
 import { Button } from '../components/ui/button'
+import { useFirstRows } from '../lib/pageTransition.js'
 
 const METRICS = [
   { key: 'e1rm',         label: 'Est. 1RM',   unit: 'kg', color: '#8b5cf6' },
@@ -39,6 +40,7 @@ export default function Progress() {
   const hasData = data && data.series.length > 0
 
   const filtered = exercises.filter(ex => ex.name.toLowerCase().includes(search.toLowerCase()))
+  const visible = useFirstRows(filtered)
 
   return (
     <Page loading={loading}>
@@ -61,11 +63,11 @@ export default function Progress() {
               className="bg-secondary border-border"
             />
             <div className="space-y-2">
-              {filtered.map(ex => (
+              {visible.map(ex => (
                 <div
                   key={ex.id}
                   onClick={() => setSelected(ex.id)}
-                  className="flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg cursor-pointer hover:bg-secondary transition-colors"
+                  className="lazy-row flex items-center justify-between px-4 py-3 bg-card border border-border rounded-lg cursor-pointer hover:bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-4">
                     <ExerciseImage exercise={ex} />

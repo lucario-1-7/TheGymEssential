@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useContext, useLayoutEffect, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { hideBootScreen } from '../lib/bootScreen.js'
+import { PageTransitionContext } from '../lib/pageTransition.js'
 
 // The spinner fades in after a short delay (see .loading-in), so a page that loads
 // quickly never flashes one.
@@ -12,14 +13,24 @@ export function Loading({ className = 'min-h-[60vh]' }) {
   )
 }
 
-// Wraps every page. Nothing is shown until its data is ready, then the finished page fades
-// in once, instead of appearing empty and filling up. The first page to be ready also
-// dismisses the boot screen.
+// Wraps every page. Nothing is shown until its data is ready, so a page never appears empty
+// and then fills up. A page that is already sliding in when its data arrives waits for the
+// slide to end, because rendering it halfway through would make the slide stutter.
 export default function Page({ loading = false, children }) {
-  useEffect(() => {
-    if (!loading) hideBootScreen()
-  }, [loading])
+  const { shown, settled } = useContext(PageTransitionContext)
+  const [opened, setOpened] = useState(false)
+  if (!opened && !loading && (!shown || settled)) setOpened(true)
+  return opened && !loading ? <Ready>{children}</Ready> : <Loading />
+}
 
-  if (loading) return <Loading />
-  return <div className="page-in">{children}</div>
+// Tells PageStack to slide the page in, and dismisses the boot screen on the first one. If
+// the page is already on screen with its spinner, the content fades in instead.
+function Ready({ children }) {
+  const { shown, ready } = useContext(PageTransitionContext)
+  const [fade] = useState(shown)
+  useLayoutEffect(() => {
+    ready()
+    hideBootScreen()
+  }, [ready])
+  return <div className={fade ? 'page-in' : undefined}>{children}</div>
 }

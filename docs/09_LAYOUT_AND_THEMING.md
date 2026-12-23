@@ -17,11 +17,11 @@
 </Route>
 ```
 
-`<Outlet />` inside Layout renders whichever page matches the current URL.
+`<PageStack />` inside Layout renders whichever page matches the current URL, and animates between pages.
 
 ### Responsive design: two navigation modes
 
-The layout has **one sidebar for desktop, one bottom tab bar for mobile**, and they share the same nav data:
+The layout has **one sidebar for desktop, one bottom tab bar for mobile**, and they share the same nav data (`lib/nav.js`):
 
 ```jsx
 // Desktop: sidebar visible, bottom tabs hidden
@@ -31,8 +31,8 @@ The layout has **one sidebar for desktop, one bottom tab bar for mobile**, and t
 
 // Mobile: bottom tabs visible, sidebar hidden
 <nav className="fixed bottom-0 md:hidden ...">  {/* only shows below md */}
-  {primaryNav.map(l => <NavLink ... />)}
-  <button onClick={() => setMoreOpen(true)}>More</button>
+  <span className="tab-bubble" ... />         {/* slides to the active tab */}
+  {tabs.map(t => <Link ... />)}               {/* primaryNav plus More */}
 </nav>
 ```
 
@@ -53,39 +53,40 @@ const secondaryNav = [
   { to: '/exercises', label: 'Exercises',          icon: Dumbbell },
   { to: '/backup',    label: 'Backup',             icon: CloudUpload },
 ]
-// These live behind the "More" bottom sheet on mobile
+// These are listed on the More page on mobile
 ```
 
-### The "More" bottom sheet (mobile only)
+### Page transitions (PageStack.jsx)
 
-```jsx
-{moreOpen && (
-  <div className="fixed inset-0 z-50 md:hidden">
-    {/* Dark overlay — click to close */}
-    <div className="absolute inset-0 bg-black/60" onClick={() => setMoreOpen(false)} />
+On phones a new page slides over the old one like a sheet of paper. `PageStack` goes through
+three phases:
 
-    {/* Bottom sheet */}
-    <div className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-card p-4">
-      {secondaryNav.map(l => <NavLink ... onClick={() => setMoreOpen(false)} />)}
-    </div>
-  </div>
-)}
-```
+1. **waiting:** the new page loads out of sight while the old one stays on screen. It's ready
+   when its `<Page loading={...}>` stops loading. After 50 ms it goes anyway and slides in with
+   its spinner, so every tap gets a quick answer.
+2. **moving:** the new page slides in over the old one, which dims under a shade.
+3. **idle:** the old page is removed, the new one takes its place in the document, and the
+   window scrolls to the top.
 
-### Page transitions
+The side comes from `navPosition()` in `lib/nav.js`: tabs in their order from left to right, with
+pages opened from a tab just to its right. On desktop, and with reduced motion on, there is no
+moving phase: the new page replaces the old one, with a short fade on desktop.
 
-Every page change gets a subtle fade + slide animation:
+What keeps the slide smooth on a phone:
 
-```jsx
-<motion.div
-  key={pathname}           // re-triggers animation on route change
-  initial={{ opacity: 0, y: 6 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.15 }}
->
-  <Outlet />
-</motion.div>
-```
+- **Only two things move:** the new page, which is a `position: fixed` sheet the size of the
+  screen while it slides, and the shade. Both animate only `transform` or `opacity`, which the
+  browser can do without laying out or painting again. The old page isn't touched, because a list
+  of 256 exercises is about 18,000 px tall and moving it would mean redrawing it.
+- **Heavy work waits for the slide to end.** `PageTransitionContext` in `lib/pageTransition.js`
+  has a `settled` flag for this. `Page` holds back content that arrives halfway, `TrendChart`
+  waits to load the chart library, and `useFirstRows(rows)` gives a long list only its first
+  screenful until then. Use it for any new page with a long list, and put the `lazy-row` class on
+  the rows.
+
+While a page is moving it has a CSS transform, and `position: fixed` inside a transformed element
+is relative to that element, not the screen. Anything fixed that can be open as a page arrives
+needs `createPortal`, like the missed session popup in `Dashboard.jsx`.
 
 ### Mobile safe areas
 
@@ -345,7 +346,7 @@ Used by the UI components (Button, Card, Input) to merge default styles with cus
 ```jsx
 function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <Onboarding />                      {/* Full-screen first-launch overlay */}
       <Routes>
         <Route path="/" element={<Layout />}>    {/* Layout wraps all pages */}
@@ -362,12 +363,12 @@ function App() {
           <Route path="backup" element={<Backup />} />
         </Route>
       </Routes>
-    </MotionConfig>
+    </>
   )
 }
 ```
 
-**`MotionConfig reducedMotion="user"`** makes the Motion library respect the user's OS "reduce motion" setting. If they've enabled it, animations are toned down.
+**Reduced motion:** animations are plain CSS, and a `prefers-reduced-motion` rule in `index.css` turns the page and bar animations off for users who ask their phone for less movement.
 
 ---
 
@@ -381,4 +382,4 @@ function App() {
 | Change the app name/logo | `Layout.jsx` → `Logo` component + the `<h1>` / `<span>` text |
 | Change the font | `main.jsx` → swap the `@fontsource` import, `index.css` → `font-family` |
 | Add a new bottom tab | `Layout.jsx` → `primaryNav` array (move something from `secondaryNav`) |
-| Change page transitions | `Layout.jsx` → the `motion.div` props |
+| Change page transitions | `index.css` → `.page-enter` (look and speed), `PageStack.jsx` (phases and timing) |

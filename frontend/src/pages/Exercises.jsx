@@ -10,6 +10,7 @@ import Popup from '../components/Popup'
 import SearchBox from '../components/SearchBox'
 import { useExerciseFilter } from '../lib/exerciseFilter.js'
 import { useExerciseList } from '../lib/exerciseGroups.js'
+import { useFirstRows } from '../lib/pageTransition.js'
 
 export default function Exercises() {
   const [loading, setLoading] = useState(true)
@@ -23,6 +24,7 @@ export default function Exercises() {
   const exerciseFilter = useExerciseFilter()
   const { search, setSearch, results, groups, isExpanded, setExpanded } =
     useExerciseList(exercises, exerciseFilter.matches)
+  const visibleGroups = useFirstRows(groups)
 
   useEffect(() => {
     Promise.allSettled([
@@ -99,7 +101,7 @@ export default function Exercises() {
 
         {/* Exercise list */}
         <div className="space-y-2">
-          {groups.map(({ exercise, variations }) => (
+          {visibleGroups.map(({ exercise, variations }) => (
             <ExerciseGroup
               key={exercise.id}
               exercise={exercise}
@@ -153,7 +155,7 @@ export default function Exercises() {
 // Memoized so typing in the search box only renders rows that were not already shown.
 const ExerciseRow = memo(function ExerciseRow({ exercise, onEdit, onDelete }) {
   return (
-    <div className="flex items-center justify-between gap-2 px-4 py-3 bg-card border border-border rounded-lg">
+    <div className="lazy-row flex items-center justify-between gap-2 px-4 py-3 bg-card border border-border rounded-lg">
       <ExerciseDetails exercise={exercise} />
       {exercise.is_custom === true && (
         <div className="flex shrink-0">

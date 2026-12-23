@@ -75,7 +75,8 @@ frontend/src/
 │
 ├── components/
 │   ├── Layout.jsx            ← Shell: sidebar (desktop) + bottom tabs with a sliding bubble (mobile)
-│   ├── Page.jsx              ← Wraps every page: spinner while loading, then one fade in
+│   ├── Page.jsx              ← Wraps every page: hides it (or shows a spinner) until loaded
+│   ├── PageStack.jsx         ← Shows the current page and slides between pages
 │   ├── ExerciseImage.jsx     ← Exercise picture, or a "New" tile for custom ones without one
 │   ├── Onboarding.jsx        ← First-launch: restore from Drive or start fresh
 │   ├── Popup.jsx             ← Auto-dismissing notification toast
@@ -88,7 +89,9 @@ frontend/src/
 ├── lib/
 │   ├── googleAuth.js         ← OAuth token provider (web GIS + native PKCE)
 │   ├── driveBackup.js        ← Backup/restore via Drive REST API
-│   ├── nav.js                ← Page links used by Layout and More
+│   ├── nav.js                ← Page links for Layout and More, and page order for slides
+│   ├── pageTransition.js     ← Lets pages wait for PageStack's slide to end
+│   ├── sessionTimer.js       ← Cardio timer that survives leaving the page
 │   ├── bootScreen.js         ← Fades out the opening screen from index.html
 │   ├── haptics.js            ← Phone vibration on set log / PR celebration
 │   └── utils.js              ← cn() helper for Tailwind class merging

@@ -1,20 +1,15 @@
-import { useLayoutEffect } from 'react'
-import { Link, Outlet, NavLink, useLocation } from 'react-router-dom'
-import { Dumbbell, MoreHorizontal } from 'lucide-react'
-import { primaryNav, secondaryNav } from '../lib/nav.js'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Dumbbell } from 'lucide-react'
+import { activeTab, primaryNav, secondaryNav, tabs } from '../lib/nav.js'
+import PageStack from './PageStack'
 
 const allNav = [...primaryNav, ...secondaryNav]
-const tabs = [...primaryNav, { to: '/more', label: 'More', icon: MoreHorizontal }]
 
-const isUnder = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`)
-
-// Which bottom tab a page belongs to. A live session is started from Home, and every page
-// without a tab of its own is opened from More.
-function activeTab(pathname) {
-  if (pathname === '/' || isUnder(pathname, '/session')) return 0
-  const i = tabs.findIndex(t => t.to !== '/' && isUnder(pathname, t.to))
-  return i === -1 ? tabs.length - 1 : i
-}
+// Spaces the bottom tab icons (1.5rem wide) so the gap from the screen edge to the first one is
+// the same as the gap between any two. Each tab is an icon plus half a gap on either side, which
+// leaves half a gap over at each end of the bar.
+const TAB_GAP = `(100% - ${tabs.length * 1.5}rem) / ${tabs.length + 1}`
+const TAB_BAR_END = `calc(${TAB_GAP} / 2)`
 
 const sideLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
@@ -35,11 +30,6 @@ export default function Layout() {
   const { pathname } = useLocation()
   const active = activeTab(pathname)
 
-  // Every page starts at the top, not at the previous page's scroll position.
-  // The braces matter: newer browsers return a promise from scrollTo, which React would
-  // take for a cleanup function.
-  useLayoutEffect(() => { window.scrollTo(0, 0) }, [pathname])
-
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground md:flex">
       {/* Desktop sidebar */}
@@ -56,38 +46,44 @@ export default function Layout() {
         ))}
       </aside>
 
-      <main className="min-w-0 flex-1 p-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-24 md:p-8 md:pt-8 md:pb-8">
-        {/* Keyed by path so moving between two programs or sessions starts fresh. */}
-        <div key={pathname}>
-          <Outlet />
-        </div>
+      <main className="min-w-0 flex-1">
+        <PageStack />
       </main>
 
-      {/* Mobile bottom tab bar */}
+      {/* Mobile bottom tab bar: icons only, so each link carries its name for screen readers */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 backdrop-blur md:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="fixed inset-x-0 bottom-0 z-40 flex bg-background md:hidden"
+        style={{ paddingInline: TAB_BAR_END, paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
+        {/* Fades the page out above the bar, so it doesn't look cut off there. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-full h-12 bg-gradient-to-t from-background to-transparent"
+        />
         {/* The bubble is one element that slides to the active tab. A CSS transform keeps it
             moving smoothly while the new page is still rendering. */}
         <span
           aria-hidden
-          className="tab-bubble absolute left-0 top-1.5 flex justify-center"
-          style={{ width: `${100 / tabs.length}%`, transform: `translateX(${active * 100}%)` }}
+          className="tab-bubble absolute top-2 flex justify-center"
+          style={{
+            left: TAB_BAR_END,
+            width: `calc(${TAB_GAP} + 1.5rem)`,
+            transform: `translateX(${active * 100}%)`,
+          }}
         >
-          <span className="h-8 w-16 rounded-full bg-primary/20" />
+          <span className="h-9 w-16 rounded-full bg-primary/20" />
         </span>
         {tabs.map((t, i) => (
           <Link
             key={t.to}
             to={t.to}
+            aria-label={t.label}
             aria-current={i === active ? 'page' : undefined}
-            className={`relative flex flex-1 flex-col items-center gap-1 pb-2 pt-1.5 text-[11px] transition-colors duration-200 ${
-              i === active ? 'font-medium text-primary' : 'text-muted-foreground'
+            className={`relative flex h-[52px] flex-1 items-center justify-center ${
+              i === active ? 'text-primary' : 'text-muted-foreground'
             }`}
           >
-            <span className="flex h-8 items-center"><t.icon className="h-[22px] w-[22px]" /></span>
-            {t.label}
+            <t.icon className="h-6 w-6" />
           </Link>
         ))}
       </nav>

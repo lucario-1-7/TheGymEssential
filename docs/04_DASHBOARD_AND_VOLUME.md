@@ -17,43 +17,34 @@ Plus a **missed session modal** that pops up if you skipped scheduled training d
 
 ---
 
-## Data loading on mount (Dashboard.jsx, lines 32-66)
+## Data loading on mount (Dashboard.jsx)
 
-Everything loads in one `useEffect` on mount:
+Everything loads side by side in one `useEffect`, and is shown in one go:
 
 ```jsx
+let lastHome = null   // outside the component, so it survives leaving the page
+
+const [saved] = useState(() => (lastHome?.date === todayLocal() ? lastHome : null))
+const [loading, setLoading] = useState(!saved)
+const [todayPlan, setTodayPlan] = useState(saved?.today ?? null)
+// ...the rest of the page's data starts from `saved` too
+
 useEffect(() => {
-  // 1. Load all sessions (for recent list + "last time" comparison)
-  get(`/sessions/${USER_ID}`).then(async data => {
-    const allSessions = Array.isArray(data) ? data : []
-    setSessions(allSessions)
-
-    // Find a session from the same weekday (for "Last time you did this" card)
-    const currentDayOfWeek = new Date().getDay()
-    const todayStr = new Date().toISOString().split('T')[0]
-    const sameDaySession = allSessions.find(s => {
-      const sDate = new Date(s.date + 'T12:00:00Z')
-      return sDate.getDay() === currentDayOfWeek && s.date !== todayStr
-    })
-    if (sameDaySession) {
-      const detail = await get(`/sessions/detail/${sameDaySession.id}`)
-      setLastWeekSession(detail)
-    }
+  Promise.all([
+    sameDayLastTime(),                       // "Last time you did this" card
+    get(`/programs/${USER_ID}/today`),       // today's plan
+    get(`/programs/${USER_ID}`),             // for "doing a different workout?"
+    post(`/missed/${USER_ID}/scan`),         // missed scheduled sessions
+    get(`/volume/${USER_ID}?period=week`),   // volume bars
+  ]).then(results => {
+    lastHome = { date: todayLocal(), /* ...results */ }
+    // ...set each piece of state
+    setLoading(false)
   })
-
-  // 2. Load today's plan from the active program
-  get(`/programs/${USER_ID}/today`)
-    .then(data => setTodayPlan(data))
-    .catch(() => setTodayPlan(null))  // no active program → null
-
-  // 3. Load the full active program (for "doing a different workout?" picker)
-  get(`/programs/${USER_ID}`)
-    .then(ps => setActiveProgram(ps.find(p => p.is_active) || null))
-
-  // 4. Scan for missed scheduled sessions
-  post(`/missed/${USER_ID}/scan`).then(setMissedPending)
-}, [])
+}, [USER_ID])
 ```
+
+**Why keep `lastHome`:** this pattern is called *stale-while-revalidate*. When you come back to Home it shows what it had last time straight away, then swaps in fresh data a moment later. Without it, Home would slide in empty every time.
 
 ---
 
@@ -126,7 +117,7 @@ volume: async (period) => {
 
 ### The volume bars (Dashboard.jsx, lines 179-206)
 
-The bars are animated with Motion (framer-motion):
+The bars grow with a CSS animation (`.grow-bar` in `index.css`), once the page has stopped sliding:
 
 ```jsx
 {volume.muscles.map(m => (
@@ -137,13 +128,11 @@ The bars are animated with Motion (framer-motion):
     </div>
     {/* The bar fills proportionally to the muscle with the most sets */}
     <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-      <motion.div
-        className="h-full rounded-full bg-primary"
-        initial={{ width: 0 }}
-        animate={{ width: `${(m.sets / max) * 100}%` }}
-        //                      ^^^^^^^^^^^^^^^^^^^
+      <div
+        className="grow-bar h-full rounded-full bg-primary"
+        // Full width, moved left so only its share shows. Moving is cheaper than resizing.
         // max = the highest set count across all muscles
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        style={{ transform: `translateX(${(m.sets / max) * 100 - 100}%)` }}
       />
     </div>
   </div>
@@ -183,7 +172,7 @@ When it's a training day, it also shows the **"last time" comparison**:
 
 ### The "doing a different workout?" picker
 
-Below the today card, there's an expandable list of all training days:
+Below the today card, there's an expandable list of all training days. It's hidden while a session is in progress, because starting another would drop that one:
 
 ```jsx
 {trainingDays.map(d => (
@@ -240,4 +229,4 @@ See the [History & Missed Sessions](06_HISTORY_AND_MISSED.md) guide for full det
 | Change how "last time" session is found | `Dashboard.jsx` → the `sameDaySession` logic (line 40-44) |
 | Include secondary muscles in volume count | `localApi.js` → `handlers.volume`, remove the `if (!em.is_primary)` filter |
 | Change the volume time periods | `Dashboard.jsx` → `VOLUME_PERIODS` constant + `localApi.js` → `handlers.volume` |
-| Change the bar chart appearance | `Dashboard.jsx` → the `motion.div` with `bg-primary` class |
+| Change the bar chart appearance | `Dashboard.jsx` → the `grow-bar` div |
