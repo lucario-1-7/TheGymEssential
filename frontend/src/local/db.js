@@ -6,7 +6,7 @@ import { RETIRED_EXERCISES } from './retiredExercises.js'
 // Android WebView (IndexedDB is available in both), so there's no native plugin.
 export const db = new Dexie('thegymessential')
 
-db.version(1).stores({
+const V1_STORES = {
   // Only index the fields we query/sort on; Dexie stores the whole object regardless.
   muscleGroups:     'id, name',
   exercises:        'id, name',
@@ -19,7 +19,15 @@ db.version(1).stores({
   setLogs:          'id, session_exercise_id, set_number',
   bodyweightLogs:   'id, date',
   missedSessions:   'id, date',
-})
+}
+db.version(1).stores(V1_STORES)
+
+// Format number written into every backup. Raise it only when older app versions could
+// no longer read the file.
+const BACKUP_VERSION = 1
+// Every backup ever made holds all the version 1 tables. Leave this as it is when adding
+// tables in a later schema version, because older backups will not have them.
+const REQUIRED_TABLES = Object.keys(V1_STORES)
 
 export const uuid = () => crypto.randomUUID()
 
@@ -223,14 +231,17 @@ export async function ensureSeeded() {
   )
 }
 
-// True if the user has logged anything worth backing up. Ignores the static seed
-// (muscleGroups/exercises/exerciseMuscles), which exists on every install. Used to
-// stop a just-installed empty DB from overwriting a good cloud backup.
+// True if the user has made anything worth backing up: workouts, programs, bodyweight
+// entries or their own exercises. Ignores the catalog, which exists on every install.
+// Used to keep a just-installed empty DB out of the cloud backups, and to skip
+// onboarding for existing users.
 export async function hasUserData() {
   const counts = await Promise.all([
     db.sessions.count(),
     db.programs.count(),
     db.bodyweightLogs.count(),
+    // A filter, because booleans can't be IndexedDB keys and so can't be indexed.
+    db.exercises.filter(e => e.is_custom === true).count(),
   ])
   return counts.some(n => n > 0)
 }
@@ -242,23 +253,65 @@ export async function clearAllData() {
   })
 }
 
-// Dump every table to a plain object — the basis for Drive backup (Phase 3).
+// Dump every table to a plain object, the basis for Drive backup. One read transaction,
+// so a write from another tab can't land halfway through and leave a mixed backup.
 export async function exportAll() {
   const out = {}
-  for (const t of db.tables) out[t.name] = await t.toArray()
-  return { version: 1, exported_at: new Date().toISOString(), tables: out }
+  await db.transaction('r', db.tables, async () => {
+    for (const t of db.tables) out[t.name] = await t.toArray()
+  })
+  return { version: BACKUP_VERSION, exported_at: new Date().toISOString(), tables: out }
 }
 
-// Replace all data from an exportAll() dump.
-export async function importAll(dump) {
-  await db.transaction('rw', db.tables, async () => {
-    for (const t of db.tables) {
-      await t.clear()
-      const rows = dump?.tables?.[t.name]
-      if (Array.isArray(rows) && rows.length) await t.bulkAdd(rows)
+const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+// Throws a message fit to show the user unless the dump can fully replace local data.
+// Tables this version doesn't know are ignored.
+function checkDump(dump) {
+  if (!isObject(dump) || !isObject(dump.tables) || !Number.isInteger(dump.version)) {
+    throw new Error('This is not a valid backup. Your data was not changed.')
+  }
+  if (dump.version > BACKUP_VERSION) {
+    throw new Error('This backup needs a newer version of the app. Your data was not changed.')
+  }
+  if (dump.version !== BACKUP_VERSION) {
+    throw new Error('This backup version is not supported. Your data was not changed.')
+  }
+  for (const t of db.tables) {
+    const rows = dump.tables[t.name]
+    if (rows === undefined && !REQUIRED_TABLES.includes(t.name)) continue
+    if (rows === undefined) {
+      throw new Error(`This backup is incomplete (${t.name} is missing). Your data was not changed.`)
     }
-  })
-  // After a restore, the backup's static catalog (exercises/muscles) might be out
-  // of date compared to the current app version. Re-seed to patch any holes.
-  await ensureSeeded()
+    const ids = new Set()
+    const valid = Array.isArray(rows) && rows.every(row => {
+      const id = isObject(row) ? row[t.schema.primKey.keyPath] : undefined
+      if (typeof id !== 'string' || !id || ids.has(id)) return false
+      ids.add(id)
+      return true
+    })
+    if (!valid) {
+      throw new Error(`This backup is damaged (${t.name} can't be read). Your data was not changed.`)
+    }
+  }
+}
+
+// Replace all data from an exportAll() dump. The dump is checked before anything is
+// cleared, and a failure later on rolls the whole restore back.
+export async function importAll(dump) {
+  checkDump(dump)
+  try {
+    await db.transaction('rw', db.tables, async () => {
+      for (const t of db.tables) {
+        await t.clear()
+        const rows = dump.tables[t.name]
+        if (rows?.length) await t.bulkAdd(rows)
+      }
+      // After a restore, the backup's static catalog (exercises/muscles) might be out
+      // of date compared to the current app version. Re-seed to patch any holes.
+      await ensureSeeded()
+    })
+  } catch (cause) {
+    throw new Error('The backup could not be restored. Your data was not changed.', { cause })
+  }
 }

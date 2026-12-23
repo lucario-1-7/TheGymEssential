@@ -50,9 +50,10 @@ async function handleBackup() {
 
 ```js
 export async function backupToDrive() {
-  // Guard: don't let an empty install wipe out a good backup
+  // Guard: don't let an empty install wipe out a good backup. Workouts, programs,
+  // bodyweight entries and custom exercises all count as data.
   if (!(await hasUserData())) {
-    throw new Error('Nothing to back up yet — log a workout first')
+    throw new Error('Nothing to back up yet. Log a workout, build a program or add an exercise first.')
   }
 
   // 1. Get an OAuth access token (may pop up Google consent)
@@ -86,17 +87,19 @@ export async function backupToDrive() {
 
 **Key design: versioned backups.** Each backup is a new file, not an overwrite. This way one corruption can't wipe out everything. The app keeps the latest 10 and prunes older ones.
 
-### Step 3: exportAll (db.js, line 88)
+### Step 3: exportAll (db.js)
 
 ```js
 export async function exportAll() {
   const out = {}
-  for (const t of db.tables) out[t.name] = await t.toArray()
-  return { version: 1, exported_at: new Date().toISOString(), tables: out }
+  await db.transaction('r', db.tables, async () => {
+    for (const t of db.tables) out[t.name] = await t.toArray()
+  })
+  return { version: BACKUP_VERSION, exported_at: new Date().toISOString(), tables: out }
 }
 ```
 
-This dumps every single table in the database into a JSON object. Simple and complete.
+This dumps every single table in the database into a JSON object. All the reads share **one read transaction**, so they see the database at a single moment. With separate reads, another tab could save a program in between, and the backup would hold its exercises without their days.
 
 ---
 
@@ -135,22 +138,30 @@ export async function restoreFromDrive() {
 }
 ```
 
-### Step 3: importAll (db.js, line 95)
+### Step 3: importAll (db.js)
 
 ```js
 export async function importAll(dump) {
-  await db.transaction('rw', db.tables, async () => {
-    for (const t of db.tables) {
-      await t.clear()                     // wipe the table
-      const rows = dump?.tables?.[t.name]
-      if (Array.isArray(rows) && rows.length)
-        await t.bulkAdd(rows)             // insert the backup data
-    }
-  })
+  checkDump(dump)                         // throws before anything is wiped
+  try {
+    await db.transaction('rw', db.tables, async () => {
+      for (const t of db.tables) {
+        await t.clear()                   // wipe the table
+        const rows = dump.tables[t.name]
+        if (rows?.length) await t.bulkAdd(rows)  // insert the backup data
+      }
+      await ensureSeeded()                // bring the exercise catalog up to date
+    })
+  } catch (cause) {
+    throw new Error('The backup could not be restored. Your data was not changed.', { cause })
+  }
 }
 ```
 
-The entire operation is wrapped in a transaction, so it's atomic — either all tables are replaced, or none are.
+Two things protect the user's data here:
+
+- **Check first.** `checkDump()` rejects a backup with an unknown version, a missing table or unreadable rows. A transaction alone can't catch this: a missing table isn't an error to the database, so it would just be emptied.
+- **All or nothing.** The whole operation is one transaction, so either all tables are replaced or none are.
 
 ---
 
@@ -300,7 +311,7 @@ The OAuth client IDs are configured via environment variables:
 
 ```
 VITE_GOOGLE_CLIENT_ID=...           # Web/PWA client ID
-VITE_GOOGLE_ANDROID_CLIENT_ID=...   # Android native client ID
+VITE_GOOGLE_ANDROID_CLIENT_ID=...   # iOS-type client ID, used by the Android build (see README)
 ```
 
 The `VITE_` prefix is required — only `VITE_`-prefixed env vars are exposed to the browser by Vite.
