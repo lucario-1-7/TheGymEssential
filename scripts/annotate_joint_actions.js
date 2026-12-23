@@ -10,7 +10,8 @@
  *   --model=llama-3.3-70b-versatile  (default: llama-3.3-70b-versatile or llama-3.1-8b-instant)
  *   --batch-size=5                   (number of exercises per API call, default: 5)
  *   --delay=600                      (ms delay between calls to respect rate limits, default: 600)
- *   --apply-to-seed                  (automatically injects movements into frontend/src/local/seed.js)
+ *   --apply-to-seed                  (also writes the movements into frontend/src/local/seed.js,
+ *                                    replacing any edited there by hand; off by default)
  */
 
 import fs from 'fs'
@@ -88,7 +89,7 @@ const GROQ_API_KEY =
 const REQUESTED_MODEL = getArg('model', '')
 const BATCH_SIZE = parseInt(getArg('batch-size', '5'), 10)
 const DELAY_MS = parseInt(getArg('delay', '1500'), 10)
-const APPLY_TO_SEED = args.includes('--apply-to-seed') || true // Default to true
+const APPLY_TO_SEED = args.includes('--apply-to-seed')
 
 async function resolveModel(apiKey, requested) {
   if (requested) return requested
@@ -144,15 +145,26 @@ async function loadExercisesCatalog() {
 }
 
 // ── Extract Exercises from seed.js ───────────────────────────────────────────
+// Matches one catalog entry in seed.js, capturing its name, movements and aliases.
+// Strings may use either quote style and hold escaped quotes. The tempered gap keeps a
+// match from running into the next entry when a field is missing.
+const STRING = String.raw`(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`
+const LIST = String.raw`\[(?:[\s,]|${STRING})*\]`
+const GAP = String.raw`(?:(?!\{\s*name:)[\s\S])*?`
+const ENTRY_REGEX = new RegExp(
+  String.raw`(\{\s*name:\s*)(${STRING})(${GAP}\bmovements:\s*)(${LIST})(${GAP}\baliases:\s*)(${LIST})`,
+  'g'
+)
+
+const parseStrings = source =>
+  (source.match(new RegExp(STRING, 'g')) || []).map(s => s.slice(1, -1).replace(/\\(.)/g, '$1'))
+
 function loadSeedExercises() {
   const seedRaw = fs.readFileSync(SEED_FILE, 'utf-8')
-  const names = []
-  const nameRegex = /name:\s*'([^']+)'/g
-  let m
-  while ((m = nameRegex.exec(seedRaw)) !== null) {
-    names.push(m[1])
-  }
-  return names
+  return [...seedRaw.matchAll(ENTRY_REGEX)].map(m => ({
+    name: parseStrings(m[2])[0],
+    aliases: parseStrings(m[6]),
+  }))
 }
 
 // ── Cache helper ─────────────────────────────────────────────────────────────
@@ -169,6 +181,22 @@ function loadCache() {
 
 function saveCache(cache) {
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2))
+}
+
+// Most of the cache was built under names the catalog has since changed, so an exercise is
+// looked up by its current name first and then by its aliases, ignoring case like the app.
+function createCacheLookup(cache) {
+  const byKey = new Map()
+  for (const [name, movements] of Object.entries(cache)) {
+    if (movements?.length) byKey.set(name.toLowerCase().trim(), movements)
+  }
+  return ({ name, aliases }) => {
+    for (const n of [name, ...aliases]) {
+      const movements = byKey.get(n.toLowerCase().trim())
+      if (movements) return movements
+    }
+    return null
+  }
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -296,25 +324,40 @@ function injectMovementsIntoSeed(cache) {
   console.log('\nInjecting annotated movements into seed.js...')
   const seedRaw = fs.readFileSync(SEED_FILE, 'utf-8')
 
+  const findMovements = createCacheLookup(cache)
+
+  let entryCount = 0
   let updatedCount = 0
-  // Match each exercise object block
   const updatedSeed = seedRaw.replace(
-    /(\{\s*\n\s*name:\s*'([^']+)',[\s\S]*?)(is_custom:\s*(?:false|true),?\s*\n\s*\})/g,
-    (fullMatch, prefix, name, suffix) => {
-      const movements = cache[name] || []
-      if (!movements.length) return fullMatch
+    ENTRY_REGEX,
+    (fullMatch, open, name, beforeMovements, _movements, beforeAliases, aliases) => {
+      entryCount++
+      const movements = findMovements({
+        name: parseStrings(name)[0],
+        aliases: parseStrings(aliases),
+      })
+      if (!movements) return fullMatch
 
       updatedCount++
-      const movementsStr = JSON.stringify(movements).replace(/"/g, "'")
-      // Remove any existing movements property in prefix to prevent duplicate
-      const cleanPrefix = prefix.replace(/\s*movements:\s*\[[^\]]*\],?\s*\n/, '\n')
-      return `${cleanPrefix}  movements: ${movementsStr},\n    ${suffix}`
+      const movementsStr = `[${movements.map(m => `'${m}'`).join(', ')}]`
+      return `${open}${name}${beforeMovements}${movementsStr}${beforeAliases}${aliases}`
     }
   )
 
+  if (updatedCount === 0) {
+    console.error(
+      entryCount === 0
+        ? 'Error: no exercise entries found in seed.js, so its format may have changed. File not written.'
+        : `Error: none of the ${entryCount} exercises in seed.js are in the cache. File not written.`
+    )
+    process.exit(1)
+  }
+
   fs.writeFileSync(SEED_FILE, updatedSeed, 'utf-8')
-  console.log(`Successfully updated ${updatedCount} exercises with joint actions in seed.js!`)
+  console.log(`Set movements on ${updatedCount} of ${entryCount} exercises in seed.js.`)
 }
+
+const NOT_APPLIED = 'seed.js was not changed. Run again with --apply-to-seed to write the movements into it.'
 
 // ── Main Execution ───────────────────────────────────────────────────────────
 async function main() {
@@ -333,21 +376,24 @@ async function main() {
   console.log(`Using Groq model: ${activeModel}`)
 
   const rawCatalog = await loadExercisesCatalog()
-  const seedNames = loadSeedExercises()
-  console.log(`Found ${seedNames.length} exercises in seed.js to annotate.`)
+  const seedExercises = loadSeedExercises()
+  console.log(`Found ${seedExercises.length} exercises in seed.js to annotate.`)
 
   const cache = loadCache()
   const cachedCount = Object.keys(cache).length
   console.log(`Cache loaded with ${cachedCount} already annotated exercises.`)
 
   // Filter exercises that still need annotation
-  const pending = seedNames.filter(name => !cache[name] || cache[name].length === 0)
+  const findMovements = createCacheLookup(cache)
+  const pending = seedExercises.filter(ex => !findMovements(ex)).map(ex => ex.name)
   console.log(`Exercises remaining to process: ${pending.length}\n`)
 
   if (pending.length === 0) {
     console.log('All exercises are already annotated in cache!')
     if (APPLY_TO_SEED) {
       injectMovementsIntoSeed(cache)
+    } else {
+      console.log(NOT_APPLIED)
     }
     return
   }
@@ -404,6 +450,8 @@ async function main() {
   console.log(`\nAnnotation complete! Total annotated: ${Object.keys(cache).length}`)
   if (APPLY_TO_SEED) {
     injectMovementsIntoSeed(cache)
+  } else {
+    console.log(NOT_APPLIED)
   }
 }
 

@@ -10,7 +10,8 @@ Options:
     --model=llama-3.3-70b-versatile  (default: llama-3.3-70b-versatile)
     --batch-size=5                   (number of exercises per API call)
     --delay=0.6                      (seconds to wait between requests)
-    --apply                          (inject movements directly into frontend/src/local/seed.js)
+    --apply                          (also write the movements into frontend/src/local/seed.js,
+                                     replacing any edited there by hand; off by default)
 """
 
 import os
@@ -84,7 +85,8 @@ API_KEY = (
 REQUESTED_MODEL = get_arg("model", "")
 BATCH_SIZE = int(get_arg("batch-size", "5"))
 DELAY = float(get_arg("delay", "0.6"))
-APPLY = "--apply" in sys.argv or True
+APPLY = "--apply" in sys.argv
+NOT_APPLIED = "seed.js was not changed. Run again with --apply to write the movements into it."
 
 
 def resolve_model(api_key, requested=""):
@@ -133,10 +135,28 @@ def load_raw_exercises():
     return {e.get("name", "").strip().lower(): e for e in raw_list}
 
 
+# Matches one catalog entry in seed.js, capturing its name, movements and aliases.
+# Strings may use either quote style and hold escaped quotes. The tempered gap keeps a
+# match from running into the next entry when a field is missing.
+STRING = r"""(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")"""
+LIST = rf"\[(?:[\s,]|{STRING})*\]"
+GAP = r"(?:(?!\{\s*name:)[\s\S])*?"
+ENTRY_PATTERN = re.compile(
+    rf"(\{{\s*name:\s*)({STRING})({GAP}\bmovements:\s*)({LIST})({GAP}\baliases:\s*)({LIST})"
+)
+
+
+def parse_strings(source):
+    return [re.sub(r"\\(.)", r"\1", s[1:-1]) for s in re.findall(STRING, source)]
+
+
 def load_seed_exercises():
     with open(SEED_FILE, "r", encoding="utf-8") as f:
         content = f.read()
-    return re.findall(r"name:\s*'([^']+)'", content)
+    return [
+        {"name": parse_strings(m.group(2))[0], "aliases": parse_strings(m.group(6))}
+        for m in ENTRY_PATTERN.finditer(content)
+    ]
 
 
 def load_cache():
@@ -152,6 +172,21 @@ def load_cache():
 def save_cache(cache):
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(cache, f, indent=2)
+
+
+def create_cache_lookup(cache):
+    """Most of the cache was built under names the catalog has since changed, so an exercise
+    is looked up by its current name first and then by its aliases, ignoring case like the app."""
+    by_key = {name.strip().lower(): movements for name, movements in cache.items() if movements}
+
+    def find(name, aliases):
+        for n in [name, *aliases]:
+            movements = by_key.get(n.strip().lower())
+            if movements:
+                return movements
+        return None
+
+    return find
 
 
 SYSTEM_PROMPT = f"""You are an expert biomechanist, kinesiologist, and strength coach.
@@ -239,29 +274,35 @@ def call_groq(batch_items, api_key, model, retries=3):
 
 def inject_into_seed(cache):
     print("\nInjecting movements into seed.js...")
-    with open(SEED_FILE, "r", encoding="utf-8") as f:
+    # newline="" keeps the file's own line endings on every platform.
+    with open(SEED_FILE, "r", encoding="utf-8", newline="") as f:
         content = f.read()
 
+    find_movements = create_cache_lookup(cache)
+    updated = 0
+
     def repl(m):
-        prefix = m.group(1)
-        name = m.group(2)
-        suffix = m.group(3)
-        movements = cache.get(name, [])
+        nonlocal updated
+        movements = find_movements(parse_strings(m.group(2))[0], parse_strings(m.group(6)))
         if not movements:
             return m.group(0)
-        mov_str = json.dumps(movements).replace('"', "'")
-        clean_prefix = re.sub(r"\s*movements:\s*\[[^\]]*\],?\s*\n", "\n", prefix)
-        return f"{clean_prefix}  movements: {mov_str},\n    {suffix}"
+        updated += 1
+        mov_str = "[" + ", ".join(f"'{mv}'" for mv in movements) + "]"
+        return "".join([*m.group(1, 2, 3), mov_str, *m.group(5, 6)])
 
-    pattern = re.compile(
-        r"(\{\s*\n\s*name:\s*'([^']+)',[\s\S]*?)(is_custom:\s*(?:false|true),?\s*\n\s*\})"
-    )
-    new_content, count = pattern.subn(repl, content)
+    new_content, total = ENTRY_PATTERN.subn(repl, content)
 
-    with open(SEED_FILE, "w", encoding="utf-8") as f:
+    if total == 0:
+        sys.exit(
+            "Error: no exercise entries found in seed.js, so its format may have changed. File not written."
+        )
+    if updated == 0:
+        sys.exit(f"Error: none of the {total} exercises in seed.js are in the cache. File not written.")
+
+    with open(SEED_FILE, "w", encoding="utf-8", newline="") as f:
         f.write(new_content)
 
-    print(f"Updated {count} exercises in seed.js with joint movements!")
+    print(f"Set movements on {updated} of {total} exercises in seed.js.")
 
 
 def main():
@@ -276,19 +317,22 @@ def main():
     print(f"Using Groq model: {active_model}")
 
     raw_catalog = load_raw_exercises()
-    seed_names = load_seed_exercises()
-    print(f"Total exercises in seed.js: {len(seed_names)}")
+    seed_exercises = load_seed_exercises()
+    print(f"Total exercises in seed.js: {len(seed_exercises)}")
 
     cache = load_cache()
     print(f"Already cached: {len(cache)}")
 
-    pending = [name for name in seed_names if not cache.get(name)]
+    find_movements = create_cache_lookup(cache)
+    pending = [ex["name"] for ex in seed_exercises if not find_movements(ex["name"], ex["aliases"])]
     print(f"Remaining to annotate: {len(pending)}\n")
 
     if not pending:
         print("All exercises are annotated in cache!")
         if APPLY:
             inject_into_seed(cache)
+        else:
+            print(NOT_APPLIED)
         return
 
     for i in range(0, len(pending), BATCH_SIZE):
@@ -339,6 +383,8 @@ def main():
     print(f"\nFinished! Total annotated: {len(cache)}")
     if APPLY:
         inject_into_seed(cache)
+    else:
+        print(NOT_APPLIED)
 
 
 if __name__ == "__main__":
