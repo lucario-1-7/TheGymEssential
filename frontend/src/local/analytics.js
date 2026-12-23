@@ -111,7 +111,8 @@ export function computeSuggestion(exercise, lastSets) {
 
   const working = lastSets.filter(s => s.rir != null && !s.is_warmup)
   if (!working.length) {
-    return { reason: 'No sets logged yet', weight: null, weight_left: null, weight_right: null }
+    const missingRir = lastSets.some(s => !s.is_warmup)
+    return { reason: missingRir ? 'Log RIR to get a suggestion' : 'No sets logged yet', weight: null, weight_left: null, weight_right: null }
   }
 
   const avgRir = working.reduce((a, s) => a + s.rir, 0) / working.length

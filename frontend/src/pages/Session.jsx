@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import Page from '../components/Page'
 import Popup from '../components/Popup'
 import { tapLight, celebrate } from '../lib/haptics'
+import { readTimer, saveTimer, clearTimer, elapsedMs, toggleTimer, toMinutes } from '../lib/sessionTimer'
 import excitedHappy from '../assets/excited-happy.png'
 import madFace from '../assets/fym no image.jpg'
 import myMan from '../assets/my man image.jpg'
@@ -26,6 +27,10 @@ export function setActiveSession(id) {
   else localStorage.removeItem(ACTIVE_SESSION_KEY)
 }
 
+function fetchSuggestion(userId, exerciseId, sessionId) {
+  return get(`/sessions/${userId}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
+}
+
 export default function Session() {
   const USER_ID = useUserId()
   const { sessionId } = useParams()
@@ -40,17 +45,29 @@ export default function Session() {
   const [endFlow, setEndFlow] = useState(null)
   const [endNotes, setEndNotes] = useState('')
 
-  const [timerRunning, setTimerRunning] = useState(false)
-  const [timerSeconds, setTimerSeconds] = useState(0)
+  // Null until the timer is first started. It picks up where it was if the user left.
+  const [timer, setTimer] = useState(() => readTimer(sessionId))
+  const [timerMs, setTimerMs] = useState(() => elapsedMs(timer))
+  const timerRunning = timer?.startedAt != null
+  // Before that, show any time already saved on the session.
+  const savedMs = Math.round((session?.cardio_minutes || 0) * 60) * 1000
+  const timerSeconds = Math.floor((timer ? timerMs : savedMs) / 1000)
 
-  // Session timer logic
+  // Only redraws the clock. The time itself comes from when the timer was started, so it is
+  // right even if these ticks stop while the screen is off.
   useEffect(() => {
-    let interval
-    if (timerRunning) {
-      interval = setInterval(() => setTimerSeconds(s => s + 1), 1000)
-    }
+    if (!timerRunning) return
+    const tick = () => setTimerMs(Math.floor(elapsedMs(timer) / 1000) * 1000)
+    const interval = setInterval(tick, 250)
     return () => clearInterval(interval)
-  }, [timerRunning])
+  }, [timer, timerRunning])
+
+  function toggleRunning() {
+    const next = toggleTimer(timer ?? { elapsed: savedMs, startedAt: null })
+    saveTimer(sessionId, next)
+    setTimer(next)
+    setTimerMs(elapsedMs(next))
+  }
 
   // Mark this session as active so it persists across navigation and restarts.
   useEffect(() => {
@@ -58,81 +75,65 @@ export default function Session() {
   }, [sessionId])
 
   useEffect(() => {
-    get(`/sessions/detail/${sessionId}`).then(async (s) => {
-      if (s.session_exercises?.length > 0) setSession(s)
+    let left = false // set once this page is gone, so late results are dropped
+
+    async function load() {
+      let s
+      try {
+        s = await get(`/sessions/detail/${sessionId}`)
+      } catch (err) {
+        // The session was deleted, so there is nothing to resume.
+        if (err.status !== 404) throw err
+        clearTimer(sessionId)
+        if (left) return
+        setActiveSession(null)
+        navigate('/', { replace: true })
+        return
+      }
 
       // if session has no exercises yet, auto-populate from today's program
-      if (s.session_exercises?.length === 0) {
+      if (!left && s.session_exercises.length === 0) {
         try {
-          const todayPlan = await get(`/programs/${USER_ID}/today`)
-          if (todayPlan && !todayPlan.is_rest) {
-            for (const [i, ex] of todayPlan.exercises.entries()) {
-              await post(`/sessions/detail/${sessionId}/exercises`, {
-                exercise_id: ex.exercise.id,
-                order_index: i,
-                target_sets: ex.target_sets,
-                target_reps_min: ex.target_reps_min,
-                target_reps_max: ex.target_reps_max,
-              })
-            }
-            // reload session after populating
-            const refreshed = await get(`/sessions/detail/${sessionId}`)
-            setSession(refreshed)
-
-            // fetch suggestions for each exercise
-            for (const se of refreshed.session_exercises) {
-              const sg = await get(`/sessions/${USER_ID}/suggestions/${se.exercise.id}?current_session_id=${sessionId}`)
-              setSuggestion(prev => ({ ...prev, [se.exercise.id]: sg }))
-            }
-          }
+          s = await post(`/sessions/detail/${sessionId}/populate`)
         } catch {
-          // no active program, user adds exercises manually
-        }
-        setSession(prev => prev ?? s) // nothing to add, so open it empty
-      } else {
-        // fetch suggestions for already existing exercises
-        for (const se of s.session_exercises) {
-          const sg = await get(`/sessions/${USER_ID}/suggestions/${se.exercise.id}?current_session_id=${sessionId}`)
-          setSuggestion(prev => ({ ...prev, [se.exercise.id]: sg }))
+          // couldn't read the plan, so open it empty and let the user add exercises
         }
       }
-    }).catch(err => {
-      // The session was deleted, so there is nothing to resume.
-      if (err.status !== 404) throw err
-      setActiveSession(null)
-      navigate('/', { replace: true })
-    })
+      if (left) return
+      setSession(s)
 
-    get('/exercises').then(setExercises)
-  }, [sessionId])
+      for (const se of s.session_exercises) {
+        const sg = await fetchSuggestion(USER_ID, se.exercise.id, sessionId)
+        if (left) return
+        setSuggestion(prev => ({ ...prev, [se.exercise.id]: sg }))
+      }
+    }
+
+    load()
+    get('/exercises').then(exs => { if (!left) setExercises(exs) })
+    return () => { left = true }
+  }, [sessionId, USER_ID, navigate])
 
   async function endSession() {
     const body = {}
     if (endNotes.trim()) body.notes = endNotes.trim()
-    if (session.is_cardio) {
-      body.cardio_minutes = +(timerSeconds / 60).toFixed(1)
-    }
+    // Without a timer nothing new was timed, so minutes saved earlier are left alone.
+    const cardioMs = session.is_cardio ? elapsedMs(timer) : 0
+    if (cardioMs > 0) body.cardio_minutes = toMinutes(cardioMs)
 
     if (Object.keys(body).length > 0) {
       await patch(`/sessions/detail/${sessionId}`, body)
     }
-    
-    // Check if session has sets. If not, delete it to prevent empty session clutter.
-    let hasSets = false
-    if (session.is_cardio) {
-      hasSets = timerSeconds > 0
-    } else {
-      for (const se of session.session_exercises || []) {
-        if (se.sets?.length > 0) {
-          hasSets = true
-          break
-        }
-      }
-    }
-    if (!hasSets) {
+
+    // Check if anything was logged. If not, delete it to prevent empty session clutter.
+    const hasLogged = session.is_cardio
+      ? cardioMs > 0 || session.cardio_minutes != null
+      : session.session_exercises.some(se => se.sets?.length > 0)
+    if (!hasLogged) {
       await del(`/sessions/${sessionId}`)
     }
 
+    clearTimer(sessionId)
     setActiveSession(null)
     navigate('/')
   }
@@ -153,14 +154,16 @@ export default function Session() {
     }))
     setShowExercisePicker(false)
     setSearch('')
-    const sg = await get(`/sessions/${USER_ID}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
+    await refreshSuggestion(exerciseId)
+  }
+
+  async function refreshSuggestion(exerciseId) {
+    const sg = await fetchSuggestion(USER_ID, exerciseId, sessionId)
     setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
   }
 
   async function logSet(sessionExerciseId, exerciseId, setData) {
-    // Best weight before this set, used to detect a new PR.
-    const prevPr = suggestion[exerciseId]?.pr?.weight_kg ?? null
-    const newSet = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
+    const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
     setSession(prev => ({
       ...prev,
       session_exercises: prev.session_exercises.map(se =>
@@ -170,18 +173,16 @@ export default function Session() {
       ),
     }))
     // Celebrate a new weight PR: a working set heavier than the previous best.
-    const isPr = !setData.is_warmup && setData.weight_kg != null && (prevPr == null || setData.weight_kg > prevPr)
-    if (isPr) {
+    if (is_pr) {
       setShowPr(true)
       celebrate()       // strong congratulatory buzz
     } else {
       tapLight()        // gentle tap on a normal set
     }
-    const sg = await get(`/sessions/${USER_ID}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
-    setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
+    await refreshSuggestion(exerciseId)
   }
 
-  async function deleteSet(sessionExerciseId, setId) {
+  async function deleteSet(sessionExerciseId, exerciseId, setId) {
     await del(`/sessions/sets/${setId}`)
     setSession(prev => ({
       ...prev,
@@ -191,6 +192,8 @@ export default function Session() {
           : se
       ),
     }))
+    // The deleted set may have been the PR.
+    await refreshSuggestion(exerciseId)
   }
 
   if (!session) return <Page loading />
@@ -297,7 +300,7 @@ export default function Session() {
                 <Button 
                   size="lg"
                   variant={timerRunning ? 'destructive' : 'default'} 
-                  onClick={() => setTimerRunning(!timerRunning)}
+                  onClick={toggleRunning}
                   className="w-32 text-lg h-14"
                 >
                   {timerRunning ? 'Stop' : (timerSeconds > 0 ? 'Resume' : 'Start')}
@@ -358,7 +361,7 @@ export default function Session() {
                   se={se}
                   suggestion={suggestion[se.exercise.id]}
                   onLogSet={(data) => logSet(se.id, se.exercise.id, data)}
-                  onDeleteSet={(setId) => deleteSet(se.id, setId)}
+                  onDeleteSet={(setId) => deleteSet(se.id, se.exercise.id, setId)}
                 />
               ))}
             </div>
@@ -385,7 +388,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     : 1
 
   const [form, setForm] = useState({
-    weight_kg: '',
+    weight_kg: null, // null until the user types one or logs a set
     reps: '',
     reps_left: '',
     reps_right: '',
@@ -394,13 +397,13 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     notes: '',
   })
 
-  useEffect(() => {
-    if (!suggestion) return
-    setForm(f => ({
-      ...f,
-      weight_kg: suggestion.suggested_weight ?? f.weight_kg,
-    }))
-  }, [suggestion])
+  // Until then the field shows the last working weight from this session, or the suggestion
+  // if nothing is logged yet. Working it out here means a late suggestion can't replace
+  // what was typed.
+  const defaultWeight = se.sets?.length
+    ? se.sets.findLast(s => !s.is_warmup)?.weight_kg
+    : suggestion?.suggested_weight
+  const weight = form.weight_kg ?? defaultWeight ?? ''
 
   async function handleLog() {
     if (isUnilateral) {
@@ -411,6 +414,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     
     const base = {
       set_number: nextSetNumber,
+      weight_kg: parseFloat(weight) || null,
       rir: form.rir === '' ? null : parseInt(form.rir),
       is_warmup: form.is_warmup,
       notes: form.notes || null,
@@ -419,15 +423,15 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     if (isUnilateral) {
       // One left row and one right row (if filled), same set_number
       if (form.reps_left) {
-        await onLogSet({ ...base, reps: parseInt(form.reps_left), weight_kg: parseFloat(form.weight_kg) || null, side: 'left' })
+        await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' })
       }
       if (form.reps_right) {
-        await onLogSet({ ...base, reps: parseInt(form.reps_right), weight_kg: parseFloat(form.weight_kg) || null, side: 'right' })
+        await onLogSet({ ...base, reps: parseInt(form.reps_right), side: 'right' })
       }
     } else {
-      await onLogSet({ ...base, reps: parseInt(form.reps), weight_kg: parseFloat(form.weight_kg) || null, side: 'both' })
+      await onLogSet({ ...base, reps: parseInt(form.reps), side: 'both' })
     }
-    setForm(f => ({ ...f, reps: '', reps_left: '', reps_right: '', rir: '', is_warmup: false, notes: '' }))
+    setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, reps: '', reps_left: '', reps_right: '', rir: '', is_warmup: false, notes: '' }))
   }
 
   // Working sets done = distinct set numbers (a unilateral set is two rows but one set).
@@ -526,13 +530,13 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
 
           <div className="pt-2">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Log set {nextSetNumber}</p>
-            <div className="grid grid-cols-3 gap-2 mb-2">
+            <div className={`grid gap-2 mb-2 ${isUnilateral ? 'grid-cols-4' : 'grid-cols-3'}`}>
               <div className="space-y-1">
                 <label className="text-[10px] text-muted-foreground uppercase pl-1">Weight (kg)</label>
                 <Input
                   type="number"
                   placeholder="0"
-                  value={form.weight_kg}
+                  value={weight}
                   onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
                   className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                 />
@@ -562,29 +566,29 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                   </div>
                 </>
               ) : (
-                <>
-                  <div className="space-y-1">
-                    <label className="text-[10px] text-muted-foreground uppercase pl-1">Reps</label>
-                    <Input
-                      type="number"
-                      placeholder="0"
-                      value={form.reps}
-                      onChange={e => setForm(f => ({ ...f, reps: e.target.value }))}
-                      className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] text-muted-foreground uppercase pl-1">RIR (Opt)</label>
-                    <Input
-                      type="number"
-                      placeholder="-"
-                      value={form.rir}
-                      onChange={e => setForm(f => ({ ...f, rir: e.target.value }))}
-                      className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
-                    />
-                  </div>
-                </>
+                <div className="space-y-1">
+                  <label className="text-[10px] text-muted-foreground uppercase pl-1">Reps</label>
+                  <Input
+                    type="number"
+                    placeholder="0"
+                    value={form.reps}
+                    onChange={e => setForm(f => ({ ...f, reps: e.target.value }))}
+                    className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
+                  />
+                </div>
               )}
+
+              {/* One RIR for the set, saved on both sides of a unilateral one. */}
+              <div className="space-y-1">
+                <label className="text-[10px] text-muted-foreground uppercase pl-1">RIR (Opt)</label>
+                <Input
+                  type="number"
+                  placeholder="-"
+                  value={form.rir}
+                  onChange={e => setForm(f => ({ ...f, rir: e.target.value }))}
+                  className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
+                />
+              </div>
             </div>
             
             <div className="flex gap-2 mb-3">

@@ -26,40 +26,38 @@ Here's exactly what happens when you fill in "80kg × 8 reps @ RIR 2" and click 
 <Button onClick={handleLog}>Log set</Button>
 ```
 
-### Step 2: handleLog builds the data (Session.jsx, lines 222-239)
+### Step 2: handleLog builds the data (Session.jsx)
 
 ```jsx
 async function handleLog() {
-  if (!form.reps) return               // guard: reps is required
+  // guard: reps are required (at least one side for a unilateral exercise)
   const base = {
     set_number: nextSetNumber,          // auto-incremented (1, 2, 3...)
-    reps: parseInt(form.reps),          // "8" → 8
+    weight_kg: parseFloat(weight) || null,
     rir: form.rir === '' ? null : parseInt(form.rir),  // "2" → 2
     is_warmup: form.is_warmup,          // checkbox boolean
     notes: form.notes || null,          // optional comment
   }
 
   // For bilateral exercises (most exercises):
-  await onLogSet({ ...base, weight_kg: parseFloat(form.weight_kg) || null, side: 'both' })
+  await onLogSet({ ...base, reps: parseInt(form.reps), side: 'both' })
 
-  // For unilateral exercises (e.g. dumbbell curls), logs TWO rows — left and right:
-  // await onLogSet({ ...base, weight_kg: left_weight, side: 'left' })
-  // await onLogSet({ ...base, weight_kg: right_weight, side: 'right' })
+  // For unilateral exercises (e.g. dumbbell curls), logs TWO rows, left and right.
+  // They share one weight and one RIR:
+  // await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' })
+  // await onLogSet({ ...base, reps: parseInt(form.reps_right), side: 'right' })
 }
 ```
 
 **Key design decision:** Unilateral exercises log **two separate database rows** (one left, one right) with the same `set_number`. This is how the app tracks left/right strength asymmetry.
 
-### Step 3: onLogSet calls the parent's logSet (Session.jsx, lines 87-109)
+### Step 3: onLogSet calls the parent's logSet (Session.jsx)
 
 ```jsx
 // This is the parent Session component's function, passed as a prop to ExerciseBlock
 async function logSet(sessionExerciseId, exerciseId, setData) {
-  const prevPr = suggestion[exerciseId]?.pr?.weight_kg ?? null   // remember old PR
-
   // ---- THE API CALL ----
-  const newSet = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
-  //                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
   //  This path goes to api/index.js → localApi.js → handlers.logSet
 ```
 
@@ -97,34 +95,26 @@ export async function dispatch(method, rawPath, body) {
 
 The path `/sessions/exercises/abc-123/sets` matches the regex, capturing `abc-123` as the session exercise ID.
 
-### Step 6: handlers.logSet writes to the database (localApi.js, lines 257-266)
+### Step 6: handlers.logSet writes to the database (localApi.js)
 
 ```js
 logSet: async (seId, body) => {
-  // First, verify the session exercise exists
-  if (!(await db.sessionExercises.get(seId)))
-    throw new LocalError('Session exercise not found', 404)
+  const row = { id: uuid(), session_exercise_id: seId, /* ...the set's fields */ }
 
-  // Build the row
-  const row = {
-    id: uuid(),                              // generate a new UUID
-    session_exercise_id: seId,               // links to the session exercise
-    set_number: body.set_number,
-    weight_kg: body.weight_kg ?? null,
-    side: body.side ?? 'both',
-    reps: body.reps,
-    rir: body.rir,
-    is_warmup: body.is_warmup ?? false,
-    notes: body.notes ?? null,
-  }
-
-  // Write to IndexedDB
-  await db.setLogs.add(row)
-  return setOut(row)           // strips internal fields, returns clean object
+  const isPr = await db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
+    const se = await db.sessionExercises.get(seId)
+    if (!se) throw new LocalError('Session exercise not found', 404)
+    const best = heaviestSet(await exerciseHistory(se.exercise_id))  // the best BEFORE this set
+    await db.setLogs.add(row)                                        // write to IndexedDB
+    return !row.is_warmup && row.weight_kg > (best?.weight_kg ?? 0)
+  })
+  return { ...setOut(row), is_pr: isPr }
 },
 ```
 
-### Step 7: Back in Session.jsx — update state + check for PR (lines 91-108)
+**Why the PR check lives here and not on the page:** the page only knows what it last loaded, which can be out of date. The database is the source of truth, and doing the read and the write in one transaction means nothing can slip in between. So 80 kg then 75 kg celebrates once, and so does a left and right side at the same weight.
+
+### Step 7: Back in Session.jsx, update state and celebrate
 
 ```jsx
 // Update React state so the set appears on screen immediately
@@ -137,21 +127,14 @@ setSession(prev => ({
   ),
 }))
 
-// PR detection: is this weight heavier than the all-time best?
-const isPr = !setData.is_warmup
-  && setData.weight_kg != null
-  && (prevPr == null || setData.weight_kg > prevPr)
-
-if (isPr) {
+if (is_pr) {
   setShowPr(true)         // show celebration popup
   celebrate()              // haptic buzz (2 heavy impacts + success notification)
 } else {
   tapLight()               // gentle haptic tap
 }
 
-// Refresh the suggestion (it recalculates based on the new data)
-const sg = await get(`/sessions/${USER_ID}/suggestions/${exerciseId}`)
-setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
+await refreshSuggestion(exerciseId)   // the Personal Best card may have changed
 ```
 
 ---
@@ -170,34 +153,27 @@ async function startSession() {
 
 This creates a **new empty session** in the database, then navigates to it.
 
-### Auto-populating from today's program (Session.jsx, lines 24-65)
+### Auto-populating from today's program (Session.jsx + localApi.js)
 
-When the Session page loads:
+When the Session page opens a session that has no exercises, it makes one call:
 
 ```jsx
-useEffect(() => {
-  get(`/sessions/detail/${sessionId}`).then(async (s) => {
-    setSession(s)
-
-    // KEY LOGIC: if the session has no exercises, auto-fill from today's program
-    if (s.session_exercises?.length === 0) {
-      const todayPlan = await get(`/programs/${USER_ID}/today`)
-      if (todayPlan && !todayPlan.is_rest) {
-        // Add each exercise from the plan to this session
-        for (const [i, ex] of todayPlan.exercises.entries()) {
-          await post(`/sessions/detail/${sessionId}/exercises`, {
-            exercise_id: ex.exercise.id,
-            order_index: i,
-            target_sets: ex.target_sets,      // e.g. 3
-            target_reps_min: ex.target_reps_min,  // e.g. 6
-            target_reps_max: ex.target_reps_max,  // e.g. 10
-          })
-        }
-      }
-    }
-  })
-}, [sessionId])
+s = await post(`/sessions/detail/${sessionId}/populate`)
 ```
+
+`handlers.populateSession` then does the work in a single transaction:
+
+```js
+await db.transaction('rw', [...tables], async () => {
+  if (session.is_cardio) return                                 // cardio only shows a timer
+  if (await db.sessionExercises.where('session_id').equals(sid).count()) return  // already filled
+  const plan = await handlers.todaysPlan()
+  if (plan.is_rest) return
+  await db.sessionExercises.bulkAdd(plan.exercises.map(...))    // with target sets and reps
+})
+```
+
+**Why one transaction:** the check and the inserts can't be separated, so calling it twice adds the exercises once. This is called being *idempotent*. It matters because React's StrictMode runs effects twice in development.
 
 **What this means:** The session automatically gets today's exercises (from the active program) the first time you open it. The targets (e.g. "3 sets of 6–10 reps") are **snapshot copies** — changing the program later won't change sessions you already started.
 
@@ -226,14 +202,13 @@ Because the exercises are added before navigating, the Session page's auto-popul
 When a session loads, it fetches a **suggestion** for each exercise:
 
 ```jsx
-// Session.jsx line 48
-const sg = await get(`/sessions/${USER_ID}/suggestions/${se.exercise.id}`)
+const sg = await get(`/sessions/${USER_ID}/suggestions/${se.exercise.id}?current_session_id=${sessionId}`)
 ```
 
-This calls `handlers.suggestion` in `localApi.js` (line 272), which:
+This calls `handlers.suggestion` in `localApi.js`, which:
 
-1. Finds all past sessions where this exercise was logged
-2. Gets the sets from the most recent session
+1. Finds every session with this exercise, and the heaviest set across all of them (the Personal Best, which includes the current session)
+2. Gets the sets from the most recent **other** session where it was really done, so a planned exercise you skipped doesn't hide older history
 3. Calls `computeSuggestion()` from `analytics.js`
 
 ### The suggestion algorithm (analytics.js, lines 105-134)
@@ -258,18 +233,19 @@ export function computeSuggestion(exercise, lastSets) {
 }
 ```
 
-**The effect in the UI:** The weight input field is **pre-filled** with the suggested weight:
+Only sets with an RIR count here. If last time's sets have none, the page says "Log RIR to get a suggestion".
+
+**The effect in the UI:** The weight input is **pre-filled**, and what you type always wins:
 
 ```jsx
-// ExerciseBlock, line 212-220
-useEffect(() => {
-  if (!suggestion) return
-  setForm(f => ({
-    ...f,
-    weight_kg: suggestion.suggested_weight ?? f.weight_kg,
-  }))
-}, [suggestion])
+// ExerciseBlock. form.weight_kg stays null until the user types a weight or logs a set.
+const defaultWeight = se.sets?.length
+  ? se.sets.findLast(s => !s.is_warmup)?.weight_kg   // last working weight this session
+  : suggestion?.suggested_weight
+const weight = form.weight_kg ?? defaultWeight ?? ''
 ```
+
+This is *derived* while rendering instead of being copied into state by an effect. An effect would run again each time a new suggestion arrived and overwrite the weight you chose.
 
 ---
 
@@ -319,22 +295,27 @@ async function addExercise(exerciseId) {
 
 ---
 
-## Deleting a set (Session.jsx, lines 111-121)
+## Deleting a set (Session.jsx)
 
 ```jsx
-async function deleteSet(sessionExerciseId, setId) {
+async function deleteSet(sessionExerciseId, exerciseId, setId) {
   await del(`/sessions/sets/${setId}`)  // → handlers.deleteSet → db.setLogs.delete(setId)
-  // Remove from React state (no page reload needed)
-  setSession(prev => ({
-    ...prev,
-    session_exercises: prev.session_exercises.map(se =>
-      se.id === sessionExerciseId
-        ? { ...se, sets: se.sets.filter(s => s.id !== setId) }
-        : se
-    ),
-  }))
+  setSession(/* ...the same session without that set */)
+  await refreshSuggestion(exerciseId)   // the deleted set may have been the PR
 }
 ```
+
+---
+
+## The cardio timer (lib/sessionTimer.js)
+
+The timer stores **when it was started**, not how many seconds have ticked by:
+
+```js
+{ elapsed: 90000, startedAt: 1767000000000 }   // startedAt is null while stopped
+```
+
+The time on screen is `elapsed + (now - startedAt)`. Counting ticks would fall behind, because phones pause timers while the screen is off. It is kept in `localStorage` per session, so going Back or closing the app doesn't lose it, and a running timer keeps running.
 
 ---
 
@@ -356,6 +337,7 @@ async function deleteSet(sessionExerciseId, setId) {
 |---|---|
 | Add a field to sets (e.g. tempo) | `localApi.js` → `handlers.logSet` + `setOut`, then `Session.jsx` → form + display |
 | Change the suggestion algorithm | `analytics.js` → `computeSuggestion()` |
-| Change how exercises are auto-populated | `Session.jsx` → the `useEffect` on mount |
+| Change how exercises are auto-populated | `localApi.js` → `handlers.populateSession` |
 | Add a field to sessions (e.g. duration) | `localApi.js` → `handlers.createSession` + `handlers.updateSession`, then `Session.jsx` |
-| Change PR detection logic | `Session.jsx` → `logSet()` function, around line 100 |
+| Change PR detection logic | `localApi.js` → `handlers.logSet` + `heaviestSet()` |
+| Change the cardio timer | `lib/sessionTimer.js` |

@@ -8,6 +8,7 @@ import {
   computeSuggestion, pyWeekday, todayLocal,
 } from './analytics.js'
 import { rankSubstitutes } from './substitutions.js'
+import { clearTimer } from '../lib/sessionTimer.js'
 
 // Thrown for not-found / bad-request so api/index.js can surface it like an HTTP error.
 class LocalError extends Error {
@@ -326,11 +327,15 @@ const handlers = {
   // sessions
   listSessions: async () => {
     const activeId = localStorage.getItem('tge.activeSession')
-    // Read in one transaction: a session that looks empty here gets deleted below, so its
-    // sets must not be able to arrive between the reads.
-    const [ss, ses, sets] = await db.transaction('r', db.sessions, db.sessionExercises, db.setLogs, () =>
-      Promise.all([db.sessions.toArray(), db.sessionExercises.toArray(), db.setLogs.toArray()]))
-    const logged = new Set(sets.map(set => set.session_exercise_id))
+    // Read in one transaction, so sets can't arrive between the reads and make their session
+    // look empty.
+    // The index alone says which exercises have sets, without loading every set ever logged.
+    const [ss, ses, loggedIds] = await db.transaction('r', db.sessions, db.sessionExercises, db.setLogs, () =>
+      Promise.all([
+        db.sessions.toArray(), db.sessionExercises.toArray(),
+        db.setLogs.orderBy('session_exercise_id').uniqueKeys(),
+      ]))
+    const logged = new Set(loggedIds)
     const withSets = new Set(ses.filter(se => logged.has(se.id)).map(se => se.session_id))
     const valid = []
     for (const s of ss) {
@@ -339,7 +344,8 @@ const handlers = {
         valid.push(s)
       } else if (s.id !== activeId) {
         // Garbage collect empty session
-        await deleteSessionRows(s.id)
+        const kept = await deleteSessionIfEmpty(s.id)
+        if (kept) valid.push(kept)
       }
     }
     valid.sort((a, b) => b.date.localeCompare(a.date))
@@ -402,15 +408,47 @@ const handlers = {
     await db.sessionExercises.add(se)
     return (await hydrateSessionExercises([se]))[0]
   },
+  // Fills a session with today's planned exercises. The check and the inserts share one
+  // transaction, so calling this twice at once still adds them only once.
+  populateSession: async (sid) => {
+    await db.transaction('rw', [
+      db.sessions, db.sessionExercises, ...programTables, db.exercises, db.exerciseMuscles, db.muscleGroups,
+    ], async () => {
+      const session = await db.sessions.get(sid)
+      if (!session) throw new LocalError('Session not found', 404)
+      if (session.is_cardio) return // only shows a timer, so exercises would be hidden in it
+      if (await db.sessionExercises.where('session_id').equals(sid).count()) return
+      let plan
+      try {
+        plan = await handlers.todaysPlan()
+      } catch (err) {
+        if (err.status === 404) return // no plan for today, so it stays empty
+        throw err
+      }
+      if (plan.is_rest) return
+      await db.sessionExercises.bulkAdd(plan.exercises.map((pe, i) => ({
+        id: uuid(), session_id: sid, exercise_id: pe.exercise.id, order_index: i, notes: null,
+        target_sets: pe.target_sets, target_reps_min: pe.target_reps_min, target_reps_max: pe.target_reps_max,
+      })))
+    })
+    return handlers.sessionDetail(sid)
+  },
+  // is_pr is worked out here, against what is stored right before this set, so it can't be
+  // fooled by a screen that is still loading or a side that was logged a moment ago.
   logSet: async (seId, body) => {
-    if (!(await db.sessionExercises.get(seId))) throw new LocalError('Session exercise not found', 404)
     const row = {
       id: uuid(), session_exercise_id: seId, set_number: body.set_number,
       weight_kg: body.weight_kg ?? null, side: body.side ?? 'both',
       reps: body.reps ?? null, rir: body.rir, is_warmup: body.is_warmup ?? false, notes: body.notes ?? null,
     }
-    await db.setLogs.add(row)
-    return setOut(row)
+    const isPr = await db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
+      const se = await db.sessionExercises.get(seId)
+      if (!se) throw new LocalError('Session exercise not found', 404)
+      const best = row.is_warmup || !(row.weight_kg > 0) ? null : heaviestSet(await exerciseHistory(se.exercise_id))
+      await db.setLogs.add(row)
+      return !row.is_warmup && row.weight_kg > (best?.weight_kg ?? 0)
+    })
+    return { ...setOut(row), is_pr: isPr }
   },
   deleteSet: async (setId) => {
     if (!(await db.setLogs.get(setId))) throw new LocalError('Set not found', 404)
@@ -420,46 +458,35 @@ const handlers = {
   deleteSession: async (sid) => {
     if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
     await deleteSessionRows(sid)
+    clearTimer(sid)
     return { detail: 'Deleted' }
   },
   suggestion: async (exId, queryParams = {}) => {
     const exercise = await db.exercises.get(exId)
     if (!exercise) throw new LocalError('Exercise not found', 404)
 
-    const ses = await db.sessionExercises.where('exercise_id').equals(exId).toArray()
-    // attach session dates, find the most recent
-    const withDates = await withSessionDates(ses.filter(se => se.session_id !== queryParams.current_session_id))
-    withDates.sort((a, b) => b.date.localeCompare(a.date))
-    const last = withDates[0]
+    // The PR counts sets from the current session, but what to lift next is judged on the
+    // most recent other one where it was really done, not planned and then skipped.
+    const history = await exerciseHistory(exId)
+    const pr = heaviestSet(history)
+    const last = history.find(h =>
+      h.se.session_id !== queryParams.current_session_id && h.sets.some(s => !s.is_warmup))
 
     if (!last) {
       return {
         exercise_id: exId, exercise_name: exercise.name,
         suggested_weight: null, suggested_weight_left: null, suggested_weight_right: null,
-        reason: 'No history found for this exercise', pr: null, last_session: null, double_progression: null,
+        reason: 'No history found for this exercise', pr, last_session: null, double_progression: null,
       }
     }
 
-    const sets = await setsByExercise(withDates.map(w => w.se))
-    const lastSets = sets.get(last.se.id)
-    // PR across every set ever logged for this exercise (non-warmup)
-    let best = null
-    for (const { se, date } of withDates) {
-      for (const s of sets.get(se.id)) {
-        if (s.is_warmup) continue
-        const w = s.weight_kg || 0
-        if (!best || w > best.weight_kg || (w === best.weight_kg && s.reps > best.reps)) {
-          best = { weight_kg: w, reps: s.reps, date }
-        }
-      }
-    }
-
+    const lastSets = last.sets
     const result = computeSuggestion(exercise, lastSets)
     const dp = doubleProgressionCue(lastSets, last.se.target_reps_max)
     return {
       exercise_id: exId, exercise_name: exercise.name,
       suggested_weight: result.weight, suggested_weight_left: result.weight_left, suggested_weight_right: result.weight_right,
-      reason: result.reason, pr: best, last_session: { date: last.date, sets: lastSets.map(setOut) }, double_progression: dp,
+      reason: result.reason, pr, last_session: { date: last.date, sets: lastSets.map(setOut) }, double_progression: dp,
     }
   },
 
@@ -584,6 +611,30 @@ async function withSessionDates(ses) {
   return ses.flatMap((se, i) => (sessions[i] ? [{ se, date: sessions[i].date }] : []))
 }
 
+// Every time an exercise was done, newest first, each with its sets.
+async function exerciseHistory(exId) {
+  const ses = await db.sessionExercises.where('exercise_id').equals(exId).toArray()
+  const rows = await withSessionDates(ses)
+  const sets = await setsByExercise(rows.map(r => r.se))
+  rows.sort((a, b) => b.date.localeCompare(a.date))
+  return rows.map(r => ({ ...r, sets: sets.get(r.se.id) }))
+}
+
+// The heaviest working set in an exercise's history, with more reps breaking a tie.
+function heaviestSet(history) {
+  let best = null
+  for (const { sets, date } of history) {
+    for (const s of sets) {
+      if (s.is_warmup) continue
+      const w = s.weight_kg || 0
+      if (!best || w > best.weight_kg || (w === best.weight_kg && s.reps > best.reps)) {
+        best = { weight_kg: w, reps: s.reps, date }
+      }
+    }
+  }
+  return best
+}
+
 async function missedPending() {
   const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
   pending.sort((a, b) => a.date.localeCompare(b.date))
@@ -599,6 +650,22 @@ async function deleteSessionRows(sid) {
     await db.setLogs.where('session_exercise_id').anyOf(seIds).delete()
     await db.sessionExercises.bulkDelete(seIds)
     await db.sessions.delete(sid)
+  })
+}
+
+// Checks again in the transaction that deletes, since the session may have gained a set or
+// been opened after it was listed. Returns the session if it turns out to have something logged.
+async function deleteSessionIfEmpty(sid) {
+  return db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
+    const s = await db.sessions.get(sid)
+    if (!s) return null
+    if (s.is_cardio && s.cardio_minutes != null) return s
+    const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
+    if (await db.setLogs.where('session_exercise_id').anyOf(seIds).count()) return s
+    if (sid === localStorage.getItem('tge.activeSession')) return null
+    await deleteSessionRows(sid)
+    clearTimer(sid)
+    return null
   })
 }
 
@@ -653,6 +720,7 @@ const routes = [
   ['GET', /^\/sessions\/detail\/([^/]+)$/, (m) => handlers.sessionDetail(m[1])],
   ['PATCH', /^\/sessions\/detail\/([^/]+)$/, (m, body) => handlers.updateSession(m[1], body)],
   ['POST', /^\/sessions\/detail\/([^/]+)\/exercises$/, (m, body) => handlers.addSessionExercise(m[1], body)],
+  ['POST', /^\/sessions\/detail\/([^/]+)\/populate$/, (m) => handlers.populateSession(m[1])],
   ['POST', /^\/sessions\/exercises\/([^/]+)\/sets$/, (m, body) => handlers.logSet(m[1], body)],
   ['DELETE', /^\/sessions\/sets\/([^/]+)$/, (m) => handlers.deleteSet(m[1])],
   ['DELETE', /^\/sessions\/([^/]+)$/, (m) => handlers.deleteSession(m[1])],
