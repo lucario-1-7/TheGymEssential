@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { get, post, patch, del } from '../api/index.js'
@@ -10,6 +10,7 @@ import Page from '../components/Page'
 import Popup from '../components/Popup'
 import { tapLight, celebrate } from '../lib/haptics'
 import { readTimer, saveTimer, clearTimer, elapsedMs, toggleTimer, toMinutes } from '../lib/sessionTimer'
+import { EMPTY_FORM, readDraft, saveDraft, clearDrafts } from '../lib/setDrafts'
 import excitedHappy from '../assets/excited-happy.png'
 import madFace from '../assets/fym no image.jpg'
 import myMan from '../assets/my man image.jpg'
@@ -85,6 +86,7 @@ export default function Session() {
         // The session was deleted, so there is nothing to resume.
         if (err.status !== 404) throw err
         clearTimer(sessionId)
+        clearDrafts(sessionId)
         if (left) return
         setActiveSession(null)
         navigate('/', { replace: true })
@@ -134,6 +136,7 @@ export default function Session() {
     }
 
     clearTimer(sessionId)
+    clearDrafts(sessionId)
     setActiveSession(null)
     navigate('/')
   }
@@ -162,8 +165,10 @@ export default function Session() {
     setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
   }
 
-  async function logSet(sessionExerciseId, exerciseId, setData) {
+  // onSaved runs as soon as the set is stored, whatever happens to the steps after it.
+  async function logSet(sessionExerciseId, exerciseId, setData, onSaved) {
     const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
+    onSaved()
     setSession(prev => ({
       ...prev,
       session_exercises: prev.session_exercises.map(se =>
@@ -358,9 +363,10 @@ export default function Session() {
               {session.session_exercises?.map(se => (
                 <ExerciseBlock
                   key={se.id}
+                  sessionId={sessionId}
                   se={se}
                   suggestion={suggestion[se.exercise.id]}
-                  onLogSet={(data) => logSet(se.id, se.exercise.id, data)}
+                  onLogSet={(data, onSaved) => logSet(se.id, se.exercise.id, data, onSaved)}
                   onDeleteSet={(setId) => deleteSet(se.id, se.exercise.id, setId)}
                 />
               ))}
@@ -379,7 +385,7 @@ export default function Session() {
   )
 }
 
-function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
+function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
   const isUnilateral = se.exercise.is_unilateral
   // A unilateral "set" is two rows (left + right) sharing one set_number, so count
   // by the highest set_number rather than the number of rows.
@@ -387,15 +393,14 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     ? Math.max(...se.sets.map(s => s.set_number)) + 1
     : 1
 
-  const [form, setForm] = useState({
-    weight_kg: null, // null until the user types one or logs a set
-    reps: '',
-    reps_left: '',
-    reps_right: '',
-    rir: '',
-    is_warmup: false,
-    notes: '',
-  })
+  // Starts with what was typed here before the user left, if anything.
+  const [form, setForm] = useState(() => readDraft(sessionId, se.id))
+
+  function change(fields) {
+    const next = { ...form, ...fields }
+    setForm(next)
+    saveDraft(sessionId, se.id, next)
+  }
 
   // Until then the field shows the last working weight from this session, or the suggestion
   // if nothing is logged yet. Working it out here means a late suggestion can't replace
@@ -405,7 +410,11 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
     : suggestion?.suggested_weight
   const weight = form.weight_kg ?? defaultWeight ?? ''
 
+  // Storing a set takes a moment, and a second tap in that time would log it twice.
+  const logging = useRef(false)
+
   async function handleLog() {
+    if (logging.current) return
     if (isUnilateral) {
       if (!form.reps_left && !form.reps_right) return
     } else {
@@ -420,18 +429,35 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
       notes: form.notes || null,
     }
     
-    if (isUnilateral) {
-      // One left row and one right row (if filled), same set_number
-      if (form.reps_left) {
-        await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' })
-      }
-      if (form.reps_right) {
-        await onLogSet({ ...base, reps: parseInt(form.reps_right), side: 'right' })
-      }
-    } else {
-      await onLogSet({ ...base, reps: parseInt(form.reps), side: 'both' })
+    // The weight stays in the form for the next set. It isn't a draft: coming back later shows
+    // the last working weight anyway.
+    const usedWeight = form.weight_kg ?? weight
+    function finish() {
+      setForm(f => ({ ...EMPTY_FORM, weight_kg: f.weight_kg ?? usedWeight }))
+      saveDraft(sessionId, se.id, EMPTY_FORM)
     }
-    setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, reps: '', reps_left: '', reps_right: '', rir: '', is_warmup: false, notes: '' }))
+
+    logging.current = true
+    try {
+      if (isUnilateral) {
+        // One left row and one right row (if filled), same set_number. Left reps go once they
+        // are saved, so if the right side then fails, only that one is still there to log.
+        if (form.reps_left) {
+          const finishLeft = () => {
+            setForm(f => ({ ...f, weight_kg: f.weight_kg ?? usedWeight, reps_left: '' }))
+            saveDraft(sessionId, se.id, { ...form, weight_kg: usedWeight, reps_left: '' })
+          }
+          await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' }, form.reps_right ? finishLeft : finish)
+        }
+        if (form.reps_right) {
+          await onLogSet({ ...base, reps: parseInt(form.reps_right), side: 'right' }, finish)
+        }
+      } else {
+        await onLogSet({ ...base, reps: parseInt(form.reps), side: 'both' }, finish)
+      }
+    } finally {
+      logging.current = false
+    }
   }
 
   // Working sets done = distinct set numbers (a unilateral set is two rows but one set).
@@ -537,7 +563,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                   type="number"
                   placeholder="0"
                   value={weight}
-                  onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
+                  onChange={e => change({ weight_kg: e.target.value })}
                   className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                 />
               </div>
@@ -550,7 +576,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                       type="number"
                       placeholder="0"
                       value={form.reps_left}
-                      onChange={e => setForm(f => ({ ...f, reps_left: e.target.value }))}
+                      onChange={e => change({ reps_left: e.target.value })}
                       className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                     />
                   </div>
@@ -560,7 +586,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                       type="number"
                       placeholder="0"
                       value={form.reps_right}
-                      onChange={e => setForm(f => ({ ...f, reps_right: e.target.value }))}
+                      onChange={e => change({ reps_right: e.target.value })}
                       className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                     />
                   </div>
@@ -572,7 +598,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                     type="number"
                     placeholder="0"
                     value={form.reps}
-                    onChange={e => setForm(f => ({ ...f, reps: e.target.value }))}
+                    onChange={e => change({ reps: e.target.value })}
                     className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                   />
                 </div>
@@ -585,7 +611,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                   type="number"
                   placeholder="-"
                   value={form.rir}
-                  onChange={e => setForm(f => ({ ...f, rir: e.target.value }))}
+                  onChange={e => change({ rir: e.target.value })}
                   className="bg-secondary/50 border-0 h-11 text-center text-base focus-visible:ring-1"
                 />
               </div>
@@ -595,7 +621,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
               <Input
                 placeholder="Notes for this set..."
                 value={form.notes}
-                onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                onChange={e => change({ notes: e.target.value })}
                 className="bg-secondary/50 border-0 text-sm h-10 flex-1"
               />
             </div>
@@ -605,7 +631,7 @@ function ExerciseBlock({ se, suggestion, onLogSet, onDeleteSet }) {
                 <input
                   type="checkbox"
                   checked={form.is_warmup}
-                  onChange={e => setForm(f => ({ ...f, is_warmup: e.target.checked }))}
+                  onChange={e => change({ is_warmup: e.target.checked })}
                   className="w-4 h-4 rounded-full border-border text-primary focus:ring-primary"
                 />
                 Warm-up set
