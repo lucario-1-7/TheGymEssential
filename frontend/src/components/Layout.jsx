@@ -18,10 +18,14 @@ const sideLinkClass = ({ isActive }) =>
       : 'text-muted-foreground hover:bg-accent hover:text-foreground'
   }`
 
-function Logo({ className }) {
+// The top of the sidebar, also in Research.
+export function Brand() {
   return (
-    <div className={`flex items-center justify-center rounded-lg bg-primary ${className}`}>
-      <Dumbbell className="h-4 w-4 text-primary-foreground" />
+    <div className="mb-6 flex items-center gap-2 px-2">
+      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+        <Dumbbell className="h-4 w-4 text-primary-foreground" />
+      </div>
+      <h1 className="text-base font-medium">TheGymEssential</h1>
     </div>
   )
 }
@@ -34,10 +38,7 @@ export default function Layout() {
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground md:flex">
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col gap-1 border-r border-border p-5 md:flex">
-        <div className="mb-6 flex items-center gap-2 px-2">
-          <Logo className="h-8 w-8" />
-          <h1 className="text-base font-medium">TheGymEssential</h1>
-        </div>
+        <Brand />
         {allNav.map(l => (
           <NavLink key={l.to} to={l.to} end={l.end} className={sideLinkClass}>
             <l.icon className="h-[18px] w-[18px]" />

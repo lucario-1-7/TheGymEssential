@@ -343,6 +343,8 @@ Used by the UI components (Button, Card, Input) to merge default styles with cus
 
 ## Routing setup (App.jsx)
 
+Shortened. The real one also has the [Research](10_RESEARCH.md) layer, which sits next to these routes and not inside them.
+
 ```jsx
 function App() {
   return (

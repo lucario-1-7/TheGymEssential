@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
-import { navPosition } from '../lib/nav.js'
+import { canSlide, navPosition } from '../lib/nav.js'
 import { PageTransitionContext } from '../lib/pageTransition.js'
-
-const SLIDES = '(max-width: 767px) and (prefers-reduced-motion: no-preference)'
-const canSlide = () => window.matchMedia(SLIDES).matches
 
 // How long, in ms, to hold a new page back for its data. A slide has to answer the tap at
 // once, so a slow page slides in with its spinner. A fade can wait for the content.

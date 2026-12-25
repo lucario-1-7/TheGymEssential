@@ -86,8 +86,9 @@ export default function Backup() {
           {confirming && (
             <div className="mt-5 rounded-md border border-destructive/40 bg-background p-4">
               <p className="text-sm text-muted-foreground">
-                Restoring replaces everything currently on this device with the data from
-                your latest Drive backup. This cannot be undone.
+                Restoring replaces all the workout data on this device with the data from your
+                latest Drive backup. This cannot be undone. Your read and saved
+                reports are combined with the ones in the backup.
               </p>
               <div className="mt-4 flex gap-3">
                 <Button variant="destructive" onClick={handleRestore}>Replace my data</Button>

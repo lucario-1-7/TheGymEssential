@@ -1,5 +1,6 @@
 import {
-  ClipboardList, CloudUpload, Dumbbell, History, Home, LineChart, ListChecks, MoreHorizontal, Scale,
+  BookCheck, Bookmark, ClipboardList, CloudUpload, Dumbbell, History, Home, LineChart, ListChecks,
+  MoreHorizontal, Newspaper, Scale,
 } from 'lucide-react'
 
 // Bottom tabs on mobile, next to "More".
@@ -19,6 +20,17 @@ export const secondaryNav = [
 ]
 
 export const tabs = [...primaryNav, { to: '/more', label: 'More', icon: MoreHorizontal }]
+
+// Research mode has tabs of its own.
+export const researchTabs = [
+  { to: '/research/new',   label: 'New',   icon: Newspaper },
+  { to: '/research/old',   label: 'Old',   icon: BookCheck },
+  { to: '/research/saved', label: 'Saved', icon: Bookmark },
+]
+
+// Pages slide on phones. On wide screens they fade, and with reduced motion they just appear.
+const SLIDES = '(max-width: 767px) and (prefers-reduced-motion: no-preference)'
+export const canSlide = () => window.matchMedia(SLIDES).matches
 
 const isUnder = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`)
 

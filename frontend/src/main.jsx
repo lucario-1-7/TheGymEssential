@@ -7,6 +7,7 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import { hideBootScreen } from './lib/bootScreen.js'
+import { startInTracker } from './lib/researchMode.js'
 
 // Match the Android status bar to the near-black theme (native only).
 if (Capacitor.isNativePlatform?.()) {
@@ -18,17 +19,19 @@ if (Capacitor.isNativePlatform?.()) {
   }).catch(() => {})
 }
 
-// A data router, so pages can use useBlocker to guard unsaved changes. The routes
-// themselves live in App.
-const router = createBrowserRouter([
-  { path: '*', element: <AuthProvider><App /></AuthProvider> },
-])
+startInTracker(() => {
+  // A data router, so pages can use useBlocker to guard unsaved changes. The routes
+  // themselves live in App.
+  const router = createBrowserRouter([
+    { path: '*', element: <AuthProvider><App /></AuthProvider> },
+  ])
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>
-)
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>
+  )
+})
 
 // Pages dismiss the boot screen when they're ready. If one never is, don't trap the user.
 setTimeout(hideBootScreen, 10000)

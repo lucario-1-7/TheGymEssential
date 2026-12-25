@@ -1,0 +1,77 @@
+import { useCallback, useMemo, useRef, useState } from 'react'
+import ListCards from '../components/ListCards'
+import ListMessage from '../components/ListMessage'
+import SyncNotice, { SyncTime, TryAgain } from '../components/SyncNotice'
+import { PROBLEMS } from '../components/syncProblems.js'
+import { useResearch } from '../feed/store.js'
+import TestFeedPanel, { IS_SAMPLE_FEED } from '../feed/TestFeedPanel'
+
+export default function New() {
+  const { ready, reports, lastSync, sync } = useResearch()
+  const unread = useMemo(() => reports.filter(report => !report.read), [reports])
+
+  // How the last check ended. It stays on screen while the next one runs, so nothing jumps.
+  const [result, setResult] = useState(sync)
+  if (sync !== 'checking' && sync !== result) setResult(sync)
+
+  const heading = useRef(null)
+  const focusHeading = useCallback(() => heading.current?.focus({ preventScroll: true }), [])
+  const nothingYet = lastSync === null && reports.length === 0
+  return (
+    <div className="flex flex-col gap-5">
+      {ready && !nothingYet && <SyncNotice problem={result} sync={sync} lastSync={lastSync} onFocusLost={focusHeading} />}
+      <Announcement sync={sync} />
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium outline-none">New</h1>
+        {ready && !nothingYet && <SyncTime sync={sync} lastSync={lastSync} />}
+      </div>
+      {unread.length > 0
+        ? <ListCards reports={unread} />
+        : ready && (nothingYet ? <FirstDownload result={result} sync={sync} onFocusLost={focusHeading} /> : <CaughtUp empty={reports.length === 0} />)}
+      {IS_SAMPLE_FEED && <TestFeedPanel />}
+    </div>
+  )
+}
+
+// What screen readers say about a check. Always on the page, because they often skip a message
+// that arrives together with its element.
+function Announcement({ sync }) {
+  const [checked, setChecked] = useState(false)
+  if (sync === 'checking' && !checked) setChecked(true)
+  const text = sync === 'checking' ? 'Checking for new reports' : PROBLEMS[sync] ?? 'Reports are up to date'
+  return <p role="status" className="sr-only">{checked && text}</p>
+}
+
+const TEXT = 'text-[0.9375rem] leading-[1.47] text-muted-foreground'
+
+function CaughtUp({ empty }) {
+  return empty ? (
+    <ListMessage title="No reports yet">
+      <p className={TEXT}>New reports arrive each morning.</p>
+    </ListMessage>
+  ) : (
+    <ListMessage title="You're all caught up">
+      <p className={TEXT}>New reports arrive each morning. Everything you've opened is in Old.</p>
+    </ListMessage>
+  )
+}
+
+// No check has ever worked on this phone, so there is nothing to show.
+const NOTHING_YET = {
+  offline: ["You're offline", 'Connect to the internet to get your first reports. After that you can read them offline too.'],
+  failed: ["Couldn't get the reports", 'Something went wrong while downloading them. Your workouts are not affected.'],
+  app_update_needed: ['Update the app to get reports', 'This version is too old to read them. Your workouts are not affected.'],
+}
+
+function FirstDownload({ result, sync, onFocusLost }) {
+  if (!NOTHING_YET[result]) {
+    return <p className={`loading-in px-6 pt-24 text-center ${TEXT}`}>Getting your first reports...</p>
+  }
+  const [title, text] = NOTHING_YET[result]
+  return (
+    <ListMessage title={title}>
+      <p className={TEXT}>{text}</p>
+      {result !== 'app_update_needed' && <TryAgain sync={sync} onFocusLost={onFocusLost} />}
+    </ListMessage>
+  )
+}

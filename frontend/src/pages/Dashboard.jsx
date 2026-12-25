@@ -3,10 +3,14 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { get, post } from '../api/index.js'
 import { PageTransitionContext } from '../lib/pageTransition.js'
+import { clearTimer } from '../lib/sessionTimer'
+import { clearDrafts } from '../lib/setDrafts'
 import { todayLocal } from '../local/analytics.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
+import { ResearchContext } from '../lib/researchMode.js'
+import ModeSwitch from '../components/ModeSwitch'
 import Page from '../components/Page'
 import { getActiveSession, setActiveSession } from './Session'
 import angryEmoji from '../assets/angry-emoji.png'
@@ -22,6 +26,13 @@ const VOLUME_PERIODS = [
 // data, so Home never slides in empty. Only used on the same day, since the plan is for today.
 let lastHome = null
 
+// Waits until Research is off the screen. The missed workout prompt would take the keyboard from
+// behind it, or open the keyboard in the middle of the wipe.
+function TrainOnly({ children }) {
+  const { open, moving } = useContext(ResearchContext)
+  return open || moving ? null : children
+}
+
 export default function Dashboard() {
   const [saved] = useState(() => (lastHome?.date === todayLocal() ? lastHome : null))
   const USER_ID = useUserId()
@@ -35,7 +46,7 @@ export default function Dashboard() {
   const [volumePeriod, setVolumePeriod] = useState('week')
   const [activeProgram, setActiveProgram] = useState(saved?.program ?? null)
   const [showDayPicker, setShowDayPicker] = useState(false)
-  const [activeSessionId] = useState(() => getActiveSession())
+  const [activeSessionId, setActiveSessionId] = useState(() => getActiveSession())
   const navigate = useNavigate()
 
   // With something to show already, fetching can wait until the page has stopped sliding.
@@ -85,6 +96,12 @@ export default function Dashboard() {
     setVolumePeriod(period)
   }
 
+  function openSession(id) {
+    setActiveSession(id)
+    if (window.location.pathname === '/') navigate(`/session/${id}`)
+    else setActiveSessionId(id) // Research was opened in the meantime, so Home offers to resume it
+  }
+
   async function startSession() {
     const today = todayLocal()
     const session = await post(`/sessions/${USER_ID}`, { 
@@ -92,8 +109,7 @@ export default function Dashboard() {
       is_cardio: todayPlan?.is_cardio,
       target_time: todayPlan?.target_time,
     })
-    setActiveSession(session.id)
-    navigate(`/session/${session.id}`)
+    openSession(session.id)
   }
 
   // Start today's session but populated from a chosen program day (not today's).
@@ -115,12 +131,25 @@ export default function Dashboard() {
         target_reps_max: ex.target_reps_max,
       })
     }
-    setActiveSession(session.id)
-    navigate(`/session/${session.id}`)
+    openSession(session.id)
   }
 
-  function resumeSession() {
-    navigate(`/session/${activeSessionId}`)
+  // The workout can be gone, after restoring a backup for example. The session page would come
+  // straight back here then, and Home would go on offering to resume it.
+  async function resumeSession() {
+    try {
+      await get(`/sessions/detail/${activeSessionId}`)
+    } catch (err) {
+      if (err.status === 404) {
+        clearTimer(activeSessionId)
+        clearDrafts(activeSessionId)
+        setActiveSession(null)
+        setActiveSessionId(null)
+        return
+      }
+    }
+    // The second half of a double tap gets here when Home has already been left.
+    if (window.location.pathname === '/') navigate(`/session/${activeSessionId}`)
   }
 
   async function submitMissedReason() {
@@ -137,8 +166,10 @@ export default function Dashboard() {
   return (
     <Page loading={loading}>
       <div className="space-y-6">
+        <ModeSwitch />
+
         {/* In a portal, so it covers the screen even while this page is sliding in. */}
-        {(missedPending.length > 0 || missedDone) && createPortal(
+        {(missedPending.length > 0 || missedDone) && <TrainOnly>{createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6">
             <Card className="w-full max-w-md">
               <CardContent className="space-y-4 pt-6">
@@ -173,7 +204,7 @@ export default function Dashboard() {
             </Card>
           </div>,
           document.body,
-        )}
+        )}</TrainOnly>}
 
         {/* Active session banner */}
         {activeSessionId && (

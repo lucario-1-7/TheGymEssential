@@ -1,6 +1,6 @@
 # Feature: Google Drive Backup & OAuth
 
-> Backup all local data to a hidden Google Drive folder. The only feature that talks to an external service.
+> Backup all local data to a hidden Google Drive folder. The only feature that sends data anywhere. ([Research](10_RESEARCH.md) uses the internet too, but only to download.)
 
 ---
 
@@ -99,7 +99,7 @@ export async function exportAll() {
 }
 ```
 
-This dumps every single table in the database into a JSON object. All the reads share **one read transaction**, so they see the database at a single moment. With separate reads, another tab could save a program in between, and the backup would hold its exercises without their days.
+This dumps every single table in the database into a JSON object. Downloaded research reports are not in it. They have a database of their own, because they can be downloaded again. All the reads share **one read transaction**, so they see the database at a single moment. With separate reads, another tab could save a program in between, and the backup would hold its exercises without their days.
 
 ---
 
@@ -146,9 +146,16 @@ export async function importAll(dump) {
   try {
     await db.transaction('rw', db.tables, async () => {
       for (const t of db.tables) {
+        if (t.name === MERGED_TABLE) continue
         await t.clear()                   // wipe the table
         const rows = dump.tables[t.name]
         if (rows?.length) await t.bulkAdd(rows)  // insert the backup data
+      }
+      // Read and saved research reports are combined with the phone's (reportState.js)
+      const states = dump.tables[MERGED_TABLE]
+      if (Array.isArray(states)) {
+        const local = await db.reportState.toArray()
+        await db.reportState.bulkPut(mergeReportState(local, states, Date.now()))
       }
       await ensureSeeded()                // bring the exercise catalog up to date
     })
@@ -162,6 +169,8 @@ Two things protect the user's data here:
 
 - **Check first.** `checkDump()` rejects a backup with an unknown version, a missing table or unreadable rows. A transaction alone can't catch this: a missing table isn't an error to the database, so it would just be emptied.
 - **All or nothing.** The whole operation is one transaction, so either all tables are replaced or none are.
+
+One table is merged and not replaced: `reportState`, which says which research reports were read or saved. Older backups don't have it, and must not wipe it.
 
 ---
 

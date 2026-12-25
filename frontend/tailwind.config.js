@@ -37,6 +37,8 @@ export default {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
+        // Research mode only: small badges and the "What existing research shows" panel.
+        "slate-badge": "#3C5F6E",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",

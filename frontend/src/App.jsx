@@ -1,4 +1,5 @@
-import { Navigate, Routes, Route } from 'react-router-dom'
+import { useCallback, useMemo, useState } from 'react'
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import Exercises from './pages/Exercises'
 import Session from './pages/Session'
@@ -12,13 +13,36 @@ import Outlines from './pages/Outlines'
 import Backup from './pages/Backup'
 import More from './pages/More'
 import Onboarding from './components/Onboarding'
+import ResearchLayer from './research/ResearchLayer'
+import { isResearch, ResearchContext } from './lib/researchMode.js'
 
 function App() {
-  return (
-    <>
-      <Onboarding />
-      <Routes>
-        <Route path="/" element={<Layout />}>
+  const location = useLocation()
+  const navigate = useNavigate()
+  const inResearch = isResearch(location.pathname)
+
+  // The tracker never sees a Research address. It stays at its last one, with its page mounted
+  // as it was left.
+  const [trackerLocation, setTrackerLocation] = useState(location)
+  if (!inResearch && location !== trackerLocation) setTrackerLocation(location)
+
+  // Research wipes in and out over the tracker. moving: until it has landed.
+  const [research, setResearch] = useState({ open: false, moving: false })
+  if (inResearch !== research.open) setResearch({ open: inResearch, moving: true })
+  const onLanded = useCallback(open => {
+    setResearch(r => (r.open === open ? { open, moving: false } : r))
+  }, [])
+  // While Research wipes in, only the switch still answers, on either side of the edge. Chrome
+  // can run the wipe without the page knowing how far it is, so a tap may land on either one.
+  let state
+  if (research.open) state = research.moving ? 'pointer-events-none' : 'invisible'
+
+  const context = useMemo(() => ({ ...research, navigate }), [research, navigate])
+
+  // Kept, so that the tracker doesn't render again when the wipe has landed.
+  const tracker = useMemo(() => (
+    <Routes location={trackerLocation}>
+      <Route path="/" element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="exercises" element={<Exercises />} />
         <Route path="session/:sessionId" element={<Session />} />
@@ -32,9 +56,18 @@ function App() {
         <Route path="backup" element={<Backup />} />
         <Route path="more" element={<More />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </>
+      </Route>
+    </Routes>
+  ), [trackerLocation])
+
+  return (
+    <ResearchContext.Provider value={context}>
+      <Onboarding />
+      <div inert={state === 'invisible'} className={state}>
+        {tracker}
+      </div>
+      <ResearchLayer open={research.open} moving={research.moving} onLanded={onLanded} />
+    </ResearchContext.Provider>
   )
 }
 

@@ -14,6 +14,7 @@ it up to your own Google Drive.
 - **Per-muscle volume tracker** for the week or all time.
 - **Bodyweight tracking** with a trend chart.
 - **Missed-session prompts** to keep you honest about skipped training days.
+- **Research**, a separate mode with short, AI-written reports on new fitness studies from PubMed: what a study found, how much weight to give it, and what it means for your training. Read offline, save and search them.
 - **Google Drive backup and restore**, versioned (last 10 kept) in a private app folder, with a first-launch restore-or-start-fresh screen.
 - **Dark UI** with a near-black theme and a single violet accent, a desktop sidebar, and a mobile bottom tab bar.
 
@@ -26,9 +27,14 @@ it up to your own Google Drive.
 - Capacitor for the Android build
 
 The app is local-first: `frontend/src/api` dispatches to an on-device store in
-`frontend/src/local` (Dexie/IndexedDB) rather than a server, so there is no auth and
-no network dependency. A FastAPI + Postgres backend still lives in `backend/` from an
-earlier version but is deprecated and unused.
+`frontend/src/local` (Dexie/IndexedDB) rather than a server, so there is no auth, and
+logging works without a connection. Only two features use the internet: the Google Drive
+backup, and Research, which downloads finished reports as plain files. A FastAPI + Postgres
+backend still lives in `backend/` from an earlier version but is deprecated and unused.
+
+The reports are made by a Python pipeline in `pipeline/`, which runs once a day on GitHub
+Actions and publishes them with GitHub Pages. It is not part of the app. See
+[`docs/10_RESEARCH.md`](docs/10_RESEARCH.md) and [`pipeline/README.md`](pipeline/README.md).
 
 ## Getting started
 

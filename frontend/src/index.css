@@ -33,6 +33,30 @@
   --radius: 0.75rem;
 }
 
+/* Research mode has a palette of its own. Everything inside .research picks it up through the
+   same variables, so shared components need no changes. */
+.research {
+  --background: 92.7 26.8% 8.0%;
+  --foreground: 47.1 28.0% 90.2%;
+  --card: 92.3 22.0% 11.6%;
+  --card-foreground: 47.1 28.0% 90.2%;
+  --popover: 92.3 22.0% 11.6%;
+  --popover-foreground: 47.1 28.0% 90.2%;
+  --primary: 144.8 66.5% 50.8%;
+  --primary-foreground: 92.7 26.8% 8.0%;
+  --secondary: 90.0 20.0% 13.7%;
+  --secondary-foreground: 47.1 28.0% 90.2%;
+  --muted: 90.0 20.0% 13.7%;
+  --muted-foreground: 67.5 12.6% 50.2%;
+  --accent: 90.0 20.0% 13.7%;
+  --accent-foreground: 47.1 28.0% 90.2%;
+  --destructive: 0.0 90.6% 70.8%;
+  --destructive-foreground: 92.7 26.8% 8.0%;
+  --border: 87.7 12.1% 21.0%;
+  --input: 87.7 12.1% 21.0%;
+  --ring: 144.8 66.5% 50.8%;
+}
+
 @layer base {
   * {
     @apply border-border;

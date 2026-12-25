@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { MUSCLE_GROUPS, EXERCISES } from './seed.js'
 import { RETIRED_EXERCISES } from './retiredExercises.js'
+import { mergeReportState } from './reportState.js'
 
 // On-device store. Runs identically in the browser and inside the Capacitor
 // Android WebView (IndexedDB is available in both), so there's no native plugin.
@@ -21,13 +22,20 @@ const V1_STORES = {
   missedSessions:   'id, date',
 }
 db.version(1).stores(V1_STORES)
+// Which research reports the user has read or saved. The reports themselves are in a
+// database of their own (research/feed/feedDb.js), because they can be downloaded again.
+// Rows: { id, read, saved, saved_changed }
+db.version(2).stores({ reportState: 'id' })
 
 // Format number written into every backup. Raise it only when older app versions could
-// no longer read the file.
+// no longer read the file. A new table is no reason to: they skip tables they don't know,
+// but refuse any backup with a higher number.
 const BACKUP_VERSION = 1
 // Every backup ever made holds all the version 1 tables. Leave this as it is when adding
 // tables in a later schema version, because older backups will not have them.
 const REQUIRED_TABLES = Object.keys(V1_STORES)
+// Restoring replaces every table except this one, which is merged with what the phone has.
+const MERGED_TABLE = 'reportState'
 
 export const uuid = () => crypto.randomUUID()
 
@@ -234,7 +242,8 @@ export async function ensureSeeded() {
 // True if the user has made anything worth backing up: workouts, programs, bodyweight
 // entries or their own exercises. Ignores the catalog, which exists on every install.
 // Used to keep a just-installed empty DB out of the cloud backups, and to skip
-// onboarding for existing users.
+// onboarding for existing users. Read and saved reports must not count: restore always
+// takes the newest backup, so one holding only those would hide the real one.
 export async function hasUserData() {
   const counts = await Promise.all([
     db.sessions.count(),
@@ -246,7 +255,8 @@ export async function hasUserData() {
   return counts.some(n => n > 0)
 }
 
-// Wipe all user data (keeps nothing). Used by restore-from-backup before import.
+// Wipe all user data (keeps nothing). Never call it before importAll(): that clears what
+// it replaces, and the read and saved reports have to be there to be merged.
 export async function clearAllData() {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear()
@@ -278,6 +288,8 @@ function checkDump(dump) {
     throw new Error('This backup version is not supported. Your data was not changed.')
   }
   for (const t of db.tables) {
+    // Never a reason to refuse the workouts. Its bad rows are left out when merging.
+    if (t.name === MERGED_TABLE) continue
     const rows = dump.tables[t.name]
     if (rows === undefined && !REQUIRED_TABLES.includes(t.name)) continue
     if (rows === undefined) {
@@ -296,16 +308,24 @@ function checkDump(dump) {
   }
 }
 
-// Replace all data from an exportAll() dump. The dump is checked before anything is
-// cleared, and a failure later on rolls the whole restore back.
+// Replace all data from an exportAll() dump, except read and saved reports, which are
+// merged. The dump is checked before anything is cleared, and a failure later on rolls
+// the whole restore back.
 export async function importAll(dump) {
   checkDump(dump)
   try {
     await db.transaction('rw', db.tables, async () => {
       for (const t of db.tables) {
+        if (t.name === MERGED_TABLE) continue
         await t.clear()
         const rows = dump.tables[t.name]
         if (rows?.length) await t.bulkAdd(rows)
+      }
+      // Backups made before this table existed don't have it, and leave the phone's alone.
+      const states = dump.tables[MERGED_TABLE]
+      if (Array.isArray(states)) {
+        const local = await db.reportState.toArray()
+        await db.reportState.bulkPut(mergeReportState(local, states, Date.now()))
       }
       // After a restore, the backup's static catalog (exercises/muscles) might be out
       // of date compared to the current app version. Re-seed to patch any holes.

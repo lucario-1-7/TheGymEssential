@@ -25,7 +25,7 @@ Handler reads/writes the IndexedDB database    via   local/db.js  (Dexie)
 Returns data back up the chain  →  page updates React state  →  UI re-renders
 ```
 
-Every single data operation in the app follows this exact path. Once you understand this chain, you understand the core of the entire codebase.
+Every single data operation in the workout tracker follows this exact path. Once you understand this chain, you understand the core of the entire codebase. The one feature that works differently is [Research](10_RESEARCH.md), which downloads its reports as files.
 
 ---
 
@@ -58,6 +58,7 @@ frontend/src/
 │   ├── db.js                 ← Database schema + export/import + seeding
 │   ├── localApi.js           ← The "fake server" — route table + all handlers
 │   ├── analytics.js          ← Pure math: e1RM, plateau detection, suggestions
+│   ├── reportState.js        ← Combines read and saved research reports when restoring a backup
 │   ├── seed.js               ← Static exercise catalog (muscle groups + exercises)
 │   └── retiredExercises.js   ← Names dropped from the catalog, removed from phones if unused
 │
@@ -83,6 +84,12 @@ frontend/src/
 │   ├── TrendChart.jsx        ← Line chart; loads Recharts (TrendChartImpl.jsx) only when needed
 │   └── ui/                   ← shadcn/ui primitives (Button, Card, Input, etc.)
 │
+├── research/                 ← Research mode, see 10_RESEARCH.md
+│   ├── ResearchLayer.jsx     ← The mode itself, a layer over the tracker
+│   ├── pages/                ← New, Old, Saved and the report page
+│   ├── feed/                 ← Downloads, checks and stores the reports
+│   └── sampleFeed/           ← Five reports for trying it without the real feed
+│
 ├── auth/
 │   └── AuthContext.jsx       ← Stub: always returns a fixed local user (no login)
 │
@@ -101,7 +108,7 @@ frontend/src/
 
 ---
 
-## The database (10 tables)
+## The database (12 tables)
 
 All data lives in IndexedDB via [Dexie.js](https://dexie.org/). The schema is defined in `db.js`:
 
@@ -118,6 +125,9 @@ All data lives in IndexedDB via [Dexie.js](https://dexie.org/). The schema is de
 | `setLogs` | One set: weight, reps, RIR, side, warmup flag | Belongs to a `sessionExercise` |
 | `bodyweightLogs` | Daily bodyweight entries | Standalone |
 | `missedSessions` | Scheduled days the user skipped | Standalone |
+| `reportState` | Which research reports were read or saved | Standalone |
+
+Downloaded research reports are in a second database, so that they don't end up in the backup.
 
 ### How they relate (simplified)
 
@@ -181,7 +191,8 @@ Bottom tabs (mobile) / Sidebar (desktop):
     └── Backup (/backup) → Backup.jsx
 
 Special:
-└── /session/:sessionId → Session.jsx  (navigated to programmatically)
+├── /session/:sessionId → Session.jsx  (navigated to programmatically)
+└── /research/...       → ResearchLayer.jsx  (the switch on Home, with tabs New, Old and Saved)
 ```
 
 ---
@@ -199,3 +210,4 @@ Now that you have the big picture, jump to any feature guide:
 - [07: Bodyweight Tracking](07_BODYWEIGHT.md) — logging body weight
 - [08: Google Drive Backup](08_BACKUP_AND_AUTH.md) — backup, restore, OAuth
 - [09: Layout, Theming & Shared Components](09_LAYOUT_AND_THEMING.md) — the visual shell
+- [10: Research](10_RESEARCH.md) — reports on new studies, and how they reach the phone
