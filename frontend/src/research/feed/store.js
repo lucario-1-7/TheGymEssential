@@ -32,9 +32,10 @@ function withMarks(report) {
   const read = row.read === true
   const saved = row.saved === true
   const saved_changed = typeof row.saved_changed === 'string' ? row.saved_changed : null
+  const retraction_seen = row.retraction_seen === true
   const last = shown.get(report)
-  if (last && last.read === read && last.saved === saved && last.saved_changed === saved_changed) return last
-  const next = { ...report, read, saved, saved_changed }
+  if (last && last.retraction_seen === retraction_seen && last.read === read && last.saved === saved && last.saved_changed === saved_changed) return last
+  const next = { ...report, read, saved, saved_changed, retraction_seen }
   shown.set(report, next)
   return next
 }
@@ -175,7 +176,7 @@ async function change(reportId, edit) {
   }
 }
 
-export const markRead = (id) => change(id, asRead)
+export const markRead = (id, retracted) => change(id, row => asRead(row, retracted))
 
 // If it can't be stored, when the phone is full for example, notSaved asks for a message.
 export async function setSaved(id, saved) {

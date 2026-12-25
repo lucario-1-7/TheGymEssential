@@ -63,15 +63,15 @@ function NotHere() {
 
 function Content({ report }) {
   const { id, analysis, made_by } = report
-  // Once per opening, whatever the store says next. If it can't be written down, the report
-  // simply stays in New.
+  const retracted = isRetracted(report)
+  // Once per opening, whatever the store says next, and again if the paper is retracted
+  // meanwhile. If it can't be written down, the report simply stays in New.
   useEffect(() => {
-    markRead(id).catch(() => {})
-  }, [id])
+    markRead(id, retracted).catch(() => {})
+  }, [id, retracted])
 
   const meta = metaLine(report)
   const doi = doiUrl(report)
-  const retracted = isRetracted(report)
   return (
     <>
       <StatusNotice report={report} />

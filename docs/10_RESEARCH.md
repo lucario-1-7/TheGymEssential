@@ -114,7 +114,7 @@ The colors are set on the class `.research` in `index.css`, with the same variab
 | How much weight to give it | `EvidenceWeight.jsx` | A word with a reason and a caveat, never a score |
 | For your training | `Takeaway.jsx` | Turns red if the paper was retracted |
 
-A report stays in the app for good. If its paper is retracted later, the pipeline changes `status`, and the page puts "Retracted" before the headline, hides the bars and shows a notice.
+A report stays in the app for good. If its paper is retracted later, the pipeline changes `status`, and the page puts "Retracted" before the headline, hides the bars and shows a notice. If the user had already read it, New also lists it under "Recently retracted" until they open it again. The phone remembers that as `retraction_seen`, next to read and saved, so it goes into the Drive backup too.
 
 ---
 

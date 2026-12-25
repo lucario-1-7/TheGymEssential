@@ -16,6 +16,16 @@ test('a report already read is not written again', () => {
   assert.equal(asRead(row), row)
 })
 
+test('opening a retracted report is remembered, also if it was read before', () => {
+  const row = asRead(newRow('pubmed:1'))
+  assert.equal('retraction_seen' in row, false)
+  const seen = asRead(row, true)
+  assert.deepEqual(seen, { ...row, retraction_seen: true })
+  assert.equal(asRead(seen, true), seen)
+  assert.equal(asRead(seen), seen)
+  assert.equal(asSaved(seen, true, NOW).retraction_seen, true)
+})
+
 test('each change to saved is later than the last, even if the clock moved back', () => {
   const first = asSaved(newRow('pubmed:1'), true, NOW)
   const sameMoment = asSaved(first, false, NOW)

@@ -1,6 +1,6 @@
 // Combines the read and saved state of research reports from two places, the phone and a
 // backup. The result is the same whichever comes first, and merging twice changes nothing.
-// Rows: { id, read, saved, saved_changed }
+// Rows: { id, read, saved, saved_changed, retraction_seen }, the last one only if it is true
 
 // A phone with a wrong clock writes times that haven't happened yet. A day of difference
 // is accepted. Anything later counts as unknown, or it would beat every real change
@@ -21,6 +21,7 @@ function cleanRow(row, now) {
     saved: row.saved === true,
     // If saved itself is unreadable, its time must not decide anything.
     saved_changed: typeof row.saved === 'boolean' ? cleanTime(row.saved_changed, now) : null,
+    ...(row.retraction_seen === true && { retraction_seen: true }),
   }
 }
 
@@ -45,7 +46,8 @@ export function mergeReportState(a, b, now) {
       continue
     }
     const { saved, saved_changed } = lastSaveChange(other, row)
-    merged.set(row.id, { id: row.id, read: other.read || row.read, saved, saved_changed })
+    const seen = other.retraction_seen || row.retraction_seen
+    merged.set(row.id, { id: row.id, read: other.read || row.read, saved, saved_changed, ...(seen && { retraction_seen: true }) })
   }
   return [...merged.values()]
 }

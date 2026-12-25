@@ -5,10 +5,14 @@ import SyncNotice, { SyncTime, TryAgain } from '../components/SyncNotice'
 import { PROBLEMS } from '../components/syncProblems.js'
 import { useResearch } from '../feed/store.js'
 import TestFeedPanel, { IS_SAMPLE_FEED } from '../feed/TestFeedPanel'
+import { isRetracted } from '../labels.js'
 
 export default function New() {
   const { ready, reports, lastSync, sync } = useResearch()
   const unread = useMemo(() => reports.filter(report => !report.read), [reports])
+  // Read while the paper still stood, so the user may be training by it. Opening one again
+  // shows the notice and takes it off this list.
+  const retracted = useMemo(() => reports.filter(report => report.read && isRetracted(report) && !report.retraction_seen), [reports])
 
   // How the last check ended. It stays on screen while the next one runs, so nothing jumps.
   const [result, setResult] = useState(sync)
@@ -25,6 +29,19 @@ export default function New() {
         <h1 ref={heading} tabIndex={-1} className="text-2xl font-medium outline-none">New</h1>
         {ready && !nothingYet && <SyncTime sync={sync} lastSync={lastSync} />}
       </div>
+      {retracted.length > 0 && (
+        <section aria-labelledby="retracted" className="flex flex-col gap-3 border-b border-border pb-6">
+          <div>
+            <h2 id="retracted" className="text-[1.0625rem] font-semibold text-destructive">Recently retracted</h2>
+            <p className={TEXT}>
+              {retracted.length === 1
+                ? 'You read this report before its paper was withdrawn. Open it to see what changed.'
+                : 'You read these reports before their papers were withdrawn. Open them to see what changed.'}
+            </p>
+          </div>
+          <ListCards reports={retracted} />
+        </section>
+      )}
       {unread.length > 0
         ? <ListCards reports={unread} />
         : ready && (nothingYet ? <FirstDownload result={result} sync={sync} onFocusLost={focusHeading} /> : <CaughtUp empty={reports.length === 0} />)}

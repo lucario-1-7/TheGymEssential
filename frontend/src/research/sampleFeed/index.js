@@ -12,6 +12,7 @@ export const MODES = {
   brokenFile: 'Broken file',
   brokenReport: 'One broken report',
   newVersion: 'New version with a changed report',
+  retracted: 'This month\'s papers retracted',
   needsUpdate: 'Needs an app update',
 }
 
@@ -47,6 +48,11 @@ const CHANGES = {
       note: 'This correction was made up by the test feed. The real paper has none.',
     }
     report.analysis.headline = `Changed: ${report.analysis.headline}`
+  }),
+  // The same change the pipeline makes, see recheck.py.
+  retracted: (text) => edit(text, reports => {
+    const changed = new Date().toISOString().slice(0, 10)
+    for (const report of reports) report.status = { state: 'retracted', changed, note: 'This retraction was made up by the test feed. The real paper has none.' }
   }),
 }
 

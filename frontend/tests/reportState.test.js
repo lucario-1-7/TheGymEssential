@@ -24,6 +24,11 @@ test('once read on either side, always read', () => {
   bothWays(row(false, false), row(false, false), row(false, false))
 })
 
+test('a retraction seen on either side stays seen', () => {
+  bothWays({ ...row(true, false), retraction_seen: true }, row(true, true, MON), { ...row(true, true, MON), retraction_seen: true })
+  assert.deepEqual(merge([{ ...row(true, false), retraction_seen: 'yes' }], []), [row(true, false)])
+})
+
 test('the later change to saved wins, in either direction', () => {
   bothWays(row(false, true, MON), row(false, false, TUE), row(false, false, TUE))
   bothWays(row(false, false, MON), row(false, true, TUE), row(false, true, TUE))

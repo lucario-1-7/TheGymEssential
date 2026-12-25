@@ -24,7 +24,7 @@ const V1_STORES = {
 db.version(1).stores(V1_STORES)
 // Which research reports the user has read or saved. The reports themselves are in a
 // database of their own (research/feed/feedDb.js), because they can be downloaded again.
-// Rows: { id, read, saved, saved_changed }
+// Rows: { id, read, saved, saved_changed, retraction_seen }
 db.version(2).stores({ reportState: 'id' })
 
 // Format number written into every backup. Raise it only when older app versions could

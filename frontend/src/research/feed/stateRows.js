@@ -5,7 +5,13 @@ import { MAX_AHEAD_MS } from '../../local/reportState.js'
 
 export const newRow = (id) => ({ id, read: false, saved: false, saved_changed: null })
 
-export const asRead = (row) => (row.read === true ? row : { ...row, read: true })
+// `retracted` says whether the paper was marked as retracted when the report was opened. Then
+// the user knows, and New doesn't have to tell them any more.
+export function asRead(row, retracted = false) {
+  const tell = retracted && row.retraction_seen !== true
+  if (row.read === true && !tell) return row
+  return { ...row, read: true, ...(tell && { retraction_seen: true }) }
+}
 
 // The latest change wins when a backup is combined with the phone, so each change needs a
 // later time than the one before it, even if the phone's clock has been moved back a little.
