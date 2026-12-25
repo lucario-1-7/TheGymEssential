@@ -1,0 +1,17 @@
+# The AI models that write the reports, in the order they are asked. Only free ones: OpenRouter's end
+# in ":free", and Groq's plan is free as a whole. The run stops if one isn't.
+#
+# Free models come and go. To find new ones that can follow a fixed format:
+# https://openrouter.ai/models?max_price=0&supported_parameters=structured_outputs
+
+# Often busy, so a run keeps asking them for up to an hour.
+[good]
+openrouter = [
+    "particle-ai/particle-1:free",
+    "z-ai/glm-5.3:free",
+]
+
+# Asked when that hour is over. Groq's free plan only has room for an abstract, not for a full paper.
+[backup]
+openrouter = ["nvidia/nemotron-3.5-super-vl:free"]
+groq = ["qwen/qwen3.8-27b"]

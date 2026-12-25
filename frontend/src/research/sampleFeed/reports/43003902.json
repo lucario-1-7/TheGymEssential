@@ -1,0 +1,85 @@
+{
+  "id": "pubmed:43003902",
+  "status": { "state": "active", "changed": null, "note": null },
+  "added": "2026-12-23",
+  "updated": "2026-12-23",
+  "basis": "abstract",
+  "categories": ["resistance_training", "physiology"],
+  "paper": {
+    "title": "Resistance exercise to attenuate lean mass loss during tirzepatide therapy for obesity: a randomized controlled trial",
+    "authors": ["Green DJ", "Haynes A", "Underwood DR", "Winterton ER", "Green AA", "Daly RM", "George ES", "Lester L", "Naylor LH", "Hillis GS", "Fegan PG", "Yeap BB"],
+    "journal": "Nature medicine",
+    "published": "2026-11-09",
+    "pubmed_added": "2026-11-09",
+    "pmid": "43003902",
+    "doi": "10.1038/s41591-026-04752-5",
+    "pmcid": null,
+    "licence": null,
+    "pubmed_types": ["Journal Article"]
+  },
+  "reported": {
+    "question": { "text": "Does lifting reduce the loss of lean mass in people losing weight on tirzepatide?", "from": "abstract" },
+    "design": { "short": "Randomized trial", "text": "Randomized trial with two groups. Everyone took tirzepatide, a drug used to treat obesity, and one group also lifted.", "from": "abstract" },
+    "people": { "short": "120 people", "count": 120, "text": "120 adults with overweight or obesity. The abstract doesn't give their ages, sex or lifting experience.", "from": "abstract" },
+    "duration": { "short": "40 weeks", "text": "40 weeks on the drug, with or without lifting.", "from": "abstract" },
+    "compared": { "text": "Tirzepatide plus lifting three times a week against tirzepatide plus usual activities.", "from": "abstract" },
+    "measured": { "text": "Fat mass and lean mass were the main outcomes. Also body weight, lean mass in the arms and legs, and strength on bench press, lat pulldown and knee extension.", "from": "abstract" },
+    "results": [
+      {
+        "outcome": "Lean mass lost",
+        "unit": "kg",
+        "groups": [ { "label": "Drug and lifting", "value": 3.57 }, { "label": "Drug only", "value": 4.67 } ],
+        "difference": "clear",
+        "text": "The lifting group lost 1.09 kg less. The range of likely differences was 0.43 to 1.75 kg."
+      },
+      {
+        "outcome": "Fat mass lost",
+        "unit": "kg",
+        "groups": [ { "label": "Drug and lifting", "value": 17.98 }, { "label": "Drug only", "value": 17.19 } ],
+        "difference": "no_difference",
+        "text": "Similar in both groups."
+      },
+      {
+        "outcome": "Body weight lost",
+        "unit": "kg",
+        "groups": [ { "label": "Drug and lifting", "value": 22.28 }, { "label": "Drug only", "value": 22.61 } ],
+        "difference": "no_difference",
+        "text": "Similar in both groups."
+      },
+      {
+        "outcome": "Change in bench press strength",
+        "unit": "kg",
+        "groups": [ { "label": "Drug and lifting", "value": 4.68 }, { "label": "Drug only", "value": -4.09 } ],
+        "difference": "clear",
+        "text": "Strength went up with lifting and down without it. Lat pulldown and knee extension showed the same pattern."
+      }
+    ],
+    "limitations": { "items": null, "missing": "not_in_abstract" },
+    "funding": { "text": null, "missing": "not_in_abstract" },
+    "conflicts": { "text": "Four authors declared speaker fees from drug or nutrition companies. For three of them, that included Eli Lilly, the maker of tirzepatide, and one of those three also had an advisory role there. That author also owns shares in another drug company and advises it. The fourth also declared educational grants from Abbott. The other authors declared none.", "from": "pubmed" }
+  },
+  "analysis": {
+    "headline": "Lifting saved some lean mass during weight loss on tirzepatide",
+    "card_line": "Fat loss was similar. The lifters lost less lean mass and got stronger.",
+    "summary": "In this trial, 120 adults with overweight or obesity took tirzepatide, a weight loss drug, for 40 weeks. One group also lifted three times a week. Both groups lost similar amounts of weight and fat. The lifters lost less lean mass, 3.57 kg against 4.67 kg, and got stronger while the others got weaker.",
+    "result_type": "effect_found",
+    "existing_research": { "state": "none_available", "agreement": null, "text": null, "sources": [] },
+    "weight": {
+      "rating": "limited",
+      "main_reason": "A random split, 120 people and 40 weeks make this a solid test of its question.",
+      "main_caveat": "Everyone was on the drug, so it may not carry over to ordinary dieting. We only read the abstract.",
+      "factors": [
+        { "factor": "design", "text": "Strong. People were split at random, with and without lifting." },
+        { "factor": "people", "text": "A fair number, all with overweight or obesity. The lifters stuck to 91% of their lifting, but we don't know how many finished." },
+        { "factor": "length", "text": "Good. 40 weeks is long for a lifting study." },
+        { "factor": "measurement", "text": "Lean mass is not only muscle, and the abstract doesn't say how it was measured." },
+        { "factor": "funding", "text": "The abstract doesn't say who paid. Three authors declared fees from the drug's maker." }
+      ]
+    },
+    "takeaway": {
+      "text": "A good reason to lift while losing weight on this drug. The study didn't compare ways of lifting, or test weight loss without the drug, so it gives no reason to change your program.",
+      "enough_to_change_training": false
+    }
+  },
+  "made_by": { "model": null, "prompt_version": null, "note": "Written by hand as a sample", "date": "2026-12-24" }
+}

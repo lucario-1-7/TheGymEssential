@@ -1,0 +1,130 @@
+{
+  "id": "pubmed:43103875",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-11-28",
+  "updated": "2026-11-28",
+  "basis": "abstract",
+  "categories": [
+    "nutrition",
+    "physiology"
+  ],
+  "paper": {
+    "title": "High-protein diets and kidney health: A critical review of their risks in the general population and the sports setting",
+    "authors": [
+      "de Lorenzo A",
+      "Mihic N"
+    ],
+    "journal": "Nefrologia",
+    "published": "2026-11-27",
+    "pubmed_added": "2026-11-27",
+    "pmid": "43103875",
+    "doi": "10.1016/j.nefroe.2026.501611",
+    "pmcid": null,
+    "licence": null,
+    "pubmed_types": [
+      "Journal Article",
+      "Review"
+    ]
+  },
+  "reported": {
+    "question": {
+      "text": "Is eating a lot of protein linked to kidney problems, in the general population and in athletes?",
+      "from": "abstract"
+    },
+    "design": {
+      "short": "Narrative review",
+      "text": "Narrative review of observational studies, randomized trials and meta-analyses. The abstract doesn't say how the studies were found or chosen.",
+      "from": "abstract"
+    },
+    "people": {
+      "short": "General population and athletes",
+      "count": null,
+      "text": "The general population and athletes. The abstract doesn't say how many studies or people.",
+      "from": "abstract",
+      "missing": "not_in_abstract"
+    },
+    "duration": {
+      "short": null,
+      "text": null,
+      "missing": "unclear"
+    },
+    "compared": {
+      "text": "Higher protein intake against lower. The abstract doesn't say how much counts as high.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "How fast the kidneys filter blood, protein leaking into the urine, and chronic kidney disease.",
+      "from": "abstract"
+    },
+    "results": [],
+    "limitations": {
+      "items": [
+        "The trials were small and short, and their kidney measurements were imprecise.",
+        "The athlete studies that call high protein safe were too small to be sure, and left out key checks, such as protein in the urine. The authors say kidney failure has been reported in some cases, but give no numbers.",
+        "Findings across studies sometimes contradict each other."
+      ],
+      "from": "abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": "The authors declared none.",
+      "from": "pubmed"
+    }
+  },
+  "analysis": {
+    "headline": "Can high protein harm your kidneys? This review says it might",
+    "card_line": "The warning leans on studies that can't prove cause. The abstract gives no amounts.",
+    "summary": "The authors reviewed studies on protein and kidney health in the general population and athletes. Observational studies linked more protein, especially from animal foods, to kidney strain and chronic kidney disease. The trials were small and short. The authors conclude that high protein may harm the kidneys over time, but the abstract gives no figures or protein amounts.",
+    "result_type": "mixed",
+    "existing_research": {
+      "state": "none_available",
+      "agreement": null,
+      "text": null,
+      "sources": []
+    },
+    "weight": {
+      "rating": "limited",
+      "main_reason": "It draws on several kinds of study, including some on athletes.",
+      "main_caveat": "The link comes from studies that can't prove cause, and we only read the abstract.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Weak for proving cause. The abstract doesn't say how studies were chosen, so the picture could be one-sided."
+        },
+        {
+          "factor": "people",
+          "text": "The abstract doesn't say how many studies or people were included."
+        },
+        {
+          "factor": "length",
+          "text": "The trials are only described as short, which is a problem for a slow disease."
+        },
+        {
+          "factor": "measurement",
+          "text": "Shaky. The authors criticize how both the trials and the athlete studies measured kidney function."
+        },
+        {
+          "factor": "funding",
+          "text": "The abstract doesn't say who paid. The authors declared no conflicts."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "The abstract doesn't say how much protein is too much, so on its own it isn't enough to change how you eat. If you have a kidney condition, that is a question for your doctor.",
+      "enough_to_change_training": false
+    }
+  },
+  "made_by": {
+    "model": null,
+    "prompt_version": null,
+    "note": "Written by hand as a sample",
+    "date": "2026-12-24"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "id": "pubmed:41293050",
+  "status": {
+    "state": "retracted",
+    "changed": "2026-12-01",
+    "note": "The authors asked for the retraction because data from a separate study had been included in the analysis by mistake, and an investigation confirmed it."
+  },
+  "added": "2026-11-25",
+  "updated": "2026-12-16",
+  "basis": "full_text",
+  "categories": ["resistance_training", "sports_performance"],
+  "paper": {
+    "title": "Effects of 8 weeks of combined strength and plyometric training on lower limb vertical stiffness and jump performance in elite long jump athletes",
+    "authors": ["Xu Z", "Sun J", "Gu J", "Yu L"],
+    "journal": "Frontiers in physiology",
+    "published": "2025-11-10",
+    "pubmed_added": "2025-11-26",
+    "pmid": "41293050",
+    "doi": "10.3389/fphys.2025.1692254",
+    "pmcid": "PMC12640820",
+    "licence": "CC BY 4.0",
+    "pubmed_types": ["Journal Article", "Retracted Publication"]
+  },
+  "reported": {
+    "question": { "text": "Does adding jump training to heavy leg training do more for elite long jumpers than heavy leg training alone?", "from": "full_text" },
+    "design": { "short": "Randomized trial", "text": "Athletes were assigned at random to one of two groups. One did strength training only, the other did strength training plus jumps.", "from": "full_text" },
+    "people": { "short": "24 people", "count": 24, "text": "24 elite long jumpers, 12 men and 12 women. All had squatted before.", "from": "full_text" },
+    "duration": { "short": "8 weeks", "text": "8 weeks, with two supervised strength sessions a week.", "from": "full_text" },
+    "compared": { "text": "Squats, split squats and calf raises at 80-85% of one-rep max, against the same lifts for fewer sets plus box, hurdle and single-leg jumps.", "from": "full_text" },
+    "measured": { "text": "Squat one-rep max, jump height, how stiff and springy the legs were in repeated jumps, and how much a quick dip added to jump height.", "from": "full_text" },
+    "results": [
+      {
+        "outcome": "Leg stiffness on two legs, after training",
+        "unit": "kN/m",
+        "groups": [
+          { "label": "Lifting only (men)", "value": 28.22 },
+          { "label": "Lifting plus jumps (men)", "value": 30.41 },
+          { "label": "Lifting only (women)", "value": 21.46 },
+          { "label": "Lifting plus jumps (women)", "value": 21.91 }
+        ],
+        "difference": "inconclusive",
+        "text": "The paper reported no clear gap between the groups. Its conclusion favored adding jumps, because it found consistent gains only in that group."
+      },
+      {
+        "outcome": "Jump height, after training",
+        "unit": "cm",
+        "groups": [
+          { "label": "Lifting only (men)", "value": 41.13 },
+          { "label": "Lifting plus jumps (men)", "value": 42.0 },
+          { "label": "Lifting only (women)", "value": 36.52 },
+          { "label": "Lifting plus jumps (women)", "value": 35.87 }
+        ],
+        "difference": "inconclusive",
+        "text": "The paper reported a clear gain only with added jumps, but no clear gap between the groups."
+      },
+      {
+        "outcome": "Squat one-rep max, after training",
+        "unit": "kg",
+        "groups": [
+          { "label": "Lifting only (men)", "value": 118.57 },
+          { "label": "Lifting plus jumps (men)", "value": 128.33 },
+          { "label": "Lifting only (women)", "value": 90.0 },
+          { "label": "Lifting plus jumps (women)", "value": 89.29 }
+        ],
+        "difference": "inconclusive",
+        "text": "The paper reported gains in both groups and no clear gap between them. Men in the jumps group also started higher, at 111.67 kg against 100 kg."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Only elite athletes took part, so the results may not carry over to other people.",
+        "Only one part of leg stiffness was studied, not the whole long jump run-up.",
+        "The program was fixed. It didn't take progressive overload into account or separate fast jumps from slow ones."
+      ],
+      "from": "full_text"
+    },
+    "funding": { "text": "The Special Fund for Basic Research Operating Costs of Central Universities.", "from": "full_text" },
+    "conflicts": { "text": "No commercial or financial conflicts were declared. The paper also discloses an editorial board role at its publisher, Frontiers.", "from": "full_text" }
+  },
+  "analysis": {
+    "headline": "Retracted: a study of lifting plus jumps in elite long jumpers",
+    "card_line": "Data from another study got in by mistake, so the findings no longer stand.",
+    "summary": "This paper has been retracted, so its results should not be used. It compared heavy leg training with a mix of less lifting plus jumps in 24 elite long jumpers. The authors asked for the retraction because data from a separate study had been included by mistake. The notice says the data no longer back up the findings.",
+    "result_type": "inconclusive",
+    "existing_research": { "state": "none_available", "agreement": null, "text": null, "sources": [] },
+    "weight": {
+      "rating": "preliminary",
+      "main_reason": "The paper has been retracted, so its results carry no weight.",
+      "main_caveat": "Data from a separate study were included in the analysis by mistake.",
+      "factors": [
+        { "factor": "design", "text": "Random groups, but a good design can't make up for the wrong data." },
+        { "factor": "people", "text": "Few, and all elite long jumpers." },
+        { "factor": "length", "text": "Short, at 8 weeks." },
+        { "factor": "measurement", "text": "Can't be relied on. The notice doesn't say which figures were affected." },
+        { "factor": "funding", "text": "Paid for by a university research fund. No financial conflicts declared." }
+      ]
+    },
+    "takeaway": {
+      "text": "Ignore this result. It says nothing reliable about whether adding jumps to your leg training helps.",
+      "enough_to_change_training": false
+    }
+  },
+  "made_by": { "model": null, "prompt_version": null, "note": "Written by hand as a sample", "date": "2026-12-24" }
+}

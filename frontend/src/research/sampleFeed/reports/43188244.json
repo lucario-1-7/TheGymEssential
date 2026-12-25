@@ -1,0 +1,86 @@
+{
+  "id": "pubmed:43188244",
+  "status": { "state": "active", "changed": null, "note": null },
+  "added": "2026-12-24",
+  "updated": "2026-12-24",
+  "basis": "full_text",
+  "categories": ["hypertrophy", "resistance_training", "training_variables"],
+  "paper": {
+    "title": "Do lower repetition targets lead to greater training adaptations? A randomized trial of two whole-program resistance training regimens using a monozygotic twin design",
+    "authors": ["Gavanda S", "Held S", "Isenmann E", "Phillips SM", "Geisler S"],
+    "journal": "BMC Sports Science, Medicine and Rehabilitation",
+    "published": "2026-12-14",
+    "pubmed_added": "2026-12-14",
+    "pmid": "43188244",
+    "doi": "10.1186/s13102-026-02343-y",
+    "pmcid": "PMC13866226",
+    "licence": "CC BY 4.0",
+    "pubmed_types": ["Journal Article"]
+  },
+  "reported": {
+    "question": { "text": "Does a program built on sets of 10 reps work better than one built on sets of 20?", "from": "full_text" },
+    "design": { "short": "Randomized trial", "text": "Randomized trial in identical twins. One twin of each pair did sets of 10 and the other did sets of 20.", "from": "full_text" },
+    "people": { "short": "14 people", "count": 14, "text": "7 pairs of identical twins, 6 women and 8 men, average age 24. Lifting experience ran from 2 months to 5 years.", "from": "full_text" },
+    "duration": { "short": "13 weeks", "text": "13 weeks of supervised lifting while eating in a calorie surplus.", "from": "full_text" },
+    "compared": { "text": "A whole program of 10 reps per set against a whole program of 20 reps per set, both taken to failure.", "from": "full_text" },
+    "measured": { "text": "Muscle and fat mass, thigh muscle thickness by ultrasound, arm and leg size, and one-rep max on squat and bench press.", "from": "full_text" },
+    "results": [
+      {
+        "outcome": "Gain in front thigh muscle thickness",
+        "unit": "cm",
+        "groups": [ { "label": "Sets of 10", "value": 0.17 }, { "label": "Sets of 20", "value": 0.18 } ],
+        "difference": "inconclusive",
+        "text": "Almost the same gain, but 14 people are too few to say that neither is better."
+      },
+      {
+        "outcome": "Gain in muscle mass",
+        "unit": "kg",
+        "groups": [ { "label": "Sets of 10", "value": 1.94 }, { "label": "Sets of 20", "value": 0.0 } ],
+        "difference": "inconclusive",
+        "text": "Sets of 10 gained more, but the study can't rule out that there is no real difference."
+      },
+      {
+        "outcome": "Gain in squat one-rep max",
+        "unit": "kg",
+        "groups": [ { "label": "Sets of 10", "value": 24.29 }, { "label": "Sets of 20", "value": 17.14 } ],
+        "difference": "inconclusive",
+        "text": "Both groups got stronger. The gap between them was uncertain."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Only 7 twin pairs finished. Ten pairs started.",
+        "The trial was registered after the data had been collected.",
+        "There was no group that didn't train.",
+        "The 20-rep group lifted more total weight, so reps were not the only difference."
+      ],
+      "from": "full_text"
+    },
+    "funding": { "text": "No funding was received.", "from": "full_text" },
+    "conflicts": { "text": "The authors declared none.", "from": "full_text" }
+  },
+  "analysis": {
+    "headline": "Sets of 10 or sets of 20? This twin study couldn't pick a winner",
+    "card_line": "Both groups got stronger. Too few people to say which was better.",
+    "summary": "Seven pairs of identical twins lifted for 13 weeks. In each pair, one twin did sets of 10 and the other did sets of 20, all to failure. Both groups got stronger. Sets of 10 came out ahead on most measures, but with only 14 people the results can't tell a real difference from chance.",
+    "result_type": "inconclusive",
+    "existing_research": { "state": "none_available", "agreement": null, "text": null, "sources": [] },
+    "weight": {
+      "rating": "preliminary",
+      "main_reason": "Comparing identical twins under supervision is a strong design.",
+      "main_caveat": "14 people is too few to settle the question either way.",
+      "factors": [
+        { "factor": "design", "text": "Strong setup, with twins split at random and supervised. But the trial was only registered after the data were in, so nobody can check what was planned." },
+        { "factor": "people", "text": "Very few, from near beginners to 5 years of lifting." },
+        { "factor": "length", "text": "Reasonable. 13 weeks is enough to see some growth." },
+        { "factor": "measurement", "text": "Mixed. Ultrasound covered the thigh only. Muscle mass was estimated with a weak electrical current, which is affected by hydration." },
+        { "factor": "funding", "text": "No funding and no declared conflicts." }
+      ]
+    },
+    "takeaway": {
+      "text": "This study gives no reason to switch between 10 and 20 reps. Keep the rep range you can push hard and progress on.",
+      "enough_to_change_training": false
+    }
+  },
+  "made_by": { "model": null, "prompt_version": null, "note": "Written by hand as a sample", "date": "2026-12-24" }
+}

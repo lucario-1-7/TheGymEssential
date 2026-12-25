@@ -1,0 +1,149 @@
+# Runs the research pipeline (pipeline/README.md) once a day. What it finds and writes is kept on
+# the research-data branch, so that main keeps a clean history.
+#
+# Nothing goes online until the repository variable PUBLISH_RESEARCH is "true". Until then the
+# reports can be read in the reports/ folder of that branch.
+name: Research
+
+on:
+  schedule:
+    # In UTC, like the dates on the reports. GitHub starts most daily runs hours late, and from
+    # here even a very late one still gets the same date. The start of an hour is the busiest time.
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+    inputs:
+      first_run:
+        description: The very first run, which starts the registry
+        type: boolean
+  # Never add pull_request. It would run other people's code next to our keys.
+
+permissions: {} # each job asks for what it needs
+
+# One run at a time. A second one waits, and then starts with what the first one saved.
+concurrency:
+  group: research
+
+defaults:
+  run:
+    shell: bash # this one also stops when something goes wrong in the middle of a pipe
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write # for the research-data branch
+    environment:
+      name: research # has the keys, and is set up to let only main use them
+      deployment: false
+    outputs:
+      feed: ${{ steps.feed.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the data
+        env:
+          FIRST_RUN: ${{ inputs.first_run }}
+        run: |
+          if git fetch --depth=1 origin research-data; then
+            git worktree add -b research-data data FETCH_HEAD
+          elif [ "$FIRST_RUN" = true ]; then
+            git worktree add --orphan -b research-data data
+          else
+            echo "::error::The research-data branch can't be read. If there has never been one, start this workflow by hand and tick the box for the very first run."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Find papers and write reports
+        id: pipeline
+        # It ends by itself within about two hours. If it ever hangs, this stops it while the job
+        # still has time to save.
+        timeout-minutes: 150
+        working-directory: pipeline
+        env:
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -u daily.py --registry ../data/registry.json ${{ inputs.first_run && '--first-run' || '' }}
+
+      # Also when the step above failed, ran out of time or was cancelled. daily.py saves after
+      # every paper, so what is there is good.
+      - name: Save to the research-data branch
+        id: save
+        if: ${{ always() && steps.pipeline.outcome != 'skipped' }}
+        working-directory: data
+        env:
+          RESULT: ${{ steps.pipeline.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The branch is public, so failed drafts stay out. A .tmp file was cut off halfway.
+          git add --all -- . ':!drafts' ':!*.tmp'
+          # Every run gets a commit, even without news. It is our log, and it keeps the schedule
+          # alive: GitHub turns it off after 60 days without activity.
+          git commit --allow-empty -m "Daily run: $RESULT" -m "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          for pause in 5 30 60; do
+            git push origin HEAD:refs/heads/research-data && exit 0
+            sleep "$pause"
+            # If somebody changed the branch during the run, our commit goes on top of theirs.
+            git fetch origin research-data && git rebase FETCH_HEAD
+          done
+          exit 1
+
+      # To read them, open the run on the Actions page and scroll down to Artifacts.
+      - name: Keep the failed drafts for 90 days
+        if: ${{ always() && steps.pipeline.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-drafts
+          path: data/drafts
+          if-no-files-found: ignore
+
+      # Also when the pipeline reported a problem, because the feed is only replaced by a good one.
+      - name: Get the feed ready
+        id: feed
+        if: ${{ !cancelled() && steps.save.outcome == 'success' && vars.PUBLISH_RESEARCH == 'true' }}
+        working-directory: data/feed
+        env:
+          SITE: https://lucario-1-7.github.io/TheGymEssential
+        run: |
+          # Phones may ask for the files of the old feed for another ten minutes. build_feed.py keeps
+          # those of the feed before this one, but if that was never published, older ones are needed.
+          curl -fsS "$SITE/index.json" | jq -r '.months[].file' | while read -r file; do
+            test -e "$file" || curl -fsSO "$SITE/$file"
+          done || true
+          # With the same name twice, a run that is started again can't publish.
+          echo "name=feed-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Hand the feed to the next job
+        if: ${{ !cancelled() && steps.feed.outputs.name }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ steps.feed.outputs.name }}
+          path: data/feed
+
+  publish:
+    needs: daily
+    if: ${{ !cancelled() && needs.daily.outputs.feed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write # proves to GitHub Pages which workflow this is
+    environment:
+      name: github-pages
+      url: https://lucario-1-7.github.io/TheGymEssential/index.json
+    steps:
+      # GitHub can take a minute to find a new upload, and deploy-pages only looks once. See
+      # https://github.com/actions/deploy-pages/issues/451
+      - run: sleep 60
+      - uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.daily.outputs.feed }}

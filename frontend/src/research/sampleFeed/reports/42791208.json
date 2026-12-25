@@ -1,0 +1,177 @@
+{
+  "id": "pubmed:42791208",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-20",
+  "updated": "2026-12-20",
+  "basis": "full_text",
+  "categories": [
+    "resistance_training",
+    "training_variables",
+    "hypertrophy"
+  ],
+  "paper": {
+    "title": "Effects of Daily Rhythm-Aligned Training on Skeletal Muscle Adaptation in Older Adults: A Randomized Controlled Trial",
+    "authors": [
+      "Bruggisser F",
+      "Ritter S",
+      "Roth R",
+      "Ritter ET",
+      "Infanger D",
+      "Ledergerber R",
+      "Hinrichs T",
+      "Scheer FAJL",
+      "Handschin C",
+      "Hanssen H",
+      "Knaier R"
+    ],
+    "journal": "Journal of cachexia, sarcopenia and muscle",
+    "published": "2026-10",
+    "pubmed_added": "2026-09-25",
+    "pmid": "42791208",
+    "doi": "10.1002/jcsm.70390",
+    "pmcid": "PMC13614912",
+    "licence": "CC BY 4.0",
+    "pubmed_types": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ]
+  },
+  "reported": {
+    "question": {
+      "text": "Do you gain more strength and muscle by training at the time of day when you are strongest?",
+      "from": "full_text"
+    },
+    "design": {
+      "short": "Randomized trial",
+      "text": "Randomized trial with three groups: train at your strongest time of day, train at your weakest time, or don't follow the program. Participants and trainers in the two training groups weren't told which time was which.",
+      "from": "full_text"
+    },
+    "people": {
+      "short": "93 people",
+      "count": 93,
+      "text": "108 healthy adults aged 60 to 80 were assigned to groups, average age 67, 41% of them women. 93 were included in the analysis.",
+      "from": "full_text"
+    },
+    "duration": {
+      "short": "12 weeks",
+      "text": "12 weeks: 2 weeks to get used to the lifts, then 10 weeks of progressive training.",
+      "from": "full_text"
+    },
+    "compared": {
+      "text": "Training at the time each person tested strongest against training at the time they tested weakest. Both groups had two supervised lifting sessions and one cycling session a week. A third group kept to their usual routine.",
+      "from": "full_text"
+    },
+    "measured": {
+      "text": "Strength in a static pull on a bar at mid-thigh height (the main outcome), grip strength, and lean mass in the arms and legs by DXA scan. Strength was scaled to body size.",
+      "from": "full_text"
+    },
+    "results": [
+      {
+        "outcome": "Pulling strength, strongest time against weakest time",
+        "unit": "N/kg",
+        "groups": [],
+        "difference": "no_difference",
+        "text": "The gap between the groups was 0.06 N/kg (newtons per kg of body weight), close to zero. The range of likely differences ran from 0.76 lower to 0.88 higher for training at the strongest time."
+      },
+      {
+        "outcome": "Arm and leg lean mass, strongest time against weakest time",
+        "unit": "kg/m²",
+        "groups": [],
+        "difference": "no_difference",
+        "text": "The gap was 0.03 kg/m² (kg per square metre of height), with a range of likely differences from 0.09 lower to 0.15 higher for the strongest time."
+      },
+      {
+        "outcome": "Grip strength, strongest time against weakest time",
+        "unit": "kg/m²",
+        "groups": [],
+        "difference": "no_difference",
+        "text": "The strongest-time group came out 0.21 kg/m² lower. The range of likely differences ran from 0.68 lower to 0.26 higher."
+      },
+      {
+        "outcome": "Pulling strength, training against no training",
+        "unit": "N/kg",
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The gaps between the people who trained and the people who didn't were small too, and too uncertain to count as a real difference."
+      },
+      {
+        "outcome": "Pulling strength, morning, noon, afternoon or evening training",
+        "unit": "N/kg",
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "No time of day was consistently better. The largest gap, up to about 2.4 N/kg between morning and afternoon, was too uncertain to count as a real difference."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Strongest and weakest times came from one four-day test period, so they are estimates.",
+        "About 10 weeks of progressive training may be too short to show small differences in muscle growth.",
+        "The main strength test was a static pull, which may not capture everything gained from normal lifting.",
+        "Men and women were not evenly split between the groups.",
+        "Everyone was healthy and living independently, so the results may not apply to frail or ill older adults."
+      ],
+      "from": "full_text"
+    },
+    "funding": {
+      "text": "The Swiss National Science Foundation.",
+      "from": "full_text"
+    },
+    "conflicts": {
+      "text": "One author declared a board role at a sleep research society, and consulting work described as unrelated to this study. The others declared none.",
+      "from": "full_text"
+    }
+  },
+  "analysis": {
+    "headline": "Older adults gained no more by training at their strongest time of day",
+    "card_line": "At their strongest or weakest time of day, older adults ended up about the same.",
+    "summary": "Researchers tested older adults at four times of day to find when each was strongest and weakest. For 12 weeks, some trained at their strongest time, some at their weakest, and some didn't join the program. The two training groups ended up about the same in strength and lean mass, and neither clearly beat the people who didn't join.",
+    "result_type": "no_effect_found",
+    "existing_research": {
+      "state": "none_available",
+      "agreement": null,
+      "text": null,
+      "sources": []
+    },
+    "weight": {
+      "rating": "limited",
+      "main_reason": "Random groups, supervised training, and nobody training was told if they had their strongest or weakest time.",
+      "main_caveat": "Everyone was 60 or older. Neither training group clearly beat the people who didn't join the program, so these tests may miss small effects.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Strong. Random groups, with the plan registered before the study began."
+        },
+        {
+          "factor": "people",
+          "text": "A fair number, but all aged 60 to 80. 15 dropped out, mostly from the strongest-time group. Muscle or joint complaints were the most common reason."
+        },
+        {
+          "factor": "length",
+          "text": "Reasonable for strength. Short for small differences in muscle growth."
+        },
+        {
+          "factor": "measurement",
+          "text": "Good tools, but the main test was a static pull, not a lift people trained."
+        },
+        {
+          "factor": "funding",
+          "text": "Paid for by a national science foundation. One author declared outside consulting, described as unrelated."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "This study gives no reason to rearrange your day to train at your strongest hour. Pick a time you can stick to and keep progressing.",
+      "enough_to_change_training": false
+    }
+  },
+  "made_by": {
+    "model": null,
+    "prompt_version": null,
+    "note": "Written by hand as a sample",
+    "date": "2026-12-24"
+  }
+}
