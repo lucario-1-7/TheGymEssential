@@ -255,11 +255,12 @@ export async function hasUserData() {
   return counts.some(n => n > 0)
 }
 
-// Wipe all user data (keeps nothing). Never call it before importAll(): that clears what
-// it replaces, and the read and saved reports have to be there to be merged.
-export async function clearAllData() {
+// Leaves the app as it is right after installing. Never call it before importAll(): that
+// clears what it replaces, and the read and saved reports have to be there to be merged.
+export async function startEmpty() {
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables) await t.clear()
+    await ensureSeeded()
   })
 }
 
@@ -310,8 +311,9 @@ function checkDump(dump) {
 
 // Replace all data from an exportAll() dump, except read and saved reports, which are
 // merged. The dump is checked before anything is cleared, and a failure later on rolls
-// the whole restore back.
-export async function importAll(dump) {
+// the whole restore back. Without `mergeReports` those are replaced too, for a dump that
+// belongs to another account.
+export async function importAll(dump, { mergeReports = true } = {}) {
   checkDump(dump)
   try {
     await db.transaction('rw', db.tables, async () => {
@@ -323,6 +325,7 @@ export async function importAll(dump) {
       }
       // Backups made before this table existed don't have it, and leave the phone's alone.
       const states = dump.tables[MERGED_TABLE]
+      if (!mergeReports) await db.reportState.clear()
       if (Array.isArray(states)) {
         const local = await db.reportState.toArray()
         await db.reportState.bulkPut(mergeReportState(local, states, Date.now()))

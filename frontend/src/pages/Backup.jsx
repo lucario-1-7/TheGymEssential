@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { backupToDrive, restoreFromDrive, getBackupInfo } from '../lib/driveBackup'
+import SwitchAccount from '../components/SwitchAccount'
 import { Button } from '../components/ui/button'
 import Page from '../components/Page'
 import Popup from '../components/Popup'
@@ -7,9 +8,9 @@ import Popup from '../components/Popup'
 // Drive backup screen: versioned backups in the hidden appData folder. Backup is
 // safe; restore is destructive (it replaces all local data), so it confirms first.
 export default function Backup() {
-  const [info, setInfo] = useState(null)      // { latest, count } | null
+  const [info, setInfo] = useState(null)      // { account, latest, count } | null
   const [checking, setChecking] = useState(false)
-  const [busy, setBusy] = useState(null)       // 'backup' | 'restore' | null
+  const [busy, setBusy] = useState(null)       // 'backup' | 'restore' | 'switch' | null
   const [confirming, setConfirming] = useState(false)
   const [popup, setPopup] = useState('')
 
@@ -20,7 +21,7 @@ export default function Backup() {
     try {
       setInfo(await getBackupInfo())
     } catch {
-      // Not signed in yet, or no backup — leave info null, don't nag on load.
+      // Not signed in yet, or offline. Leave info as it is, don't nag on load.
     } finally {
       setChecking(false)
     }
@@ -52,6 +53,12 @@ export default function Backup() {
     } finally {
       setBusy(null)
     }
+  }
+
+  function handleSwitched({ account, latest, count }) {
+    setBusy(null)
+    setInfo({ account, latest, count })
+    notify(`Now using ${account.email}`)
   }
 
   const last = info?.latest?.createdTime ? new Date(info.latest.createdTime).toLocaleString() : null
@@ -97,6 +104,17 @@ export default function Backup() {
             </div>
           )}
         </div>
+
+        {info?.account && (
+          <SwitchAccount
+            key={info.account.id}
+            account={info.account}
+            disabled={busy !== null}
+            onOpen={() => { setConfirming(false); setBusy('switch') }}
+            onClose={() => setBusy(null)}
+            onSwitched={handleSwitched}
+          />
+        )}
 
         <Popup show={!!popup} onClose={() => setPopup('')}>
           <span className="text-sm text-foreground">{popup}</span>

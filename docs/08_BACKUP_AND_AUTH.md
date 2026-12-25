@@ -9,7 +9,8 @@
 1. Go to **Backup** (`/backup`)
 2. Click **"Back up now"** → Google consent popup → data is uploaded to Drive
 3. Click **"Restore from Drive"** → confirms → local data is replaced with the backup
-4. On first launch, the **Onboarding** screen offers to restore from Drive before starting fresh
+4. Click **"Switch account"** → the data is backed up to the current account → pick another Google account → load that account's backup, or take the data along if it has none
+5. On first launch, the **Onboarding** screen offers to restore from Drive before starting fresh
 
 ---
 
@@ -141,7 +142,7 @@ export async function restoreFromDrive() {
 ### Step 3: importAll (db.js)
 
 ```js
-export async function importAll(dump) {
+export async function importAll(dump, { mergeReports = true } = {}) {
   checkDump(dump)                         // throws before anything is wiped
   try {
     await db.transaction('rw', db.tables, async () => {
@@ -171,6 +172,20 @@ Two things protect the user's data here:
 - **All or nothing.** The whole operation is one transaction, so either all tables are replaced or none are.
 
 One table is merged and not replaced: `reportState`, which says which research reports were read or saved. Older backups don't have it, and must not wipe it.
+
+---
+
+## Switching accounts (SwitchAccount.jsx)
+
+The card under the backup buttons shows which Google account is in use. The email comes from Drive's `about` endpoint, which the `drive.appdata` scope already allows. Switching goes in three steps:
+
+1. **Back up.** `backupBeforeSwitch()` saves the phone's data to the current account. If that fails, or a workout is still in progress, the switch stops here. It asks for the token with `stay`, which never opens a new sign-in, because that could end up in another account.
+2. **Pick an account.** `chooseAccount()` always shows Google's list of accounts. The app stays on the old account for now, so cancelling changes nothing.
+3. **Decide about the data.** If the new account has a backup, `load()` replaces the phone's data with it. If not, the user takes the data along (`move()`) or starts empty (`empty()`). Only then does the app remember the new account.
+
+A restore combines read and saved reports with the phone's. A switch replaces them, because they belong to the other account.
+
+While the OAuth consent screen is in Testing mode, only accounts on its list of test users can sign in.
 
 ---
 
@@ -333,6 +348,7 @@ The `VITE_` prefix is required — only `VITE_`-prefixed env vars are exposed to
 |---|---|
 | Add a "list all backups" UI | `driveBackup.js` → expose `listBackups`, `Backup.jsx` → new list section |
 | Restore a specific older backup (not just newest) | `driveBackup.js` → add `restoreVersion(fileId)`, `Backup.jsx` → selector UI |
+| Change how switching accounts works | `SwitchAccount.jsx` for the steps, `driveBackup.js` → `backupBeforeSwitch()` / `chooseAccount()` |
 | Change how many backups are kept | `driveBackup.js` → `KEEP` constant (currently 10) |
 | Add a different cloud provider | Create a new backup module alongside `driveBackup.js` |
 | Change what data is exported | `db.js` → `exportAll()` / `importAll()` |
