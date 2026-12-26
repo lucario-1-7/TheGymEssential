@@ -3,7 +3,7 @@ Writes the report on a paper with an AI model.
 
 The model only gets the paper's text, and only fills in what the paper says and what we make of
 it. The title, authors, IDs, dates and licence are copied from PubMed by code. Every draft goes
-through the checker.
+through the checker, and then a second model compares it with the paper.
 """
 
 import json
@@ -15,6 +15,7 @@ from check_report import (
     CATEGORIES, FACTORS, LOSS, MAX_CARD_LINE, MAX_HEADLINE, MAX_SHORT, MAX_SUMMARY_WORDS, PUBMED_FIELDS,
     Printed, advice, check_report, dig, is_number, state_of, text_of,
 )
+from review_report import review_report
 
 PROMPT_VERSION = "7"
 MODELS_TO_TRY = 2  # for one paper on one day
@@ -158,7 +159,15 @@ def make_messages(paper, source):
     ]
 
 
-CORRECT = """A program compared your answer with the paper and the instructions, and found this:
+class NotReviewed(NoAnswer):
+    """There is a good draft, but no second model was free to look at it."""
+
+    def __init__(self, reason, report):
+        super().__init__(reason)
+        self.report = report
+
+
+CORRECT = """Your answer was compared with the paper and the instructions, and this was found:
 {}
 
 Correct it and send the whole object again. Leave everything else as it is. If a figure isn't in the paper, take it out, don't replace it with a guess."""
@@ -267,12 +276,18 @@ def assemble(answer, paper, source, model, today):
     }
 
 
+def refreshed(report, paper, today):
+    """A draft from an earlier day, as if it had been finished today."""
+    return {**report, "added": today, "updated": today, "status": status_of(paper, today)}
+
+
 async def write_report(paper, source, models, today):
     """
     Returns the best draft, and the problems it still has.
 
-    A draft goes back once, with what the checker found and what could be better. If there are
-    still problems then, another model starts from the beginning.
+    A draft goes back once, with what the checker found, what could be better, and what a second
+    model found when the checker had nothing to say. If there are still problems then, another
+    model starts from the beginning. When no second model is free, NotReviewed has the draft.
     """
     start, wrote, best, score = make_messages(paper, source), set(), None, None
     for _ in range(MODELS_TO_TRY):
@@ -290,6 +305,13 @@ async def write_report(paper, source, models, today):
             answer = clean(answer)
             report = assemble(answer, paper, source, model, today)
             problems = check_report(report, paper, source)
+            if not problems:
+                try:
+                    problems, _ = await review_report(report, source, models, {model})
+                except NoAnswer as e:
+                    if best and best[1] == []:
+                        return best  # the one before only had wording that could be better
+                    raise NotReviewed(str(e), report) from None
             remarks = problems + advice(report, paper, source["text"])
             if best is None or (len(problems), len(remarks)) <= score:
                 best, score = (report, problems), (len(problems), len(remarks))

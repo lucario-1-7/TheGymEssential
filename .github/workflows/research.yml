@@ -30,7 +30,7 @@ defaults:
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 210
     permissions:
       contents: write # for the research-data branch
     environment:
@@ -62,9 +62,9 @@ jobs:
 
       - name: Find papers and write reports
         id: pipeline
-        # It ends by itself within about two hours. If it ever hangs, this stops it while the job
+        # It ends by itself within about two hours and three quarters. If it ever hangs, this stops it while the job
         # still has time to save.
-        timeout-minutes: 150
+        timeout-minutes: 180
         working-directory: pipeline
         env:
           NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}

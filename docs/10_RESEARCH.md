@@ -27,7 +27,7 @@ PubMed                                             ResearchLayer.jsx  (the mode 
 pipeline/daily.py                                  feed/store.js      (what the pages see)
    chooses up to 3 papers                              ▲
    an AI model writes the reports                      │
-   a checker goes over them                        feed/download.js   (fetches what changed)
+   they are checked, and compared with older ones  feed/download.js   (fetches what changed)
    │                                               feed/checkFeed.js  (keeps what is usable)
    ▼                                                   ▲
 feed: index.json + one file per month  ──────────▶  GitHub Pages (plain files, no server)
@@ -110,7 +110,7 @@ The colors are set on the class `.research` in `index.css`, with the same variab
 |---|---|---|
 | Headline, labels, links, summary | `Report.jsx` | The app builds the links from the PubMed ID and DOI, so a model can't link to a wrong page |
 | What this paper found | `PaperFindings.jsx`, `ResultBars.jsx` | Only the first result gets bars, with "Clear difference" or "Difference unclear" next to them |
-| What existing research shows | `ExistingResearch.jsx` | Says that nothing has been compared yet, until there is a knowledge base |
+| What existing research shows | `ExistingResearch.jsx` | Older papers from `pipeline/knowledge_base.json`, each with "Agrees", "Disagrees" or "Related". Code makes the verdict from those, not the model. It says so if there was nothing to compare with |
 | How much weight to give it | `EvidenceWeight.jsx` | A word with a reason and a caveat, never a score |
 | For your training | `Takeaway.jsx` | Turns red if the paper was retracted |
 
@@ -138,4 +138,5 @@ The tests need no browser: `node --test "tests/*.test.js"` in `frontend/`.
 | Change the colors | `index.css` → `.research` |
 | Add a tab | `lib/nav.js` → `researchTabs`, `research/screens.js` → `tabPages` |
 | Change which papers are chosen | `pipeline/choose_papers.py` |
-| Change which AI models write | `pipeline/models.toml` |
+| Change which AI models write and check | `pipeline/models.toml` |
+| Add papers to compare with | `python pipeline/approve_papers.py` |

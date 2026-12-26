@@ -1,4 +1,4 @@
-import { contextLabel, doiUrl, isRetracted, pubmedUrl } from '../labels'
+import { contextLabel, doiUrl, isRetracted, pubmedUrl, relationLabel } from '../labels'
 
 const NOTHING_TO_COMPARE = {
   none_available: 'There is nothing to compare this paper with yet, so its result stands on its own for now.',
@@ -36,8 +36,10 @@ export default function ExistingResearch({ report }) {
 function Source({ source }) {
   const url = source.pmid ? pubmedUrl({ paper: source }) : source.doi && doiUrl({ paper: source })
   const title = source.title ?? (source.pmid ? `PubMed ${source.pmid}` : source.doi)
+  const relation = relationLabel(source.relation)
   return (
-    <li className="flex min-h-11 items-center py-1">
+    <li className="flex min-h-11 flex-col justify-center py-1">
+      {relation && <span className="text-sm font-semibold">{relation}</span>}
       {url ? (
         <a href={url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center underline underline-offset-4">
           {title}

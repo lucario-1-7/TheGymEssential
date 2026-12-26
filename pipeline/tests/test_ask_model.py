@@ -41,10 +41,10 @@ def used_up(reset_in=3600 * 8):
 class Run:
     """The models of one run, with prepared replies instead of the internet."""
 
-    def __init__(self, replies, good=(A,), backup=(), keys=KEYS, patience=0):
+    def __init__(self, replies, good=(A,), backup=(), keys=KEYS, patience=0, checkers=()):
         self.replies, self.sent, self.output = list(replies), [], io.StringIO()
         self.http = httpx.AsyncClient(transport=httpx.MockTransport(self.handle))
-        self.models = Models(self.http, keys, good, backup, patience)
+        self.models = Models(self.http, keys, good, backup, patience, checkers)
 
     async def handle(self, request):
         self.sent.append(json.loads(request.content)["model"])
@@ -201,6 +201,32 @@ class ModelsTest(unittest.TestCase):
         self.assertTrue(Run([], keys={}).models.finished)
         self.assertTrue(Run([], patience=-ask_model.LAST_CALL - 1).models.finished)
 
+    def test_checkers_only_check(self):
+        run = Run([busy(), reply(), busy(), reply()], [A], [B], checkers=[GROQ, B], patience=FOREVER)
+        self.assertEqual((run.ask(check=True)[1], run.sent), ("b:free", ["x", "b:free"]))
+        with self.assertRaises(NoAnswer):
+            Run([], [A], checkers=[GROQ]).ask(check=True, without={"x"})
+        # Groq's answers don't count towards the day's 50, and without anyone to check, writing makes no sense.
+        run = Run([reply()], [A], checkers=[GROQ])
+        run.ask(check=True)
+        self.assertEqual((run.models.answers, run.models.finished), (0, False))
+        run.models.out["x"] = "gone"
+        self.assertTrue(run.models.finished)
+
+    def test_waits_a_moment_when_a_model_says_so(self):
+        with mock.patch.object(ask_model.asyncio, "sleep", mock.AsyncMock()) as sleep:
+            run = Run([error(429, headers={"Retry-After": "3"}), reply()], [GROQ, A])
+            self.assertEqual((run.ask()[1], sleep.await_args.args), ("x", (4,)))
+            for headers in ({"Retry-After": "900"}, {"Retry-After": "soon"}, {}):  # then the next one gets the question
+                self.assertEqual(Run([error(429, headers=headers), reply()], [GROQ, A]).ask()[1], "a:free")
+
+    def test_the_weaker_checker_comes_last(self):
+        with mock.patch.object(ask_model, "SHORT_PATIENCE", 0), self.assertRaises(NoAnswer):
+            Run([busy()], [A], checkers=[GROQ]).ask(check=True)
+        run = Run([used_up(), reply()], [A], checkers=[B])
+        run.models.backup_checkers = [("groq", "y")]
+        self.assertEqual(run.ask(check=True)[1], "y")
+
     def test_errors_never_show_the_key(self):
         run = Run([error(400, message="secret-one"), httpx.ConnectError("secret-one"), error(401, message="secret-two"), httpx.InvalidURL("x")], [A, B], [GROQ])
         with self.assertRaises(NoAnswer) as caught:
@@ -216,9 +242,13 @@ class ModelsTest(unittest.TestCase):
 
 class SettingsTest(unittest.TestCase):
     def test_the_real_ones_are_all_free(self):
-        good, backup = ask_model.load_models()
+        good, backup, *checkers = ask_model.load_models()
+        checkers = sum(checkers, [])
         self.assertTrue(good and all(provider == "openrouter" for provider, _ in good))
         self.assertIn("groq", dict(backup))
+        # Whoever wrote the report, and whichever provider is down, somebody else can still read it.
+        for provider in ("openrouter", "groq"):
+            self.assertGreater(sum(checker[0] == provider for checker in checkers), 1)
 
     def test_mistakes_are_named(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -226,7 +256,8 @@ class SettingsTest(unittest.TestCase):
             for text, expected in [
                     ('[good]\nopenrouter = ["z-ai/glm-5.3"]', "isn't a free model"), ('[good]\nother = ["x:free"]', "isn't a free model"),
                     ('[good]\nopenrouter = ["x:free"]\n[backup]\nopenrouter = ["x"]', "isn't a free model"), ("[good]\nopenrouter = [1]", "isn't a free model"),
-                    ('[backup]\nopenrouter = ["x:free"]', "no good models"), ("", "no good models"), ("[good", "can't be read"), ("good = 3", "should have a list"),
+                    ('[backup]\nopenrouter = ["x:free"]', "no good models"),
+                    ('[good]\nopenrouter = ["x:free"]\n[checkers]\nopenrouter = ["x:free"]', "fewer than two checkers"), ('[good]\nopenrouter = ["x:free"]\n[checkers]\ngroq = 1', "should have a list"), ("", "no good models"), ("[good", "can't be read"), ("good = 3", "should have a list"),
                     ("[good]\nopenrouter = 3", "should have a list"), ('[good]\nopenrouter = ["x:free"]\n[backup]\ngroq = "x"', "should have a list")]:
                 path.write_text(text, encoding="utf-8")
                 with self.assertRaisesRegex(SettingsError, expected, msg=text):

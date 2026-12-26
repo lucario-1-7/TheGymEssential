@@ -177,6 +177,12 @@ class Registry:
         latest = date.fromisoformat(self.papers[pmid]["found"]) + timedelta(HOLD_DAYS)
         self._set(pmid, "waiting", problem, problem=problem, until=min(today + timedelta(WAIT_DAYS), latest).isoformat())
 
+    def comparison_failed(self, pmid, today):
+        """Several runs on one day count once."""
+        entry = self.papers[pmid]
+        if entry.get("compare_tried") != today.isoformat():
+            entry.update(compare_tried=today.isoformat(), compare_tries=entry.get("compare_tries", 0) + 1)
+
     def order(self):
         """Published papers with the best of each day first, for build_feed.py --order."""
         published = [(entry["published"], entry["place"], pmid) for pmid, entry in self.papers.items() if entry["state"] == "published"]

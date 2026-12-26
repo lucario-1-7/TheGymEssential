@@ -33,6 +33,7 @@ const AGREEMENT = {
   adds_nuance: 'Adds detail to earlier research',
   mixed: 'Earlier research is mixed',
 }
+const RELATIONS = { agrees: 'Agrees', disagrees: 'Disagrees', related: 'Related' }
 const CONTEXT = { none_available: 'No curated context yet', no_match: 'No related papers found' }
 
 const sentence = (value) => {
@@ -50,6 +51,8 @@ export const ratingLabel = (report) =>
 export const differenceLabel = (difference) => DIFFERENCES[difference] ?? 'Difference unclear'
 export const factorLabel = (factor) => FACTORS[factor] ?? sentence(factor)
 export const missingLabel = (reason) => MISSING[reason] ?? 'Not available'
+
+export const relationLabel = (relation) => RELATIONS[relation]
 
 export function contextLabel(existing) {
   if (existing.state === 'compared') return AGREEMENT[existing.agreement] ?? 'Compared with earlier research'

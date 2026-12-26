@@ -2,8 +2,9 @@
 Asks a free AI model for an answer in a fixed format.
 
 `models.toml` says which models. The good ones are often busy, so a run keeps asking them for up to
-an hour. After that the backups get a turn. Only free models are allowed, so a mistake in the
-settings can't cost money. Every kind of retry has a limit, so a run always ends.
+two hours. After that the backups get a turn. The checkers only read finished reports. Only free
+models are allowed, so a mistake in the settings can't cost money. Every kind of retry has a limit,
+so a run always ends.
 """
 
 import asyncio
@@ -30,12 +31,13 @@ LEAST_ROOM = 2000        # tokens a report needs
 MOST_TOKENS = 40_000     # a model may write this much. Most of it is thinking, so a low limit cuts the report off
 TIMEOUT = 10 * 60        # seconds for one answer
 PAUSE = 45               # seconds before asking busy models again. That costs nothing, and asking often helps
-PATIENCE = 60 * 60       # seconds a run waits for the good models, all papers together
+PATIENCE = 2 * 60 * 60   # seconds a run waits for the good models, all papers together
+A_MOMENT = 65             # seconds. Groq's limit is for each minute, and it says when it has room again
 SHORT_PATIENCE = 5 * 60  # seconds a question waits for the backups, or for a second good model
 LAST_CALL = 30 * 60      # seconds after PATIENCE in which new questions may still start
 BAD_ANSWERS = 2          # to the same question, before a model isn't asked it any more
 STRIKES = 5              # bad answers in the whole run, before a model isn't asked anything any more
-ENOUGH = 24              # answers in a run, before no more papers are started. OpenRouter gives 50 a day, busy ones not counted
+ENOUGH = 24              # answers from OpenRouter in a run, before no more papers are started. It gives 50 a day, busy ones not counted
 
 
 class SettingsError(Exception):
@@ -48,6 +50,10 @@ class ModelError(Exception):
 
 class Busy(ModelError):
     """The model can't answer right now. Asking again costs none of the day's free requests."""
+
+    def __init__(self, problem, wait=None):
+        super().__init__(problem)
+        self.wait = wait  # seconds, when it says how long
 
 
 class Unusable(ModelError):
@@ -74,22 +80,24 @@ def is_free(provider, model):
 
 
 def load_models(path=SETTINGS):
-    """The good models and the backups, each a list of (provider, model) in the order to ask them."""
+    """The good models, the backups, the checkers and their backups, each a list of (provider, model) in the order to ask them."""
     try:
         settings = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise SettingsError(f"{path.name} can't be read: {e}") from None
     groups = []
-    for name in ("good", "backup"):
+    for name in ("good", "backup", "checkers", "backup_checkers"):
         providers = settings.get(name, {})
         if not isinstance(providers, dict) or not all(isinstance(models, list) for models in providers.values()):
             raise SettingsError(f"{path.name}: [{name}] should have a list of models for each provider")
         groups.append([(provider, model) for provider, models in providers.items() for model in models])
-    for provider, model in groups[0] + groups[1]:
+    for provider, model in sum(groups, []):
         if not is_free(provider, model):
             raise SettingsError(f"{path.name}: '{model}' from '{provider}' isn't a free model")
     if not groups[0]:
         raise SettingsError(f"{path.name} lists no good models")
+    if len({model for _, model in groups[2] + groups[3]}) < 2:
+        raise SettingsError(f"{path.name} lists fewer than two checkers. A model can't check its own report")
     return groups
 
 
@@ -151,7 +159,8 @@ def refusal(provider, resp, error):
         return DayUsedUp("the day's free requests are used up")
     # 502 means that the model itself gave a bad answer. The other codes in the 500s are trouble at the provider.
     if status == 429 or status >= 500 and status != 502:
-        return Busy(f"busy (status {status})")
+        wait = resp.headers.get("retry-after", "")
+        return Busy(f"busy (status {status})", int(wait) if wait.isdigit() else None)
     return ModelError(f"status {status}")
 
 
@@ -182,18 +191,19 @@ def read_json(content):
 class Models:
     """Finds a model that answers, and remembers which ones gave trouble."""
 
-    def __init__(self, http, keys, good, backup=(), patience=PATIENCE):
+    def __init__(self, http, keys, good, backup=(), patience=PATIENCE, checkers=(), backup_checkers=()):
         self.http, self.keys = http, keys
         self.good, self.backup = list(good), list(backup)
+        self.checkers, self.backup_checkers = list(checkers), list(backup_checkers)
         self.until = time.monotonic() + patience
-        self.answers = 0
+        self.answers = 0       # from OpenRouter, which is the one that counts them by the day
         self.tally = {}        # for the log: how often each model answered, or didn't
         self.bad = Counter()   # bad answers of each model
         self.out = {}          # models and providers that can't be used any more, and why
         self.gone = []         # models that aren't offered any more
         self.trouble = {}      # the last problem with each provider, leaving out busy ones
         self.answered = set()  # providers that gave a usable answer
-        for provider, _ in self.good + self.backup:
+        for provider, _ in self.good + self.backup + self.checkers + self.backup_checkers:
             if not keys.get(provider):
                 self.out[provider] = self.trouble[provider] = "there is no key"
 
@@ -207,30 +217,33 @@ class Models:
     @property
     def finished(self):
         """Whether it makes no sense to start on another paper: no time, nobody left to ask, or enough for one day."""
-        nobody = all(provider in self.out or model in self.out for provider, model in self.good + self.backup)
-        return self._too_late() or nobody or self.answers >= ENOUGH
+        def silent(models):
+            return bool(models) and all(provider in self.out or model in self.out for provider, model in models)
+        return self._too_late() or silent(self.good + self.backup) or silent(self.checkers + self.backup_checkers) or self.answers >= ENOUGH
 
     def _too_late(self):
         return time.monotonic() > self.until + LAST_CALL
 
-    async def ask(self, messages, schema, without=(), patient=True):
+    async def ask(self, messages, schema, without=(), patient=True, check=False):
         """
         The first usable answer, and the model that gave it.
 
         without: models not to ask. patient=False only asks each good model once, for an answer
-        that would be nice to have.
+        that would be nice to have. check=True asks the checkers instead of the models that write.
         """
         problems, bad = {}, Counter()
-        for group in (self.good, self.backup) if patient else (self.good,):
+        for group in (self.checkers, self.backup_checkers) if check else (self.good, self.backup) if patient else (self.good,):
             until = time.monotonic() + SHORT_PATIENCE
             if group is self.good:
                 # When one model had its turn, an hour for another one would leave no time for the next papers.
                 until = min(until, self.until) if without else self.until
+            elif group is self.checkers:
+                until = max(until, self.until)  # a finished report is worth waiting for
             left = [(provider, model) for provider, model in group if model not in without]
             while left:
                 for provider, model in list(left):
                     try:
-                        return await self._ask(provider, model, messages, schema), model
+                        return await self._ask_in_a_moment(provider, model, messages, schema), model
                     except ModelError as e:
                         problems[model] = e
                         bad[model] += not isinstance(e, Busy)
@@ -240,6 +253,15 @@ class Models:
                     break
                 await asyncio.sleep(PAUSE)
         raise NoAnswer("; ".join(f"{model}: {problem}" for model, problem in problems.items()) or "no other model is left")
+
+    async def _ask_in_a_moment(self, provider, model, messages, schema):
+        try:
+            return await self._ask(provider, model, messages, schema)
+        except Busy as e:
+            if e.wait is None or e.wait > A_MOMENT:
+                raise
+            await asyncio.sleep(e.wait + 1)
+        return await self._ask(provider, model, messages, schema)
 
     async def _ask(self, provider, model, messages, schema):
         if self._too_late():
@@ -263,12 +285,12 @@ class Models:
             self._remember(provider, model, e)
             raise
         tally["good answers"] += 1
-        self.answers += 1
+        self.answers += provider == "openrouter"
         self.answered.add(provider)
         return answer
 
     def _remember(self, provider, model, problem):
-        self.answers += 1
+        self.answers += provider == "openrouter"
         self.bad[model] += 1
         if isinstance(problem, ModelGone):
             self.gone.append(model)

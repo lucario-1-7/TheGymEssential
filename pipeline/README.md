@@ -18,11 +18,12 @@ python daily.py                # every day after that
 python daily.py --dry-run      # shows the choice, saves nothing
 ```
 
-Searches PubMed since the last run, records every paper it finds in `data/registry.json`, and chooses today's three or fewer. An AI model writes a report on each, the checker goes over it, and the feed is built. It also asks PubMed again about every paper that already has a report (see [below](#corrections-and-retractions)). Next to the registry you then find:
+Searches PubMed since the last run, records every paper it finds in `data/registry.json`, and chooses today's three or fewer. An AI model writes a report on each, the checker goes over it, and a second model compares it with the paper. Then the report is set next to older papers from the knowledge base, and the feed is built. It also asks PubMed again about every paper that already has a report (see [below](#corrections-and-retractions)). Next to the registry you then find:
 
 - `reports/`: one file per paper
 - `feed/`: what the app downloads
-- `drafts/`: drafts that didn't pass the checker, with the reasons
+- `drafts/`: drafts that didn't pass the checks, with the reasons
+- `unread/`: good drafts that no second model was free to read yet
 
 The registry (`registry.py`) is what stops a paper from being written up twice, so keep it safe. Each paper is `waiting`, `published`, `rejected` or `failed`, with the reason. A paper that isn't chosen competes again for five days. A missed day is caught up, up to 30 days back.
 
@@ -30,19 +31,21 @@ To take a report back, delete its file from `reports/` and run again. Phones rem
 
 ### When something goes wrong
 
-A run can be stopped at any moment and started again. Everything is saved as soon as it is done, and a second run on the same day only fills the places that are left. A paper that has to wait doesn't use up its place: the next best one gets a turn, until there is no time left (about an hour and a half) or the models have given 24 answers.
+A run can be stopped at any moment and started again. Everything is saved as soon as it is done, and a second run on the same day only fills the places that are left. A paper that has to wait doesn't use up its place: the next best one gets a turn, until there is no time left (about two and a half hours) or OpenRouter's models have given 24 answers.
 
 | What happens | What the run does |
 |---|---|
 | PubMed is down, or most of its records can't be read | Tries four times, then stops without changing anything. The next run searches the missed days too. |
 | The full text can't be reached | The paper waits for the next day. It never quietly falls back to the abstract. |
-| A model is busy | Asks the good models again for up to an hour in all, then the backups. When a report needs a second model, it waits only 5 minutes for a good one. |
+| A model is busy | Asks the good models again for up to two hours in all, then the backups. When a report needs a second model, it waits only 5 minutes for a good one. |
 | A model gives a bad answer | Asks it once more later. After five bad answers it is left out for the rest of the run. |
 | A model is no longer offered | Goes on without it and tells you. |
 | OpenRouter's free requests are used up | Goes to Groq at once. Its free plan has no room for a full paper, so those wait for the next day. |
 | A key is missing or refused, or every answer from a provider is bad | Goes on with the other provider and tells you. |
 | No model answers | The paper waits for the next day, for up to 15 days. That doesn't count as a try. |
-| A report has problems | The model gets the list and one chance to correct it. Then a second model starts fresh. After three days like that the paper is given up. |
+| No second model is free to read a report | The draft is kept in `unread/`, and the next day it only has to be read. |
+| A report has problems, found by the checker or by the second model | The model gets the list and one chance to correct it. Then a second model starts fresh. After three days like that the paper is given up. |
+| A comparison with older papers can't be made | The report goes out without it, and the comparison is added on the first day that it works. After three bad ones it is given up. |
 | Our own code fails on a paper | The other papers go on, and you are told where it went wrong. |
 | The feed can't be built | The feed that was published stays as it is, and you are told which file is wrong. |
 | Report files have gone missing | The feed is built without them, and you are told how many there were before. |
@@ -81,16 +84,40 @@ When PubMed Central can't be reached, `basis` is null and there is no text. Leav
 
 `write_report.py` has the instructions for the model and the format of its answer. The model only gets the paper's text. Title, authors, IDs, dates and licence are filled in by code.
 
-`models.toml` lists the good models and the backups, in the order they are asked. The run stops if one of them isn't free.
+`review_report.py` has a second model compare every report that passes the checker with its paper. It catches wrong meaning, such as "both improved" told as "only one improved". It has to quote the report and the paper for each mistake, and quotes that aren't real don't count.
 
-What that takes, measured on 25 December 2026:
+`models.toml` lists the good models, the backups and the models that read the reports, in the order they are asked. The run stops if one of them isn't free.
 
-- A report took one or two answers, and a run of three reports four or six. When a report fails the check, a second model gets two more. After 24 answers a run starts no new paper.
+What that takes, measured on 25 December 2026, before there was a second model and a comparison:
+
+- A report took one or two answers, and a run of three reports four or six. When a report fails the check, a second model gets two more. After 24 answers from OpenRouter a run starts no new paper.
 - OpenRouter gives 50 free answers a day for all its free models together, and starts again at 00:00 UTC. A busy answer doesn't count.
-- Groq takes 8,000 tokens a minute, which is enough for an abstract but not for a full paper.
+- Groq takes 8,000 tokens a minute for each model, which is enough for an abstract but not for a full paper. Qwen gives 100 answers a day there, and only about 1,000 tokens of answer a minute. Beyond that Groq refuses the question, and the next model gets it.
 - A run took between 27 and 59 minutes. Nearly all of that was waiting for busy models.
 
 Change the instructions or the models only together with a test: let the new version write about a few papers you know, and read the drafts against the papers.
+
+## Compare with older papers
+
+`knowledge_base.json` holds the papers a new one is compared with, each approved by a person and summed up in our own words. `use` says how far a paper can carry a claim: `evidence`, `support` or `background`.
+
+`knowledge_base.py` finds the closest six by the rare words they share with the report, and adds up to four strong ones on the same topic as the first. `compare_research.py` has a model say for each one whether it agrees, disagrees, is only related or is about something else. Code makes the verdict from that:
+
+- "Supports" and "conflicts" take at least one `evidence` paper. With only weaker ones the report "adds detail".
+- If related papers point both ways, the verdict is "mixed" and both sides are shown. At most five papers are listed, and the two sides take turns.
+- A study that couldn't tell never supports or conflicts with anything.
+- Papers that PubMed lists as retracted are left out.
+
+A second model checks the comparison too. Old reports without one get theirs in the next run.
+
+To add papers that got a report:
+
+```
+python approve_papers.py                       # asks about each one, the newest first
+python approve_papers.py --yes 123 --no 456    # without questions
+```
+
+A paper you say no to never comes back. Commit `knowledge_base.json` to `main` afterwards.
 
 ## Check a report
 

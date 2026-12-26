@@ -320,8 +320,8 @@ FORMAT = fields({
             "agreement": maybe(one_of("supports", "conflicts", "adds_nuance", "mixed")),
             "text": maybe(text()),
             "sources": each(fields({
-                "title": plain, "pmid": maybe(pmid), "doi": maybe(doi),
-            }, optional=["pmid", "doi"]), can_be_empty=True),
+                "title": plain, "pmid": maybe(pmid), "doi": maybe(doi), "relation": one_of("agrees", "disagrees", "related"),
+            }, optional=["pmid", "doi", "relation"]), can_be_empty=True),
         }),
         "weight": fields({
             "rating": one_of("preliminary", "limited", "more_persuasive"),

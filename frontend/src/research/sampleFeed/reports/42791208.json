@@ -131,10 +131,17 @@
     "summary": "Researchers tested older adults at four times of day to find when each was strongest and weakest. For 12 weeks, some trained at their strongest time, some at their weakest, and some didn't join the program. The two training groups ended up about the same in strength and lean mass, and neither clearly beat the people who didn't join.",
     "result_type": "no_effect_found",
     "existing_research": {
-      "state": "none_available",
-      "agreement": null,
-      "text": null,
-      "sources": []
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "One older review compared morning and evening training and also found no clear winner for strength or muscle. The new study fits that, in older adults who trained at their strongest time of day. It is the only paper we have on this question.",
+      "sources": [
+        {
+          "title": "The effects of time of day-specific resistance training on adaptations in skeletal muscle hypertrophy and muscle strength: A systematic review and meta-analysis",
+          "pmid": "30704301",
+          "doi": "10.1080/07420528.2019.1567524",
+          "relation": "agrees"
+        }
+      ]
     },
     "weight": {
       "rating": "limited",

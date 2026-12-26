@@ -75,7 +75,7 @@ const hasReportShape = shape({
       state: isText,
       agreement: orNull(isString),
       text: orNull(isString),
-      sources: orNull(listOf(shape({ title: orNull(isString), pmid: orNull(isPmid), doi: orNull(isDoi) }))),
+      sources: orNull(listOf(shape({ title: orNull(isString), pmid: orNull(isPmid), doi: orNull(isDoi), relation: orNull(isString) }))),
     }),
     weight: shape({
       rating: isText,

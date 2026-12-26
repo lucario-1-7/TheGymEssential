@@ -4,14 +4,30 @@
 # Free models come and go. To find new ones that can follow a fixed format:
 # https://openrouter.ai/models?max_price=0&supported_parameters=structured_outputs
 
-# Often busy, so a run keeps asking them for up to an hour.
+# Often busy, so a run keeps asking them for up to two hours.
 [good]
 openrouter = [
     "particle-ai/particle-1:free",
     "z-ai/glm-5.3:free",
 ]
 
-# Asked when that hour is over. Groq's free plan only has room for an abstract, not for a full paper.
+# Asked when that time is over. Groq's free plan only has room for an abstract, not for a full paper.
 [backup]
 openrouter = ["nvidia/nemotron-3.5-super-vl:free"]
 groq = ["qwen/qwen3.8-27b"]
+
+# These compare a finished report with its paper, and a report with older papers. A model never checks
+# its own work. Qwen found all 12 mistakes planted to test it, and its answers don't count towards
+# OpenRouter's 50 a day. It can't take a full paper though, and Groq lets it write only about 1,000
+# tokens a minute, so the others are needed too.
+[checkers]
+groq = ["qwen/qwen3.8-27b"]
+openrouter = [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "z-ai/glm-5.3:free",
+    "particle-ai/particle-1:free",
+]
+
+# Only when none of those can answer, because it also calls some correct sentences wrong.
+[backup_checkers]
+groq = ["openai/gpt-oss-120b"]

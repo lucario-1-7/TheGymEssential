@@ -4,6 +4,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -63,8 +64,15 @@ class FakeModels:
 
     def __init__(self, *answers):
         self.answers, self.asked, self.without, self.patient = list(answers), [], [], []
+        self.reviews, self.reviewed = [], []  # what the second model says. When nothing is prepared, it finds no mistakes
 
-    async def ask(self, messages, schema, without=(), patient=True):
+    async def ask(self, messages, schema, without=(), patient=True, check=False):
+        if check:
+            self.reviewed.append((messages, set(without)))
+            answer = self.reviews.pop(0) if self.reviews else {"mistakes": []}
+            if isinstance(answer, Exception):
+                raise answer
+            return answer, "reader:free"
         self.asked.append(messages)
         self.without.append(set(without))
         self.patient.append(patient)
@@ -75,9 +83,10 @@ class FakeModels:
         return copy.deepcopy(content), model
 
 
-def write(*answers, the_paper=None, the_source=None):
+def write(*answers, the_paper=None, the_source=None, reviews=()):
     """Returns the report, its problems and the fake models."""
     models = FakeModels(*(answer if isinstance(answer, (tuple, Exception)) else ("a:free", answer) for answer in answers))
+    models.reviews = list(reviews)
     return *asyncio.run(wr.write_report(the_paper or paper(), the_source or source(), models, "2026-12-25")), models
 
 
@@ -93,6 +102,7 @@ def changed(**changes):
     return answer
 
 
+WRONG = {"mistakes": [{"report_says": "Both got stronger, and sets of 6 gained more", "paper_says": "Bench press strength rose by 9.5 kg with sets of 6", "why": "It is made up."}]}
 INVENTED = changed(analysis__summary="They gained 77 kg.")
 
 
@@ -145,6 +155,26 @@ class WriteTest(unittest.TestCase):
             self.assertEqual((problems, [group["value"] for group in report["reported"]["results"][0]["groups"]]), ([], expected))
         report, problems, models = write(*[results("Fat mass", 4.67)] * 2, ("b:free", ANSWER), the_source=losses)
         self.assertIn("4.67 has lost its minus sign", models.asked[1][-1]["content"])  # a change or a final value? Only the model knows
+
+    def test_a_mistake_a_second_model_can_prove_goes_back_once(self):
+        report, problems, models = write(ANSWER, ANSWER, reviews=[WRONG])
+        self.assertEqual((problems, len(models.asked), len(models.reviewed)), ([], 2, 2))
+        self.assertIn('"Both got stronger, and sets of 6 gained more" is wrong. The paper says', models.asked[1][-1]["content"])
+        self.assertEqual(models.reviewed[0][1], {"a:free"})  # the writer never reads its own report
+        report, problems, models = write(("a:free", ANSWER), ("a:free", ANSWER), ("b:free", ANSWER), ("b:free", ANSWER), reviews=[WRONG] * 4)
+        self.assertEqual((len(problems), models.without[2], models.reviewed[3][1]), (1, {"a:free"}, {"b:free"}))
+
+    def test_a_draft_that_fails_the_checker_is_not_read(self):
+        self.assertEqual(len(write(INVENTED, ANSWER)[2].reviewed), 1)
+
+    def test_nobody_to_read_a_good_draft(self):
+        with self.assertRaises(wr.NotReviewed) as caught:
+            write(ANSWER, reviews=[NoAnswer("busy")])
+        self.assertEqual(caught.exception.report["analysis"]["headline"], ANSWER["analysis"]["headline"])
+        # A draft that was read before is good enough when only its wording could be better.
+        spoken = changed(analysis__summary="Sets of 6 leads to more strength than sets of 12. Both got stronger in 8 weeks.")
+        with mock.patch.object(wr, "advice", lambda *_: ["say it better"]):
+            self.assertEqual(write(spoken, ANSWER, reviews=[{"mistakes": []}, NoAnswer("busy")])[1], [])
 
     def test_no_model_left(self):
         with self.assertRaises(NoAnswer):
