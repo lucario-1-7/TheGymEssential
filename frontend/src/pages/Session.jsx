@@ -8,6 +8,9 @@ import { Input } from '../components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import Page from '../components/Page'
 import Popup from '../components/Popup'
+import PrBar from '../components/PrBar'
+import PrRecap from '../components/PrRecap'
+import CountUp from '../components/CountUp'
 import { tapLight, celebrate } from '../lib/haptics'
 import { readTimer, saveTimer, clearTimer, elapsedMs, toggleTimer, toMinutes } from '../lib/sessionTimer'
 import { EMPTY_FORM, readDraft, saveDraft, clearDrafts } from '../lib/setDrafts'
@@ -32,7 +35,7 @@ function fetchSuggestion(userId, exerciseId, sessionId) {
   return get(`/sessions/${userId}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
 }
 
-// The exercises that had their PR popup in this workout. The next PRs on them only glow, so
+// The exercises that had their PR popup in this workout. The next PRs on them only get the bar, so
 // working up in weight doesn't bring it back every set. Kept here so leaving the page and
 // coming back doesn't start over.
 let celebrated = { sessionId: null, exercises: new Set() }
@@ -53,9 +56,10 @@ export default function Session() {
   const [showExercisePicker, setShowExercisePicker] = useState(false)
   const [search, setSearch] = useState('')
   const [suggestion, setSuggestion] = useState({})
-  const [showPr, setShowPr] = useState(false)
-  const [fresh, setFresh] = useState({}) // sets logged since this page opened: 'set', or 'pr' for one that glows
+  const [prPopup, setPrPopup] = useState(null) // the set it is for
+  const [fresh, setFresh] = useState({}) // sets logged since this page opened: 'set' or 'pr'
   const [showEndConfirm, setShowEndConfirm] = useState(false)
+  const [prs, setPrs] = useState([]) // for the recap at the end
   const [endFlow, setEndFlow] = useState(null)
   const [endNotes, setEndNotes] = useState('')
 
@@ -183,7 +187,7 @@ export default function Session() {
     const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
     onSaved()
     const firstPr = is_pr && isFirstPr(sessionId, exerciseId)
-    setFresh(prev => ({ ...prev, [newSet.id]: is_pr && !firstPr ? 'pr' : 'set' }))
+    setFresh(prev => ({ ...prev, [newSet.id]: is_pr ? 'pr' : 'set' }))
     setSession(prev => ({
       ...prev,
       session_exercises: prev.session_exercises.map(se =>
@@ -194,7 +198,7 @@ export default function Session() {
     }))
     // Celebrate a new weight PR: a working set heavier than the previous best.
     if (firstPr) {
-      setShowPr(true)
+      setPrPopup(newSet.id)
       celebrate()       // strong congratulatory buzz
     } else {
       tapLight()        // gentle tap on a normal set
@@ -216,6 +220,13 @@ export default function Session() {
     await refreshSuggestion(exerciseId)
   }
 
+  async function openEnd() {
+    setPrs(await get(`/sessions/detail/${sessionId}/prs`).catch(() => []))
+    setPrPopup(null)
+    setEndFlow(null)
+    setShowEndConfirm(true)
+  }
+
   if (!session) return <Page loading />
 
   return (
@@ -231,10 +242,7 @@ export default function Session() {
           </button>
           <button
             className="rounded-full border border-border/80 bg-secondary/80 px-4 py-1.5 text-xs font-semibold text-red-500 transition-all hover:bg-secondary hover:text-red-400"
-            onClick={() => {
-              setShowEndConfirm(true)
-              setEndFlow(null)
-            }}
+            onClick={openEnd}
           >
             End session
           </button>
@@ -252,6 +260,7 @@ export default function Session() {
             
               {!endFlow && (
                 <div className="text-center pb-2">
+                  {prs.length > 0 && <PrRecap prs={prs} />}
                   <p className="text-base font-medium mb-6">Did it go well?</p>
                   <div className="flex justify-center gap-4">
                     <Button onClick={() => setEndFlow('yes')}>Yes</Button>
@@ -390,10 +399,11 @@ export default function Session() {
           </div>
         )}
 
-        <Popup show={showPr} onClose={() => setShowPr(false)}>
-          <div className="flex flex-col items-center gap-3 text-center">
-            <img src={excitedHappy} alt="" className="h-24 w-24" />
-            <p className="text-base font-bold text-yellow-300">You hit your PR! Well done!</p>
+        <Popup key={prPopup} show={prPopup != null} onClose={() => setPrPopup(null)} className="pr-popup relative">
+          <PrBar stay tall />
+          <div className="relative flex flex-col items-center gap-3 text-center">
+            <img src={excitedHappy} alt="" className="pr-hop h-24 w-24" />
+            <p className="pr-shadow text-base font-bold text-yellow-300">You hit your PR! Well done!</p>
           </div>
         </Popup>
       </div>
@@ -507,17 +517,13 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
         {se.sets?.length > 0 && (
           <div className="space-y-1">
             {se.sets.map(s => (
-              <div key={s.id} className={`relative flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0 ${fresh[s.id] ? 'set-in' : ''}`}>
-                {fresh[s.id] === 'pr' && (
-                  <span className="pr-glow pointer-events-none absolute -inset-x-2 inset-y-0 flex items-center justify-end rounded-lg bg-yellow-300/10 pr-11 text-xs font-semibold text-yellow-300 ring-1 ring-inset ring-yellow-300/50">
-                    New PR
-                  </span>
-                )}
-                <span className="relative text-muted-foreground font-medium w-16">
+              <div key={s.id} className={`relative flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0 ${fresh[s.id] ? 'set-in' : ''} ${fresh[s.id] === 'pr' ? 'pr-row' : ''}`}>
+                {fresh[s.id] === 'pr' && <PrBar className="-inset-x-2 inset-y-px rounded-lg" />}
+                <span className="pr-ink relative text-muted-foreground font-medium w-16">
                   Set {s.set_number}{s.is_warmup ? ' (W)' : ''}
                   {fresh[s.id] && <Check className="set-tick absolute right-0 top-0.5 h-4 w-4 text-primary" aria-hidden="true" />}
                 </span>
-                <div className="flex-1 text-left px-2">
+                <div className="pr-ink relative flex-1 text-left px-2">
                   <div className="text-foreground">
                     {s.side !== 'both' && (
                       <span className="text-muted-foreground mr-1">{s.side === 'left' ? 'L' : 'R'}</span>
@@ -526,9 +532,10 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
                   </div>
                   {s.notes && <div className="text-xs text-muted-foreground mt-0.5">{s.notes}</div>}
                 </div>
+                {fresh[s.id] === 'pr' && <span className="pr-tag relative shrink-0 text-xs font-bold text-white">New PR</span>}
                 <button
                   onClick={() => onDeleteSet(s.id)}
-                  className="text-muted-foreground/50 hover:text-red-400 text-lg px-2"
+                  className="pr-ink relative text-muted-foreground/50 hover:text-red-400 text-lg px-2"
                 >
                   ×
                 </button>
@@ -552,7 +559,7 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
               {suggestion.pr && (
                 <div className="bg-secondary/30 p-2.5 rounded-xl border border-border/50">
                   <p className="text-muted-foreground font-medium mb-1 flex items-center gap-1 uppercase tracking-wider text-[10px]">Personal Best</p>
-                  <p className="text-foreground font-medium">{suggestion.pr.weight_kg}kg × {suggestion.pr.reps}</p>
+                  <p className="text-foreground font-medium"><CountUp value={suggestion.pr.weight_kg} />kg × {suggestion.pr.reps}</p>
                   <p className="text-muted-foreground text-[10px] mt-0.5">{suggestion.pr.date}</p>
                 </div>
               )}

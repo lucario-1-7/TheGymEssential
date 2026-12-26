@@ -35,6 +35,30 @@ export function setsPerWeek(rows, today, count = 8) {
   return weeks
 }
 
+// The heaviest working set in an exercise's history, with more reps breaking a tie.
+export function heaviestSet(history) {
+  let best = null
+  for (const { sets, date } of history) {
+    for (const s of sets) {
+      if (s.is_warmup) continue
+      const w = s.weight_kg || 0
+      if (!best || w > best.weight_kg || (w === best.weight_kg && s.reps > best.reps)) {
+        best = { weight_kg: w, reps: s.reps, date }
+      }
+    }
+  }
+  return best
+}
+
+// How far one session raised an exercise's heaviest weight, or null if it didn't. The first time
+// an exercise is done there is nothing to beat, so that doesn't count.
+export function sessionPr(history, sessionId) {
+  const here = heaviestSet(history.filter(h => h.se.session_id === sessionId))
+  const before = heaviestSet(history.filter(h => h.se.session_id !== sessionId))
+  if (!here || !(before?.weight_kg > 0) || here.weight_kg <= before.weight_kg) return null
+  return { weight_kg: here.weight_kg, before_kg: before.weight_kg }
+}
+
 // Epley: weight * (1 + reps/30). null on missing/non-positive inputs.
 export function e1rm(weight, reps) {
   if (weight == null || reps == null || weight <= 0 || reps <= 0) return null

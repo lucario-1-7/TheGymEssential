@@ -5,7 +5,7 @@
 import { db, uuid, ensureSeeded } from './db.js'
 import {
   bestE1rm, doubleProgressionCue, detectPlateau,
-  computeSuggestion, pyWeekday, setsPerWeek, todayLocal,
+  computeSuggestion, pyWeekday, setsPerWeek, todayLocal, heaviestSet, sessionPr,
 } from './analytics.js'
 import { rankSubstitutes } from './substitutions.js'
 import { clearTimer } from '../lib/sessionTimer.js'
@@ -450,6 +450,17 @@ const handlers = {
     })
     return { ...setOut(row), is_pr: isPr }
   },
+  // The exercises that got a new PR in this session, worked out from what is stored, so it is
+  // still right after a restart or a deleted set.
+  sessionPrs: async (sid) => {
+    const ses = await db.sessionExercises.where('session_id').equals(sid).toArray()
+    ses.sort((a, b) => a.order_index - b.order_index)
+    const prs = await Promise.all([...new Set(ses.map(se => se.exercise_id))].map(async (exId) => {
+      const pr = sessionPr(await exerciseHistory(exId), sid)
+      return pr && { exercise_id: exId, name: (await db.exercises.get(exId))?.name, ...pr }
+    }))
+    return prs.filter(Boolean)
+  },
   deleteSet: async (setId) => {
     if (!(await db.setLogs.get(setId))) throw new LocalError('Set not found', 404)
     await db.setLogs.delete(setId)
@@ -633,21 +644,6 @@ async function exerciseHistory(exId) {
   return rows.map(r => ({ ...r, sets: sets.get(r.se.id) }))
 }
 
-// The heaviest working set in an exercise's history, with more reps breaking a tie.
-function heaviestSet(history) {
-  let best = null
-  for (const { sets, date } of history) {
-    for (const s of sets) {
-      if (s.is_warmup) continue
-      const w = s.weight_kg || 0
-      if (!best || w > best.weight_kg || (w === best.weight_kg && s.reps > best.reps)) {
-        best = { weight_kg: w, reps: s.reps, date }
-      }
-    }
-  }
-  return best
-}
-
 async function missedPending() {
   const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
   pending.sort((a, b) => a.date.localeCompare(b.date))
@@ -732,6 +728,7 @@ const routes = [
 
   ['GET', /^\/sessions\/detail\/([^/]+)$/, (m) => handlers.sessionDetail(m[1])],
   ['PATCH', /^\/sessions\/detail\/([^/]+)$/, (m, body) => handlers.updateSession(m[1], body)],
+  ['GET', /^\/sessions\/detail\/([^/]+)\/prs$/, (m) => handlers.sessionPrs(m[1])],
   ['POST', /^\/sessions\/detail\/([^/]+)\/exercises$/, (m, body) => handlers.addSessionExercise(m[1], body)],
   ['POST', /^\/sessions\/detail\/([^/]+)\/populate$/, (m) => handlers.populateSession(m[1])],
   ['POST', /^\/sessions\/exercises\/([^/]+)\/sets$/, (m, body) => handlers.logSet(m[1], body)],
