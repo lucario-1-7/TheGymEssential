@@ -412,8 +412,6 @@ function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
 
   // Storing a set takes a moment, and a second tap in that time would log it twice.
   const logging = useRef(false)
-  // The number of a set whose left side is saved but whose right side failed, for the next try.
-  const halfLogged = useRef(null)
 
   async function handleLog() {
     if (logging.current) return
@@ -424,7 +422,7 @@ function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
     }
     
     const base = {
-      set_number: (!form.reps_left && halfLogged.current) || nextSetNumber,
+      set_number: (!form.reps_left && form.left_set) || nextSetNumber,
       weight_kg: parseFloat(weight) || null,
       rir: form.rir === '' ? null : parseInt(form.rir),
       is_warmup: form.is_warmup,
@@ -434,7 +432,6 @@ function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
     // The weight stays in the form for the next set. It isn't a draft: coming back later shows
     // the last working weight anyway.
     function finish() {
-      halfLogged.current = null
       setForm(f => ({ ...EMPTY_FORM, weight_kg: f.weight_kg ?? weight }))
       saveDraft(sessionId, se.id, EMPTY_FORM)
     }
@@ -446,9 +443,9 @@ function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
         // are saved, so if the right side then fails, only that one is still there to log.
         if (form.reps_left) {
           const finishLeft = () => {
-            halfLogged.current = base.set_number
-            setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, reps_left: '' }))
-            saveDraft(sessionId, se.id, { ...form, weight_kg: weight, reps_left: '' })
+            const left = { reps_left: '', left_set: base.set_number } // so the right side gets the same number, even after a restart
+            setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, ...left }))
+            saveDraft(sessionId, se.id, { ...form, weight_kg: weight, ...left })
           }
           await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' }, form.reps_right ? finishLeft : finish)
         }

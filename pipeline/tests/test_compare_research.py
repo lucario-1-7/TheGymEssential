@@ -89,6 +89,15 @@ class CompareTest(unittest.TestCase):
         existing, models = run([older(1)], said("not_related", text=None))
         self.assertEqual((existing["state"], existing["text"], len(models.asked)), ("no_match", None, 1))
 
+    def test_every_paper_has_to_be_sorted_once(self):
+        """Otherwise a slip would count as "nothing on the same question", which is never tried again."""
+        twice, wrong, word = said("not_related", "not_related"), said("not_related", "not_related"), said("not_related", "maybe")
+        twice["papers"][1]["number"], wrong["papers"][1]["number"] = 1, 99
+        for bad in (twice, wrong, word, said("not_related"), said("agrees"), said(*["not_related"] * 3)):
+            existing, models = run([older(1), older(2)], bad, said("not_related", "agrees"))
+            self.assertEqual((existing["agreement"], len(models.asked)), ("supports", 3), bad)
+            self.assertIn("exactly once", models.asked[1][0][-1]["content"])
+
     def test_problems_go_back_once(self):
         for bad in (said("agrees", text="It rose by 77 kg."), said("agrees", text=None), said("agrees", text="Paper 1 found the same."), said("agrees", text="A \u2014 `p` see www.x.com"), {}):
             existing, models = run([older(1)], bad, said("agrees"))

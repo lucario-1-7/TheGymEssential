@@ -163,6 +163,12 @@ def problems_of(existing, report, known):
     return found
 
 
+def unsorted(answer, papers):
+    """Whether some paper has no clear place. An answer like that could hide one that disagrees."""
+    numbers = [dig(item, "number") for item in items_of(dig(answer, "papers")) if dig(item, "relation") in RELATIONS]
+    return sorted(number for number in numbers if isinstance(number, int)) != list(range(1, len(papers) + 1)) or len(numbers) != len(papers)
+
+
 async def compare(report, papers, models):
     """
     Returns `existing_research` for a report. `papers` are the ones the search found.
@@ -178,9 +184,11 @@ async def compare(report, papers, models):
         answer, model = await models.ask(messages, SCHEMA, check=True)
         answer = clean(answer)
         existing = assemble(answer, papers, report)
-        if existing["state"] == "no_match" and isinstance(answer.get("papers"), list) and answer["papers"]:
+        problems = [f"papers: has to hold every paper from 1 to {len(papers)} exactly once"] if unsorted(answer, papers) else []
+        if existing["state"] == "no_match" and not problems:
             return existing
-        problems = problems_of(existing, report, f"{summary}\n{listed}") if existing["state"] == "compared" else ["papers: is empty"]
+        if existing["state"] == "compared":
+            problems += problems_of(existing, report, f"{summary}\n{listed}")
         if not problems:
             numbers = {paper["pmid"]: number for number, paper in enumerate(papers, 1)}
             told = "\n".join([existing["text"], *(f"Paper {numbers[source['pmid']]} {SAID[source['relation']]}." for source in existing["sources"] if source["relation"] in SAID)])

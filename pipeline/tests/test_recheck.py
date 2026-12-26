@@ -80,6 +80,20 @@ class RecheckTest(unittest.TestCase):
             self.assertEqual(check_format(new), [])
             self.assertEqual(self.recheck(reply), ([], []))
 
+    def test_a_comparison_with_a_retracted_paper_is_taken_out(self):
+        compared = {"state": "compared", "agreement": "supports", "text": "Older trials found the same.",
+                    "sources": [{"title": "Older", "pmid": pmid, "relation": "agrees"} for pmid in ("7", "8")]}
+        self.save("1", existing_research=compared)
+        self.save("2", existing_research={**compared, "sources": compared["sources"][:1]})
+        fine = [record("1"), record("2"), record("7")]
+        self.assertEqual(self.recheck(xml(*fine, record("8", CORRECTED))), ([], []))
+        self.assertEqual(self.recheck(xml(*fine)), ([], []))  # one that PubMed doesn't return
+        self.assertNotIn("didn't return", self.log.getvalue())
+        self.assertEqual(self.recheck(xml(*fine, record("8", RETRACTED))), ([], ["1.json"]))
+        new = self.read("1")
+        self.assertEqual((new["analysis"]["existing_research"]["state"], new["status"]["state"], new["updated"]), ("none_available", "active", "2026-12-25"))
+        self.assertEqual(check_format(new), [])
+
     def test_a_retracted_paper_is_not_enough_to_change_training(self):
         for link, enough in ((CORRECTED, True), (RETRACTED, False)):
             self.save("1", takeaway={"text": "Do sets of 10.", "enough_to_change_training": True})

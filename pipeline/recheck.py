@@ -5,12 +5,16 @@ paper can be corrected or retracted months later, and then the report has to say
 A status only ever moves to a stronger warning. When PubMed no longer lists a retraction, its answer
 may lack something, or a person marked the report before PubMed knew. Trusting a retracted paper does
 more harm than doubting a good one, so only a person takes a warning away.
+
+The older papers a report is compared with can be retracted too. Then the comparison is taken out, and
+the daily run makes a new one without that paper.
 """
 
 import json
 
 from build_feed import FeedError, read_json
 from check_report import check_format, state_of
+from compare_research import nothing
 from files import write_json
 from pubmed_fetcher import fetch_papers
 from write_report import NOTES, status_of
@@ -58,6 +62,10 @@ def left_to_a_person(report, paper):
                "Mention the 'expression of concern' in the report, for example in main_caveat.")
 
 
+def compared_with(report):
+    return [source["pmid"] for source in report["analysis"]["existing_research"]["sources"] if source.get("pmid")]
+
+
 async def recheck(client, reports, today):
     """Ask PubMed again about every published paper, and update the reports whose status changed.
     Returns what a person should know, one line each."""
@@ -67,13 +75,22 @@ async def recheck(client, reports, today):
             loaded[path] = read_report(path)
         except FeedError as e:
             lines.append(f"Not checked again: {e}")
-    found, missing = await fetch_papers(client, [report["paper"]["pmid"] for report in loaded.values()])
+    ours = [report["paper"]["pmid"] for report in loaded.values()]
+    found, missing = await fetch_papers(client, list(dict.fromkeys(ours + [pmid for report in loaded.values() for pmid in compared_with(report)])))
+    missing = set(missing) & set(ours)
     if missing:
         # Only for the log. Now and then PubMed drops a record for good, and nobody can do anything about that.
         print(f"PubMed didn't return these papers, so their reports stay as they are: {', '.join(sorted(missing))}")
 
     papers = {paper["pmid"]: paper for paper in found}
+    retracted = {pmid for pmid, paper in papers.items() if state_of(paper) == "retracted"}
     for path, report in loaded.items():
+        gone = retracted & set(compared_with(report))
+        if gone:
+            report["analysis"]["existing_research"] = nothing("none_available")
+            report["updated"] = today.isoformat()
+            write_json(path, report)
+            print(f"{path.stem} was compared with a paper that is now retracted ({', '.join(sorted(gone))}), so it gets a new comparison.")
         paper = papers.get(report["paper"]["pmid"])
         if paper is None:
             continue

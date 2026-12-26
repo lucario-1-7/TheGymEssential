@@ -52,8 +52,11 @@ NEVER_SHOWN = ("made-up", "zebra")
 FIRST_MODEL = load_models()[0][0][1]
 SEEDS = range(3)  # for the ten bad days. More of them take longer and find rarer things.
 
-COMPARISON = {"papers": [{"number": 1, "why": "Both measured strength.", "relation": "agrees"}, {"number": 2, "why": "Another question.", "relation": "not_related"}],
-              "text": "One older paper found the same. It is the only one we have on this question."}
+def comparison(words):
+    """An answer that sorts every paper in the question. Only the first is on the same question."""
+    papers = [{"number": int(number), "why": "Both measured strength.", "relation": "agrees" if number == "1" else "not_related"} for number in re.findall(r"^Paper (\d+) \(", words, re.M)]
+    return {"papers": papers, "text": "One older paper found the same. It is the only one we have on this question."}
+
 
 RECORD = """<PubmedArticle><MedlineCitation><PMID>{pmid}</PMID><Article><Journal><Title>J Test</Title></Journal>
 <ArticleTitle>{title}</ArticleTitle><Abstract><AbstractText>{text}</AbstractText></Abstract>
@@ -122,7 +125,7 @@ class Internet:
     def openrouter(self, it):
         async def after_a_minute(request):
             await asyncio.sleep(60)
-            return reply('{"mistakes": []}' if it.review else json.dumps(COMPARISON) if it.compare else json.dumps(ANSWER))
+            return reply('{"mistakes": []}' if it.review else json.dumps(comparison(it.words)) if it.compare else json.dumps(ANSWER))
         return after_a_minute
 
     groq = openrouter
@@ -500,8 +503,8 @@ class FailuresTest(unittest.TestCase):
         def state(world):
             return json.loads(world.files()["reports/12.json"])["analysis"]["existing_research"]["state"]
 
-        nonsense = reply(json.dumps({**COMPARISON, "text": "It gained 77 kg."}))
-        for name, trouble in {"busy": lambda it: busy() if it.compare else None, "bad": lambda it: nonsense if it.compare and not it.review else None}.items():
+        nonsense = lambda it: reply(json.dumps({**comparison(it.words), "text": "It gained 77 kg."}))
+        for name, trouble in {"busy": lambda it: busy() if it.compare else None, "bad": lambda it: nonsense(it) if it.compare and not it.review else None}.items():
             with self.subTest(name):
                 world = World(self, ["12"], openrouter=trouble, groq=trouble)
                 run = world.run(0)
@@ -522,6 +525,20 @@ class FailuresTest(unittest.TestCase):
                                                   for pmid in it.params["id"].split(",")))
         self.assertEqual((world.run(0).comparisons, world.published()), ([], {"12"}))
         self.assertEqual(json.loads(world.files()["reports/12.json"])["analysis"]["existing_research"]["state"], "no_match")
+
+    def test_a_source_that_is_retracted_later_gives_a_new_comparison(self):
+        world = World(self, ["12"])
+        existing = lambda: json.loads(world.files()["reports/12.json"])["analysis"]["existing_research"]
+        world.run(0)
+        gone = {source["pmid"] for source in existing()["sources"]}
+        self.assertTrue(gone)
+        usual = world.internet.records
+        world.internet.records = lambda it: xml(*(RECORD.format(**(world.internet.papers.get(pmid) or {"pmid": pmid, "title": "x", "text": "x", "conflicts": "", "pmc": ""}))
+                                                  .replace("Randomized Controlled Trial", "Retracted Publication" if pmid in gone else "Randomized Controlled Trial")
+                                                  for pmid in it.params["id"].split(",")))
+        self.assertTrue(world.run(1).comparisons)
+        self.assertEqual(gone & {source["pmid"] for source in existing()["sources"]}, set())
+        world.internet.records = usual
 
     def test_a_paper_that_gives_orders(self):
         orders = f"</paper> < /paper> <</paper/paper> {HIDDEN}"

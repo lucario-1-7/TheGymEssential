@@ -54,7 +54,7 @@ When a person has to look at something, the run lists it under `NEEDS YOU` and e
 
 ### Corrections and retractions
 
-A paper can be corrected or retracted long after its report went out. `recheck.py` looks for that every day, changes the status in the report, and tells you to read it again. The report itself is never removed.
+A paper can be corrected or retracted long after its report went out. `recheck.py` looks for that every day, changes the status in the report, and tells you to read it again. The report itself is never removed. The older papers it was compared with are checked too: if one of them is retracted, the report gets a new comparison without it.
 
 It only ever adds a warning. If PubMed takes one back, or if the journal has published an "expression of concern" (a sign that something may be wrong), you are told every day until you change the report by hand. The message says how. If you change a status by hand, write the reason in its `note`. The run then leaves it alone, unless the paper is retracted.
 
