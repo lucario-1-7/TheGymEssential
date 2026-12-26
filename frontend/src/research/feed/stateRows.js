@@ -13,6 +13,12 @@ export function asRead(row, retracted = false) {
   return { ...row, read: true, ...(tell && { retraction_seen: true }) }
 }
 
+// Takes back a "Mark as read". A retraction it showed then counts as not seen either.
+export function asUnread(row) {
+  const { retraction_seen: _, ...rest } = row
+  return { ...rest, read: false }
+}
+
 // The latest change wins when a backup is combined with the phone, so each change needs a
 // later time than the one before it, even if the phone's clock has been moved back a little.
 // A time too far ahead to be real is replaced, because combining ignores those.

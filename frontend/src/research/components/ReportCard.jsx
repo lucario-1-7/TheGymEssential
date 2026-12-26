@@ -1,5 +1,5 @@
 import { memo, useId } from 'react'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, Check } from 'lucide-react'
 import { setSaved } from '../feed/store.js'
 import { basisLabel, isCorrected, isRetracted, metaLine, ratingLabel } from '../labels.js'
 
@@ -8,8 +8,8 @@ function Badge({ className = 'bg-foreground/10', children }) {
 }
 
 // A report on New and Saved. The headline's button covers the card, so a tap anywhere opens it,
-// except on the bookmark, which sits on top. Memoized because there can be a thousand.
-export default memo(function ReportCard({ report, inSaved, onOpen }) {
+// except on the bookmark and "Mark as read", which sit on top. Memoized because there can be a thousand.
+export default memo(function ReportCard({ report, inSaved, onOpen, onMarkRead }) {
   const { id, read, saved, analysis } = report
   const headlineId = useId()
   const retracted = isRetracted(report)
@@ -39,12 +39,22 @@ export default memo(function ReportCard({ report, inSaved, onOpen }) {
       {retracted
         ? <p className="text-sm text-destructive">Retracted. Do not rely on its results.</p>
         : analysis.card_line && <p className={`text-sm ${quiet || 'text-foreground/80'}`}>{analysis.card_line}</p>}
-      <div className="flex flex-wrap gap-2 text-[0.8125rem]">
+      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
         <Badge className={retracted ? 'bg-destructive/15 text-destructive' : undefined}>{ratingLabel(report)}</Badge>
         {isCorrected(report) && <Badge>Corrected</Badge>}
         {!inSaved && <Badge className="bg-slate-badge">{basisLabel(report)}</Badge>}
         {removed && <Badge className="bg-secondary text-foreground/80">Removed</Badge>}
         {inSaved && saved && !read && <Badge className="bg-secondary text-foreground/80">Not read yet</Badge>}
+        {onMarkRead && (
+          <button
+            onClick={() => onMarkRead(report)}
+            aria-describedby={headlineId}
+            className="relative z-10 -my-2.5 -mr-3 ml-auto flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <Check className="h-4 w-4" aria-hidden="true" />
+            Mark as read
+          </button>
+        )}
       </div>
     </li>
   )

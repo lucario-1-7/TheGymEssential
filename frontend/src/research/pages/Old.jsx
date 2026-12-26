@@ -14,7 +14,7 @@ export default function Old() {
       <h1 tabIndex={-1} className="text-2xl font-medium outline-none">Old</h1>
       {read.length > 0 ? <Archive reports={read} /> : ready && (
         <ListMessage title="Nothing here yet">
-          <p className="text-[0.9375rem] leading-[1.47] text-muted-foreground">Reports move here from New once you open them.</p>
+          <p className="text-[0.9375rem] leading-[1.47] text-muted-foreground">Reports move here from New once you open them or mark them as read.</p>
         </ListMessage>
       )}
     </div>

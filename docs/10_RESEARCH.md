@@ -7,7 +7,7 @@
 ## What the user does
 
 1. Tap **Research** on the switch on Home. The app turns into Research, with its own colors and tabs
-2. **New** has the reports they haven't opened yet, at most three a day
+2. **New** has the reports they haven't read yet, at most three a day. Opening one or tapping "Mark as read" moves it to **Old**
 3. Tap a card to read the report. It then moves to **Old**, which has search and category filters
 4. Tap **Save** on a report to find it under **Saved**
 5. Tap **Train** to go back to the page they left, for example in the middle of a workout

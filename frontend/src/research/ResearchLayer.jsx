@@ -139,6 +139,7 @@ export default function ResearchLayer({ open, moving, onLanded }) {
         </div>
         <OpenReport key={`report ${visit}`} id={reportId} behind={tabs} screens={screens} onRetry={retry} />
         {screens?.NotSaved && <screens.NotSaved />}
+        {screens?.MarkedRead && <screens.MarkedRead />}
       </div>
     </div>
   )

@@ -3,14 +3,15 @@ import { liveQuery } from 'dexie'
 import { db } from '../../local/db.js'
 import { monthRows } from './checkFeed.js'
 import { syncFeed } from './download.js'
+import { isRetracted } from '../labels.js'
 import { feedDb, markId } from './feedDb.js'
-import { asRead, asSaved, newRow } from './stateRows.js'
+import { asRead, asSaved, asUnread, newRow } from './stateRows.js'
 
 const FEED_URL = (import.meta.env.VITE_RESEARCH_FEED_URL || 'https://lucario-1-7.github.io/TheGymEssential/').replace(/\/*$/, '/')
 const RECENT = 30 * 60 * 1000
 
 // What the screens see. Replaced, never changed in place.
-let state = { ready: false, reports: [], lastSync: null, sync: 'idle', notSaved: false }
+let state = { ready: false, reports: [], lastSync: null, sync: 'idle', notSaved: false, marked: null }
 const listeners = new Set()
 
 // What it is made from. Undefined until read from the phone, null if that failed.
@@ -155,28 +156,59 @@ export async function refresh({ force = false } = {}) {
   await running
 }
 
-// Shows the change at once, then makes it in a transaction on the row as it is in the
-// database by then, so quick taps and a restore can't undo each other. Rejects if it could
-// not be saved, and the screen then goes back to what is saved.
-async function change(reportId, edit) {
-  const id = markId(reportId)
-  pending.set(id, [...(pending.get(id) ?? []), edit])
+// Shows the changes at once, then makes them in one transaction on the rows as they are in the
+// database by then, so quick taps and a restore can't undo each other. Rejects if they could
+// not be saved, and the screen then goes back to what is saved. `edits` holds [report ID, edit].
+async function changeAll(edits) {
+  const changes = edits.map(([reportId, edit]) => [markId(reportId), edit])
+  changes.forEach(([id, edit]) => pending.set(id, [...(pending.get(id) ?? []), edit]))
   show()
   try {
-    const row = await db.transaction('rw', db.reportState, async () => {
-      const before = { ...newRow(id), ...await db.reportState.get(id) }
-      const after = edit(before)
-      if (after !== before) await db.reportState.put(after)
-      return after
+    const rows = await db.transaction('rw', db.reportState, async () => {
+      const done = []
+      for (const [id, edit] of changes) {
+        const before = { ...newRow(id), ...await db.reportState.get(id) }
+        const after = edit(before)
+        if (after !== before) await db.reportState.put(after)
+        done.push(after)
+      }
+      return done
     })
-    marks?.set(id, row)
+    rows.forEach(row => marks?.set(row.id, row))
   } finally {
-    pending.set(id, pending.get(id).filter(other => other !== edit))
+    changes.forEach(([id, edit]) => pending.set(id, pending.get(id).filter(other => other !== edit)))
     show()
   }
 }
+const change = (reportId, edit) => changeAll([[reportId, edit]])
 
 export const markRead = (id, retracted) => change(id, row => asRead(row, retracted))
+
+// For reports the user doesn't want to open. `marked` offers to undo it for a moment.
+export async function markAllRead(reports) {
+  const marked = { ids: reports.map(report => report.id), at: Date.now() }
+  show({ marked, notSaved: false })
+  try {
+    await changeAll(reports.map(report => [report.id, row => asRead(row, isRetracted(report))]))
+  } catch (error) {
+    logProblem(error.message)
+    show({ notSaved: true, ...(state.marked === marked && { marked: null }) })
+  }
+}
+
+export async function undoMarked() {
+  const { marked } = state
+  if (!marked) return
+  show({ marked: null })
+  try {
+    await changeAll(marked.ids.map(id => [id, asUnread]))
+  } catch (error) {
+    logProblem(error.message)
+    show({ notSaved: true })
+  }
+}
+
+export const hideMarked = () => show({ marked: null })
 
 // If it can't be stored, when the phone is full for example, notSaved asks for a message.
 export async function setSaved(id, saved) {
@@ -185,7 +217,7 @@ export async function setSaved(id, saved) {
     await change(id, row => asSaved(row, saved, now))
   } catch (error) {
     logProblem(error.message)
-    show({ notSaved: true })
+    show({ notSaved: true, marked: null })
   }
 }
 

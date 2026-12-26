@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { asRead, asSaved, newRow } from '../src/research/feed/stateRows.js'
+import { asRead, asSaved, asUnread, newRow } from '../src/research/feed/stateRows.js'
 
 const NOW = Date.parse('2026-12-24T12:00:00.000Z')
 
@@ -24,6 +24,12 @@ test('opening a retracted report is remembered, also if it was read before', () 
   assert.equal(asRead(seen, true), seen)
   assert.equal(asRead(seen), seen)
   assert.equal(asSaved(seen, true, NOW).retraction_seen, true)
+})
+
+test('undoing "Mark as read" keeps the bookmark, and a retraction counts as not seen', () => {
+  const saved = asSaved(newRow('pubmed:1'), true, NOW)
+  assert.deepEqual(asUnread(asRead(saved, true)), saved)
+  assert.deepEqual(asUnread(asSaved(asRead(newRow('pubmed:1')), true, NOW)), saved)
 })
 
 test('each change to saved is later than the last, even if the clock moved back', () => {

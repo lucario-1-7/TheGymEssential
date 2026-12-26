@@ -3,7 +3,7 @@ import ListCards from '../components/ListCards'
 import ListMessage from '../components/ListMessage'
 import SyncNotice, { SyncTime, TryAgain } from '../components/SyncNotice'
 import { PROBLEMS } from '../components/syncProblems.js'
-import { useResearch } from '../feed/store.js'
+import { markAllRead, useResearch } from '../feed/store.js'
 import TestFeedPanel, { IS_SAMPLE_FEED } from '../feed/TestFeedPanel'
 import { isRetracted } from '../labels.js'
 
@@ -20,6 +20,12 @@ export default function New() {
 
   const heading = useRef(null)
   const focusHeading = useCallback(() => heading.current?.focus({ preventScroll: true }), [])
+  // The button goes away with its report, so the focus moves to the heading.
+  const mark = useCallback(marked => {
+    markAllRead(marked)
+    focusHeading()
+  }, [focusHeading])
+  const markOne = useCallback(report => mark([report]), [mark])
   const nothingYet = lastSync === null && reports.length === 0
   return (
     <div className="flex flex-col gap-5">
@@ -42,8 +48,19 @@ export default function New() {
           <ListCards reports={retracted} />
         </section>
       )}
+      {unread.length > 1 && (
+        <div className="-my-3 flex items-center justify-between gap-3 text-[0.8125rem]">
+          <span className="text-muted-foreground">{unread.length} unread</span>
+          <button
+            onClick={() => mark(unread)}
+            className="-mr-3 min-h-11 rounded-lg px-3 font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            Mark all as read
+          </button>
+        </div>
+      )}
       {unread.length > 0
-        ? <ListCards reports={unread} />
+        ? <ListCards reports={unread} onMarkRead={markOne} />
         : ready && (nothingYet ? <FirstDownload result={result} sync={sync} onFocusLost={focusHeading} /> : <CaughtUp empty={reports.length === 0} />)}
       {IS_SAMPLE_FEED && <TestFeedPanel />}
     </div>
@@ -68,7 +85,7 @@ function CaughtUp({ empty }) {
     </ListMessage>
   ) : (
     <ListMessage title="You're all caught up">
-      <p className={TEXT}>New reports arrive each morning. Everything you've opened is in Old.</p>
+      <p className={TEXT}>New reports arrive each morning. Everything you've read is in Old.</p>
     </ListMessage>
   )
 }
