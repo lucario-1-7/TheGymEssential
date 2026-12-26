@@ -135,6 +135,7 @@ export default function Progress() {
                   yKey={activeMetric.key}
                   color={activeMetric.color}
                   unit={activeMetric.unit}
+                  highlight="best"
                 />
                 </CardContent>
               </Card>

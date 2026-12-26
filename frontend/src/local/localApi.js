@@ -5,7 +5,7 @@
 import { db, uuid, ensureSeeded } from './db.js'
 import {
   bestE1rm, doubleProgressionCue, detectPlateau,
-  computeSuggestion, pyWeekday, todayLocal,
+  computeSuggestion, pyWeekday, setsPerWeek, todayLocal,
 } from './analytics.js'
 import { rankSubstitutes } from './substitutions.js'
 import { clearTimer } from '../lib/sessionTimer.js'
@@ -560,6 +560,19 @@ const handlers = {
     return { period, total_sets: total, muscles }
   },
 
+  // Working sets in each of the last weeks. A set counts once, however many muscles it trains.
+  weeklySets: async () => {
+    const today = todayLocal()
+    const sessions = (await db.sessions.toArray()).filter(s => s.date >= addDays(today, -7 * 8))
+    const dates = new Map(sessions.map(s => [s.id, s.date]))
+    const ses = [...(await rowsBy(db.sessionExercises, 'session_id', [...dates.keys()])).values()].flat()
+    const allSets = await setsByExercise(ses)
+    return setsPerWeek(ses.map(se => ({
+      date: dates.get(se.session_id),
+      sets: new Set(allSets.get(se.id).filter(s => !s.is_warmup).map(s => s.set_number)).size,
+    })), today)
+  },
+
   // missed sessions
   missedScan: async () => {
     const active = (await db.programs.toArray()).find(p => p.is_active)
@@ -730,6 +743,7 @@ const routes = [
   ['GET', /^\/sessions\/[^/]+$/, () => handlers.listSessions()],
 
   ['GET', /^\/progress\/[^/]+\/exercise\/([^/]+)$/, (m) => handlers.exerciseProgress(m[1])],
+  ['GET', /^\/volume\/[^/]+\/weeks$/, () => handlers.weeklySets()],
   ['GET', /^\/volume\/[^/]+$/, (m, body, query) => handlers.volume(query.period || 'week')],
 
   ['POST', /^\/missed\/[^/]+\/scan$/, () => handlers.missedScan()],

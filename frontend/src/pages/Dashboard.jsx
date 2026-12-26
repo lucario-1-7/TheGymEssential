@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { ResearchContext } from '../lib/researchMode.js'
 import ModeSwitch from '../components/ModeSwitch'
 import Page from '../components/Page'
+import WeeklySets from '../components/WeeklySets'
 import { getActiveSession, setActiveSession } from './Session'
 import angryEmoji from '../assets/angry-emoji.png'
 
@@ -44,6 +45,7 @@ export default function Dashboard() {
   const [missedDone, setMissedDone] = useState(false)
   const [volume, setVolume] = useState(saved?.weekVolume ?? null)
   const [volumePeriod, setVolumePeriod] = useState('week')
+  const [weeks, setWeeks] = useState(saved?.weeks ?? null)
   const [activeProgram, setActiveProgram] = useState(saved?.program ?? null)
   const [showDayPicker, setShowDayPicker] = useState(false)
   const [activeSessionId, setActiveSessionId] = useState(() => getActiveSession())
@@ -78,8 +80,10 @@ export default function Dashboard() {
       // Detect skipped scheduled sessions since the last time you trained.
       post(`/missed/${USER_ID}/scan`).catch(() => []),
       get(`/volume/${USER_ID}?period=week`).catch(() => null),
-    ]).then(([lastTime, today, program, missed, weekVolume]) => {
-      lastHome = { date: todayLocal(), lastTime, today, program, weekVolume }
+      get(`/volume/${USER_ID}/weeks`).catch(() => null),
+    ]).then(([lastTime, today, program, missed, weekVolume, setsByWeek]) => {
+      lastHome = { date: todayLocal(), lastTime, today, program, weekVolume, weeks: setsByWeek }
+      setWeeks(setsByWeek)
       setLastWeekSession(lastTime)
       setTodayPlan(today)
       setActiveProgram(program)
@@ -367,6 +371,18 @@ export default function Dashboard() {
             })()}
           </CardContent>
         </Card>
+
+        {/* Says nothing until there is an earlier week to compare with. */}
+        {weeks?.slice(0, -1).some(week => week.sets > 0) && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Sets per week</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <WeeklySets weeks={weeks} />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </Page>
   )

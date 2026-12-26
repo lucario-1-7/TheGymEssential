@@ -17,6 +17,24 @@ function daysBetween(a, b) {
   return Math.round((parseDate(b) - parseDate(a)) / 86400000)
 }
 
+// Sets per calendar week for the last `count` weeks, the current one last. Weeks start on
+// Monday. `rows` holds { date, sets } in any order, and weeks without training count as 0.
+export function setsPerWeek(rows, today, count = 8) {
+  const monday = parseDate(today)
+  monday.setDate(monday.getDate() - pyWeekday(today))
+  const weeks = Array.from({ length: count }, (_, i) => {
+    const start = new Date(monday)
+    start.setDate(start.getDate() - 7 * (count - 1 - i))
+    return { start: start.toLocaleDateString('en-CA'), sets: 0 }
+  })
+  for (const { date, sets } of rows) {
+    if (date > today) continue
+    const week = weeks.findLast(w => w.start <= date)
+    if (week) week.sets += sets
+  }
+  return weeks
+}
+
 // Epley: weight * (1 + reps/30). null on missing/non-positive inputs.
 export function e1rm(weight, reps) {
   if (weight == null || reps == null || weight <= 0 || reps <= 0) return null

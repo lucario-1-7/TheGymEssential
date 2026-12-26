@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { get, post, patch, del } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
@@ -32,6 +32,18 @@ function fetchSuggestion(userId, exerciseId, sessionId) {
   return get(`/sessions/${userId}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
 }
 
+// The exercises that had their PR popup in this workout. The next PRs on them only glow, so
+// working up in weight doesn't bring it back every set. Kept here so leaving the page and
+// coming back doesn't start over.
+let celebrated = { sessionId: null, exercises: new Set() }
+
+function isFirstPr(sessionId, exerciseId) {
+  if (celebrated.sessionId !== sessionId) celebrated = { sessionId, exercises: new Set() }
+  if (celebrated.exercises.has(exerciseId)) return false
+  celebrated.exercises.add(exerciseId)
+  return true
+}
+
 export default function Session() {
   const USER_ID = useUserId()
   const { sessionId } = useParams()
@@ -42,6 +54,7 @@ export default function Session() {
   const [search, setSearch] = useState('')
   const [suggestion, setSuggestion] = useState({})
   const [showPr, setShowPr] = useState(false)
+  const [fresh, setFresh] = useState({}) // sets logged since this page opened: 'set', or 'pr' for one that glows
   const [showEndConfirm, setShowEndConfirm] = useState(false)
   const [endFlow, setEndFlow] = useState(null)
   const [endNotes, setEndNotes] = useState('')
@@ -169,6 +182,8 @@ export default function Session() {
   async function logSet(sessionExerciseId, exerciseId, setData, onSaved) {
     const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
     onSaved()
+    const firstPr = is_pr && isFirstPr(sessionId, exerciseId)
+    setFresh(prev => ({ ...prev, [newSet.id]: is_pr && !firstPr ? 'pr' : 'set' }))
     setSession(prev => ({
       ...prev,
       session_exercises: prev.session_exercises.map(se =>
@@ -178,7 +193,7 @@ export default function Session() {
       ),
     }))
     // Celebrate a new weight PR: a working set heavier than the previous best.
-    if (is_pr) {
+    if (firstPr) {
       setShowPr(true)
       celebrate()       // strong congratulatory buzz
     } else {
@@ -365,6 +380,7 @@ export default function Session() {
                   key={se.id}
                   sessionId={sessionId}
                   se={se}
+                  fresh={fresh}
                   suggestion={suggestion[se.exercise.id]}
                   onLogSet={(data, onSaved) => logSet(se.id, se.exercise.id, data, onSaved)}
                   onDeleteSet={(setId) => deleteSet(se.id, se.exercise.id, setId)}
@@ -385,7 +401,7 @@ export default function Session() {
   )
 }
 
-function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
+function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet }) {
   const isUnilateral = se.exercise.is_unilateral
   // A unilateral "set" is two rows (left + right) sharing one set_number, so count
   // by the highest set_number rather than the number of rows.
@@ -491,9 +507,15 @@ function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
         {se.sets?.length > 0 && (
           <div className="space-y-1">
             {se.sets.map(s => (
-              <div key={s.id} className="flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0">
-                <span className="text-muted-foreground font-medium w-16">
+              <div key={s.id} className={`relative flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0 ${fresh[s.id] ? 'set-in' : ''}`}>
+                {fresh[s.id] === 'pr' && (
+                  <span className="pr-glow pointer-events-none absolute -inset-x-2 inset-y-0 flex items-center justify-end rounded-lg bg-yellow-300/10 pr-11 text-xs font-semibold text-yellow-300 ring-1 ring-inset ring-yellow-300/50">
+                    New PR
+                  </span>
+                )}
+                <span className="relative text-muted-foreground font-medium w-16">
                   Set {s.set_number}{s.is_warmup ? ' (W)' : ''}
+                  {fresh[s.id] && <Check className="set-tick absolute right-0 top-0.5 h-4 w-4 text-primary" aria-hidden="true" />}
                 </span>
                 <div className="flex-1 text-left px-2">
                   <div className="text-foreground">
