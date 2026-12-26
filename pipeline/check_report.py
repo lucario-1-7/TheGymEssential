@@ -435,6 +435,8 @@ SAME_KIND = [{"kg", "lb", "g", "mg"}, {"cm", "mm"}, {"seconds", "minutes", "hour
 PEOPLE_NEAR = re.compile(
     rf"\bn ?=|\b(?:{UNITS['people']}|sample|pairs?|twins?|players?|students?|children|boys|girls|runners?|cyclists?"
     r"|randomi[sz]ed|recruited|enrolled|included|completed|allocated|assigned)\b", re.I)
+# "3x/week" has a 3 without a unit, but says nothing about sets.
+SETS_IN_PAPER = re.compile(r"\b(?:sets?|series|bouts?)\b|\d ?[x\u00d7*] ?\d", re.I)
 COUNTED = re.compile(r"[ -](?:groups?|arms?|conditions?|programs?|loads?|approaches|measures?|authors?)\b", re.I)
 # Words that say a figure went down, which is how a paper or a report can do without the minus sign.
 FALLING = re.compile(
@@ -538,6 +540,8 @@ class Printed:
         if lost_sign and figure > 0 and self.always_negative(figure):
             return f"{figure} has lost its minus sign. Use {matches[0][0]}, or say that it is a loss or decrease"
         units = {printed_unit for _, printed_unit, _ in matches}
+        if unit == "sets" and unit not in units and not SETS_IN_PAPER.search(self.text):
+            return f"{figure} is given in sets, but the paper doesn't say how many sets there were. Leave the sets out"
         if unit and unit not in units:
             # A figure without a unit may be from a table, unless the paper gives it in kg and we say pounds.
             # "Days" may also be how often: "3 times a week" is fine when the paper has "3x/week" and "3 weeks".
@@ -549,6 +553,20 @@ class Printed:
     def always_negative(self, figure):
         matches = self.found.get(abs(figure))
         return bool(matches) and all(printed < 0 for printed, _, _ in matches)
+
+    def only_in_ranges(self, figure):
+        """Whether the paper only prints it as one end of something like "g = 0.29-0.54". """
+        number = re.compile(rf"(?<![\d.]){re.escape(f'{abs(figure):g}')}(?!\.?\d)")
+        places = list(number.finditer(self.text))
+        return bool(places) and all(self.in_range(place) for place in places)
+
+    def in_range(self, place):
+        before, after = self.text[max(0, place.start() - 60):place.start()], self.text[place.end():place.end() + 12]
+        if re.search(r"\d-$", before) or re.match(r"-\d", after):
+            return True
+        # "From 80 to 95 kg" is a start and an end value, so "to" needs a word that says it is a range.
+        return bool((re.search(r"\d%? to -?$", before) or re.match(r"%? to -?\d", after))
+                    and re.search(r"\b(?:CI|CrI|intervals?|rang(?:e[ds]?|ing)|[gd] ?=)(?:[^.;)]|\.\d)*$", before))
 
     def counts_people(self, count):
         return any(unit in (None, "people") and PEOPLE_NEAR.search(self.text[max(0, end - 60):end + 60])
@@ -600,7 +618,8 @@ def check_contradictions(check, report):
                          ("no_difference", "effect_found"), ("clear", "no_effect_found"), ("clear", "inconclusive")]:
         check.add("analysis.result_type", f"is {kind}, but the first result, the main one, says {first}")
 
-    if results and not any(dig(result, "groups") or re.search(r"\d", text_of(dig(result, "text"))) for result in results):
+    # An abstract may name what came out without saying how much. A full paper prints it.
+    if dig(report, "basis") == "full_text" and results and not any(dig(result, "groups") or re.search(r"\d", text_of(dig(result, "text"))) for result in results):
         check.add("reported.results", "has no figures at all. Give the ones the paper prints, or make this an empty list if it prints none")
     if dig(report, "analysis", "weight", "rating") == "more_persuasive" and dig(report, "basis") != "full_text":
         check.add("analysis.weight.rating", "is too high when only the abstract was read. \"limited\" is the most")
@@ -696,6 +715,9 @@ def compare_with_source(check, report, paper, source):
     # PubMed's own fields count as the paper's text as well.
     source_text = "\n".join([source_text, *(text_of(dig(paper, name)) for name in ("title", "conflicts"))])
     check_figures(check, report, Printed(source_text))
+    if dig(report, "basis") != "full_text":
+        for where, words in gaps_told_as_losses(report, check.texts, source_text):
+            check.add(where, words)
     check_copying(check, source_text)
 
 
@@ -708,6 +730,8 @@ def check_figures(check, report, printed):
             why = printed.problem(Decimal(str(value)), unit, lost_sign) if is_number(value) else None
             if is_number(value) and value < 0 and LOSS.search(text_of(dig(result, "outcome"))):
                 why = f"{value} is a double negative, because `outcome` already says it is a loss. Drop the minus sign, or start `outcome` with 'Change in'"
+            if not why and is_number(value) and printed.only_in_ranges(value):
+                why = f"{value} is only one end of a range in the paper, so it can't stand for the group. Leave the group's figure out"
             if why:
                 check.add(f"reported.results[{i}].groups[{j}].value", why)
 
@@ -820,9 +844,20 @@ LAB_WORDS = [(re.compile(rf"(?<!\()\b(?:{pattern})\b", re.I), plain) for pattern
     (r"(?:unmeasured |residual )?confound\w+", "something they didn't measure may explain it"),
     (r"RCTs?", "randomized trial"),
 ]]
+# Terms a lifter may not know, words that show it was explained somewhere, and how to explain it.
+EXPLAIN = [(re.compile(pattern, re.I), re.compile(known, re.I), plain) for pattern, known, plain in [
+    (r"\bvelocity[ -]loss\b", r"\bslow", "how much the bar slows during a set"),
+    (r"\bvolume[ -]load\b", r"\b(?:sets|reps) (?:x|\u00d7|times|multiplied by) |\btotal weight|\bweight lifted", "sets x reps x weight"),
+    (r"\bIL-?\d+\b|\binterleukin", r"\binflam", "a marker of inflammation"),
+    (r"\bcortisol\b", r"\bstress", "a stress hormone"),
+    (r"\bpiperine\b", r"\bpepper", "from black pepper"),
+]]
+# A test of a result, which the paper reports even when it gives no sizes.
+TESTED = re.compile(r"\bp ?[<=>\u2264\u2265] ?0?\.\d", re.I)
 STATISTICS = re.compile(
-    r"\b(?:(?:cross|includ|contain|span)\w* zero|(?:credible|likely|between-group) (?:interval|range|test)s?|standard deviations?|bayesian)\b", re.I)
+    r"\b(?:(?:cross|includ|contain|span)\w* zero|(?:credible|likely|between-group) (?:interval|range|test)s?|standard deviations?|effect sizes?|bayesian)\b", re.I)
 AS_GOOD = re.compile(r"\b(?:similar\w*|equal\w*|no (?:clear |real |meaningful )?difference|as (?:good|well|effective) as)\b", re.I)
+SIMILAR = re.compile(r"\b(?:similar|equal|comparable)\w*(?= (?:\w+ ){0,3}(?:gain|growth|result|improvement|increase|effect|change)s?\b)|\bas (?:good|well|effective) as\b", re.I)
 KEPT = re.compile(r"\b(?:maintain|preserv)\w*\b(?=.*\b(?:lean|muscle|strength))", re.I)
 ONE_SIDED = re.compile(
     r"(?<!who )\b(?:did not|didn't)(?: (?:improve|change|gain|increase|get)\b|(?= ?[.;,]|$))"
@@ -832,6 +867,7 @@ OUR_GAP = re.compile(
     r"\b(?:not|never|un)[ -]?reported\b|\b(?:doesn't|does not|didn't|did not) (?:report|state|describe|mention)\b"
     r"|\bno (?:\w+ ){1,4}(?:reported|stated|mentioned|described|named|given)\b", re.I)
 ONLY_ABSTRACT = re.compile(r"\b(?:only|just)\b[^.]{0,20}\babstract\b|\babstract(?: data| alone|[ -]only(?! \w))", re.I)
+NOT_IN_IT = re.compile(r"\babstract (?:gives no|(?:doesn't|does not|didn't|did not) \w+)", re.I)
 GUESS = re.compile(r"(?<!more )(?<!less )(?<!most )\b(?:likely|probably|presumably)\b", re.I)
 INITIALS = re.compile(r"\b(?!U\.[SK]\.)(?:[A-Z]\.[- ]?){2,}(?<! )")
 DETAILS = ("reported.design", "reported.people", "reported.duration", "reported.compared", "reported.measured", "analysis.weight.factors")
@@ -842,13 +878,20 @@ IDLE = re.compile(
     r"\b(?:controls?|no (?:training|exercise|lifting)|(?:didn't|did not|without) (?:train|lift|exercis|join)\w*|testing only|did nothing"
     r"|usual (?:habits|activit\w+|lifestyle|routines?))\b", re.I)
 AGAINST = re.compile(r"\b(?:beat|than|compared|differ\w*)\b", re.I)
-# "Light weights lost 0.49 kg", but not "lost 0.49 kg less".
+# "Light weights lost 0.49 kg" or "its own change was -0.49 kg", but not "lost 0.49 kg less".
 LOST = re.compile(
-    r"\b(?:fell|dropped|declined|decreased|lost|went down)(?: by)? (\d++\.\d++)(?![^.;,]*\b(?:less|more|than|compared|versus|from)\b)", re.I)
+    r"\b(?:(?:fell|dropped|declined|decreased|lost|went down)(?: by)? |change[ds]?(?: \w+)? [-\u2212])(\d++\.\d++)(?!(?:(?!\b(?:and|but|while|whereas)\b)[^.;,])*\b(?:less|more|than|compared|versus|from)\b)", re.I)
+# The same without a figure: "the light group's one-rep max fell".
+FELL = re.compile(r"\b(?:fell|dropped|declined|decreased|lost|went down|got weaker)\b(?! (?:behind|short))(?![^.;,]*\b(?:less|more|than)\b)", re.I)
 # "Gained 0.63 kg", but not "gained 0.63 kg more".
 OWN_CHANGE = re.compile(
     r"\b(?:fell|dropped|declined|decreased|lost|went down|gained|rose|increased|grew|improved|went up)(?: by)? \d++(?:\.\d++)?+"
     r"(?! ?\S* (?:more|less)\b)", re.I)
+# "Beat it by 0.63 kg", "(+0.63 kg)" and "0.63 kg more".
+GAP = re.compile(r"(?:\bby |\+)(\d+\.\d+)|(\d+\.\d+) ?\S* (?:more|less|ahead|behind)\b", re.I)
+# A study of the stretched position only, and words that tell the reader so.
+AT_LENGTH = re.compile(r"\b(?:long(?:er)?[ -]muscle[ -]lengths?|lengthened|stretched)\b", re.I)
+SAYS_LENGTH = re.compile(r"\b(?:stretch\w*|lengthened|long(?:er)?[ -]muscle)\b", re.I)
 LINK = re.compile(r"\b(?:link(?:s|ed)?|associat(?:ed|ions?))\b", re.I)
 PROOF = re.compile(r"\b(?:causes?|caused|prove[sdn]?|proof)\b", re.I)
 
@@ -859,6 +902,25 @@ HOW_BIG_IN_PAPER = re.compile(r"\b(?:scale|scored?) (?:of|from) \d|\b(?:large|mo
 # With a crossover, each condition usually has a visit of its own.
 CROSSOVER = re.compile(r"\bcross-?over\b", re.I)
 ONE_VISIT = re.compile(r"\b(?:single|one|1)[ -](?:\w+ )?session\b(?! (?:(?:of|with|for|per|on|in) )?(?:each|every|both|either)\b)", re.I)
+
+
+def gaps_told_as_losses(report, texts, source_text):
+    """Heavy beat control by 0.63 and light by 1.12, so "light fell by 0.49" is only its gap to control."""
+    results = " ".join(text_of(dig(result, "text")) for result in items_of(dig(report, "reported", "results")))
+    known = {float(match[1] or match[2]) for match in GAP.finditer(LOST.sub("", OWN_CHANGE.sub("", results)))}
+    # The paper prints that gap with a minus sign, which is what misleads.
+    source = simplify(source_text)
+    misleads = [(a, b) for a in sorted(known) for b in sorted(known) if a > b and re.search(rf"-{re.escape(f'{a - b:.2f}'.rstrip('0'))}0*(?!\d)", source)]
+    for where, value in texts:
+        if misleads and where.startswith(("reported.results", "analysis.")) and not LOST.search(value) and (fell := FELL.search(value)):
+            a, b = misleads[0]
+            yield where, (f'"{fell[0]}" can\'t be right, because the minus sign in the paper belongs to a gap: {a:g} minus {b:g}. This group may have '
+                          "gained too. Write that it ended behind the other group")
+        for match in LOST.finditer(value) if where.startswith(("reported.results", "analysis.")) else ():
+            gap = float(match[1])
+            if pair := next(((a, b) for a in sorted(known) for b in sorted(known) if b not in (0, gap) and abs(a - b - gap) < 0.011), None):
+                yield where, (f'"{match[0]}" looks like the gap to another group, because it is {pair[0]:g} minus {pair[1]:g}. This group may have '
+                              "gained too, only less than the others. Write that it ended behind that group, never that it lost or what its own change was")
 
 
 def advice(report, paper, source_text=""):
@@ -877,6 +939,8 @@ def advice(report, paper, source_text=""):
         for pattern, plain in LAB_WORDS:
             remark(pattern, f'is a lab word. Say it in plain words, such as "{plain}"')
         remark(STATISTICS, "is statistics language. Say in plain words whether the difference was clear or could be chance")
+        if unsure and where in ("analysis.summary", "analysis.takeaway.text"):
+            remark(SIMILAR, "sounds as if the study showed that. It only found no clear gap, so say that")
         if unsure and where in ("analysis.headline", "analysis.card_line"):
             remark(AS_GOOD, "sounds as if the study showed that it makes no difference. It couldn't tell, so say that")
         if where.startswith("analysis."):
@@ -886,6 +950,8 @@ def advice(report, paper, source_text=""):
         if dig(report, "basis") != "full_text":
             if "limitations" in where:
                 remark(re.compile("abstract", re.I), "is about what we could read, and that isn't a weakness of the study. Leave this one out")
+            if where in ("analysis.weight.main_reason", "analysis.weight.main_caveat"):
+                remark(NOT_IN_IT, "is about what we could read, and says nothing about the study. Name a weakness or strength of the study itself")
             if where.startswith("analysis."):
                 remark(ONLY_ABSTRACT, "is about what we could read, and says nothing about the study. Name a weakness of the study itself")
             if "abstract" not in value.lower():
@@ -898,15 +964,9 @@ def advice(report, paper, source_text=""):
             remark(ONE_VISIT, 'can\'t be right if everyone came in once for each condition. Then write "one session of each"')
         if observed:
             remark(CAUSE, 'claims a cause, but this study only observed people. Write "was linked to"')
-    for i, result in enumerate(items_of(dig(report, "reported", "results"))):
-        # Heavy beat control by 0.63 and light by 1.12, so "light fell by 0.49" is only its gap to control.
-        words = text_of(dig(result, "text"))
-        for match in LOST.finditer(words):
-            gap = float(match[1])
-            known = [float(figure) for figure in re.findall(r"\d+(?:\.\d+)?", OWN_CHANGE.sub("", words[:match.start()]))]
-            if pair := next(((a, b) for a in known for b in known if b not in (0, gap) and abs(a - b - gap) < 0.011), None):
-                places[f'"{match[0]}" looks like the gap to another group, because it is {pair[0]:g} minus {pair[1]:g}. This group may have '
-                       "gained too, only less than the others. Don't write that it lost, in this or any other text"] = [f"reported.results[{i}].text"]
+    if dig(report, "basis") == "full_text":  # for an abstract this is a problem, see check_report
+        for where, words in gaps_told_as_losses(report, texts, source_text):
+            places.setdefault(words, []).append(where)
     points = [i for i, result in enumerate(items_of(dig(report, "reported", "results"))) if dig(result, "unit") == "points"]
     if points and HOW_BIG_IN_PAPER.search(source_text) and not any(HOW_BIG.search(text_of(dig(report, "reported", "results", i, "text"))) for i in points):
         places["gives a gap in points, which means little on its own. Add the scale if the paper gives it, or how big the authors call the gap"] = [f"reported.results[{points[0]}].text"]
@@ -916,6 +976,15 @@ def advice(report, paper, source_text=""):
             and not any(IDLE.search(s) and AGAINST.search(s) for s in sentences(summary))):
         places["One group didn't train. Say whether the others beat it"] = ["analysis.summary"]
     ours = " ".join(value for where, value in texts if where.startswith("analysis."))
+    if AT_LENGTH.search(text_of(dig(paper, "title"))) and not SAYS_LENGTH.search(ours):
+        places["The title says the muscle was trained in a stretched position. Say that in plain words"] = ["analysis.summary"]
+    every = " ".join(value for _, value in texts)
+    for pattern, known, plain in EXPLAIN:
+        if (match := pattern.search(every)) and not known.search(every):
+            places[f'"{match[0]}" is never explained. Do it once, in brackets: "({plain})"'] = [
+                "analysis.summary" if pattern.search(ours) else next(where for where, value in texts if pattern.search(value))]
+    if not items_of(dig(report, "reported", "results")) and TESTED.search(source_text):
+        places["is empty, but the paper tested what came out. List the outcomes, with `groups` empty if it gives no sizes"] = ["reported.results"]
     if LINK.search(ours) and not PROOF.search(ours):
         places["speaks of a link, and no text says that a link can't show the cause. Say so once"] = ["analysis"]
     return [f"{', '.join(where)}: {words}" for words, where in places.items()]

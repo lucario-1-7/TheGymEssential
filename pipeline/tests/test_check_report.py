@@ -289,6 +289,18 @@ class CheckReportTest(unittest.TestCase):
         for words, wrong in (("They trained 4 times per week.", 0), ("They rested 90 seconds.", 0), ("It lasted 4 months.", 1), ("They rested 90 hours.", 1)):
             self.assertEqual(len(check(change("reported.compared.text", words), source=source)), wrong, words)
 
+    def test_one_end_of_a_range_is_not_the_figure_of_a_group(self):
+        for text, wrong in (("Growth was larger (g = 1.94-2.54).", 1), ("Growth was larger (g = 1.12 to 1.94).", 1), ("It rose by 1.94 kg (1.12 to 2.54).", 0), ("It rose by 1.94 kg.", 0),
+                            ("It went from 1.12 to 1.94 kg.", 0), ("It rose (1.12 to 1.94 kg).", 0), ("It rose (95% CI 1.12 to 1.94).", 1)):
+            problems = [line for line in check(REPORT, source={**SOURCE, "text": text}) if "one end of a range" in line]
+            self.assertEqual(len(problems), wrong, text)
+
+    def test_sets_the_paper_never_mentions(self):
+        report = change("reported.compared.text", "Both did 3 sets of curls.")
+        for text, wrong in (("They did curls to failure (3\u00d7/week).", 1), ("They did 3 \u00d7 10 curls.", 0), ("They did three sets of curls.", 0)):
+            problems = [line for line in check(report, paper={**PAPER, "title": "A trial of curls."}, source={**SOURCE, "text": text}) if "how many sets" in line]
+            self.assertEqual(len(problems), wrong, text)
+
     def test_a_table_with_its_units_in_the_names(self):
         table = ("\n\nGroup | Lifting [yrs] | Rest (min)\nHeavy | 2.5 \u00b1 1.6 | 7\n\nVariable | Heavy | Light\nHeight, cm | 175 | 176"
                  "\nAge (years) | 67 (5) [61\u201379] | 66\n\nIt took 2.5 weeks, 7 weeks, 175 min, 66 weeks, 61 weeks and 79 weeks.")
@@ -395,6 +407,8 @@ class CheckReportTest(unittest.TestCase):
     def test_results_without_any_figure(self):
         words = {"outcome": "Kidney function", "unit": None, "groups": [], "difference": "inconclusive", "text": "The gap was close to zero."}
         self.assert_caught([("reported.results", [words, words], "has no figures at all")])
+        abstract = {**change("reported.results", [words, words]), "basis": "abstract"}
+        self.assertNotIn("has no figures at all", "\n".join(check_format(abstract)))
         self.assert_fine([("reported.results", REPORT["reported"]["results"] + [words]), ("reported.results", [])])
 
     def test_an_abstract_is_not_enough_for_the_best_rating(self):
@@ -444,7 +458,27 @@ class CheckReportTest(unittest.TestCase):
         for words in ("Only abstract data; methods are missing.", "Single trial reported only as an abstract.", "Abstract only."):
             self.assertIn("is about what we could read", advice({**change("analysis.weight.main_caveat", words), "basis": "abstract"}, PAPER)[0])
         for words in ("The abstract doesn't say who paid, only that it was not reported.", "The abstract only gives their age."):
-            self.assertEqual(advice({**change("analysis.weight.main_caveat", words), "basis": "abstract"}, PAPER), [])
+            self.assertEqual(advice({**change("analysis.weight.factors.0.text", words), "basis": "abstract"}, PAPER), [])
+        for words, lines in (("The abstract gives no figures.", 1), ("Only six studies were included.", 0)):
+            self.assertEqual(len(advice({**change("analysis.weight.main_caveat", words), "basis": "abstract"}, PAPER)), lines, words)
+
+    def test_advice_about_similar_results(self):
+        unsure = change("reported.results.0.difference", "inconclusive", change("analysis.result_type", "inconclusive"))
+        for words, lines in (("Both gave similar strength gains.", 1), ("Neither was clearly better.", 0), ("They did a similar number of sets.", 0)):
+            found = [line for line in advice(change("analysis.takeaway.text", words, unsure), PAPER) if "no clear gap" in line]
+            self.assertEqual(len(found), lines, words)
+
+    def test_advice_about_terms_that_are_not_explained(self):
+        for words, lines in (("They lost less speed, so velocity loss was low.", 1), ("Velocity loss (how much the bar slows in a set) was 20%.", 0),
+                             ("Volume load mattered most.", 1), ("Volume load mattered more than rep range, rest and load.", 1), ("Volume load (sets x reps x weight) mattered most.", 0),
+                             ("IL-6 fell.", 1), ("IL-6, a marker of inflammation, fell.", 0), ("The effect size favored sets of 10.", 1)):
+            self.assertEqual(len(advice(change("analysis.summary", words), PAPER)), lines, words)
+
+    def test_advice_about_results_that_are_missing(self):
+        empty = change("reported.results", [])
+        self.assertIn("reported.results: is empty", "\n".join(advice(empty, PAPER, "Muscle grew more (P = 0.002).")))
+        for report, text in ((empty, "Six studies were included."), (REPORT, "Muscle grew more (P = 0.002).")):
+            self.assertNotIn("is empty", "\n".join(advice(report, PAPER, text)))
 
     def test_advice_about_initials(self):
         for words, lines in (("D.J.G. received speaker fees.", 1), ("P. G. F. had a role in the U.K.", 1), ("The U.S. government paid for it.", 0)):
@@ -491,9 +525,20 @@ class CheckReportTest(unittest.TestCase):
             report = change("analysis.summary", summary, change("reported.compared.text", compared))
             self.assertEqual(len(advice(report, PAPER)), lines, summary)
 
+    def test_advice_about_a_stretched_position(self):
+        for title, summary, lines in (
+            ("Range of Motion During Long Muscle-Length Curls", "Both groups gained. The larger range gained more.", 1),
+            ("Range of Motion During Long Muscle-Length Curls", "Both groups lowered the weight near the stretched end.", 0),
+            ("Range of Motion During Curls", "Both groups gained. The larger range gained more.", 0),
+        ):
+            report = change("analysis.summary", summary)
+            self.assertEqual(sum("stretched position" in line for line in advice(report, {**PAPER, "title": title})), lines, title)
+
     def test_advice_about_a_gap_told_as_a_loss(self):
         for words, lines in (
                 ("Heavy beat no training by 0.63 kg and light by 1.12 kg. Light fell by 0.49 kg.", 1),
+                ("Heavy beat no training by 0.63 kg and light by 1.12 kg; light changed by -0.49 kg.", 1),
+                ("Heavy beat no training by 0.63 kg and light by 1.12 kg, while light's own change was -0.49 kg.", 1),
                 ("Heavy gained 0.63 kg more than no training, and 1.12 kg more than light; light decreased by 0.49 kg, a small loss.", 1),
                 ("Heavy lost 3.57 kg and light 4.67 kg, so heavy lost 1.1 kg less.", 0),
                 ("Light lost 4.67 kg, 1.1 kg more than heavy, which lost 3.57 kg.", 0),
@@ -501,6 +546,18 @@ class CheckReportTest(unittest.TestCase):
                 ("With 12 people doing 8 reps, light lost 4 kg.", 0)):
             report = change("reported.results", [{**REPORT["reported"]["results"][0], "text": words}])
             self.assertEqual(sum("minus" in line for line in advice(report, PAPER)), lines, words)
+
+    def test_a_gap_told_as_a_loss_stops_a_report_on_an_abstract(self):
+        gaps = {**REPORT["reported"]["results"][0], "text": "Heavy beat no training by 0.63 kg and light by 1.12 kg."}
+        for summary, lines in (("The light group's change was -0.49 kg.", 1), ("The light group ended 0.49 kg behind no training.", 0),
+                               ("Light fell by 0.49 kg and the test group did not differ from no training.", 1), ("The light group's one-rep max fell.", 1),
+                               ("The light group fell behind no training.", 0), ("Heavy gained the most.", 0)):
+            report = change("analysis.summary", summary, change("reported.results", [gaps]))
+            for basis, stopped in (("abstract", lines), ("full_text", 0)):
+                found = check({**report, "basis": basis}, source={"text": SOURCE["text"] + " Light decreased (-0.49 kg).", "licence": None, "basis": basis})
+                self.assertEqual(sum("This group may have gained too" in line for line in found), stopped, (summary, basis))
+        found = check({**change("analysis.summary", "The light group's one-rep max fell."), "basis": "abstract"}, source={**SOURCE, "basis": "abstract"})
+        self.assertNotIn("This group may have gained too", "\n".join(found))
 
     def test_every_problem_is_listed(self):
         report = change("analysis.headline", "See www.example.com, up 99 kg \u2014 wow")
