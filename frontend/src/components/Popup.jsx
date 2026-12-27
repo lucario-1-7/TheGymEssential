@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 export default function Popup({ show, onClose, duration = 5000, className = '', children }) {
   // Keep the latest onClose without restarting the timer on every parent render.
   const cb = useRef(onClose)
-  cb.current = onClose
+  useEffect(() => { cb.current = onClose })
 
   useEffect(() => {
     if (!show) return

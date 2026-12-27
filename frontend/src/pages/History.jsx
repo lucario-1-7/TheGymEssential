@@ -21,7 +21,7 @@ export default function History() {
       get(`/sessions/${USER_ID}`).then(setSessions),
       get(`/missed/${USER_ID}`).then(setMissed),
     ]).then(() => setLoading(false))
-  }, [])
+  }, [USER_ID])
 
   const INITIAL_VISIBLE = 10
   // Merge logged sessions and missed days into one date-descending timeline.

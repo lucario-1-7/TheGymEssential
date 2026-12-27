@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { get } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
@@ -7,7 +7,8 @@ import Page, { Loading } from '../components/Page'
 import TrendChart from '../components/TrendChart'
 import { Input } from '../components/ui/input'
 import { Button } from '../components/ui/button'
-import { useFirstRows } from '../lib/pageTransition.js'
+import { PageTransitionContext, useFirstRows } from '../lib/pageTransition.js'
+import { loadTrendChart } from '../lib/trendChart.js'
 
 const METRICS = [
   { key: 'e1rm',         label: 'Est. 1RM',   unit: 'kg', color: '#8b5cf6' },
@@ -20,21 +21,28 @@ export default function Progress() {
   const [loading, setLoading] = useState(true)
   const [exercises, setExercises] = useState([])
   const [selected, setSelected] = useState(null)
-  const [data, setData] = useState(null)
+  const [loaded, setLoaded] = useState(null) // { id, data } of the exercise loaded last
   const [metric, setMetric] = useState('e1rm')
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    get('/exercises').then(list => {
-      setExercises(list.sort((a, b) => a.name.localeCompare(b.name)))
-    }).finally(() => setLoading(false))
+    get('/exercises').then(setExercises).finally(() => setLoading(false))
   }, [])
 
   useEffect(() => {
     if (!selected) return
-    setData(null)
-    get(`/progress/${USER_ID}/exercise/${selected}`).then(setData).catch(() => setData(null))
-  }, [selected])
+    get(`/progress/${USER_ID}/exercise/${selected}`)
+      .then(data => setLoaded({ id: selected, data }))
+      .catch(err => console.error('Progress failed', err))
+  }, [USER_ID, selected])
+
+  // So that opening an exercise doesn't have to wait for the chart's code.
+  const { settled } = useContext(PageTransitionContext)
+  useEffect(() => {
+    if (settled) loadTrendChart().catch(() => {})
+  }, [settled])
+
+  const data = loaded?.id === selected ? loaded.data : null
 
   const activeMetric = METRICS.find(m => m.key === metric)
   const hasData = data && data.series.length > 0

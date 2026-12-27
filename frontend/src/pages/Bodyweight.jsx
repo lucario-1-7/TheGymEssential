@@ -1,17 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { get, post } from '../api/index.js'
+import { todayLocal } from '../local/analytics.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Input } from '../components/ui/input'
 import { Button } from '../components/ui/button'
 import Page from '../components/Page'
 import TrendChart from '../components/TrendChart'
-
-// Local calendar date as YYYY-MM-DD. Using en-CA (not toISOString, which converts
-// to UTC and can roll the date forward/back across midnight).
-function todayLocal() {
-  return new Date().toLocaleDateString('en-CA')
-}
 
 export default function Bodyweight() {
   const USER_ID = useUserId()
@@ -21,10 +16,10 @@ export default function Bodyweight() {
   const [date, setDate] = useState(todayLocal())
   const [error, setError] = useState('')
 
-  function load() {
+  const load = useCallback(() => {
     get(`/users/${USER_ID}/bodyweight`).then(setLogs).finally(() => setLoading(false))
-  }
-  useEffect(load, [])
+  }, [USER_ID])
+  useEffect(load, [load])
 
   async function logWeight() {
     setError('')

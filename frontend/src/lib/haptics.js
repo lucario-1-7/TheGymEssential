@@ -13,7 +13,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms))
 export async function tapLight() {
   const m = await loadHaptics()
   if (!m) return
-  try { await m.Haptics.impact({ style: m.ImpactStyle.Light }) } catch {}
+  try { await m.Haptics.impact({ style: m.ImpactStyle.Light }) } catch { /* no vibration then */ }
 }
 
 // Celebratory pattern for a PR: two strong beats then a success buzz, so it feels
@@ -28,5 +28,5 @@ export async function celebrate() {
     await Haptics.impact({ style: ImpactStyle.Heavy })
     await wait(110)
     await Haptics.notification({ type: NotificationType.Success })
-  } catch {}
+  } catch { /* no vibration then */ }
 }

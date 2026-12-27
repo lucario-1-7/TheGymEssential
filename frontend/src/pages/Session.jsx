@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { get, post, patch, del } from '../api/index.js'
@@ -11,25 +11,13 @@ import Popup from '../components/Popup'
 import PrBar from '../components/PrBar'
 import PrRecap from '../components/PrRecap'
 import CountUp from '../components/CountUp'
+import { setActiveSession } from '../lib/activeSession.js'
 import { tapLight, celebrate } from '../lib/haptics'
 import { readTimer, saveTimer, clearTimer, elapsedMs, toggleTimer, toMinutes } from '../lib/sessionTimer'
 import { EMPTY_FORM, readDraft, saveDraft, clearDrafts } from '../lib/setDrafts'
 import excitedHappy from '../assets/excited-happy.png'
 import madFace from '../assets/fym no image.jpg'
 import myMan from '../assets/my man image.jpg'
-
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-const ACTIVE_SESSION_KEY = 'tge.activeSession'
-
-export function getActiveSession() {
-  return localStorage.getItem(ACTIVE_SESSION_KEY)
-}
-
-export function setActiveSession(id) {
-  if (id) localStorage.setItem(ACTIVE_SESSION_KEY, id)
-  else localStorage.removeItem(ACTIVE_SESSION_KEY)
-}
 
 function fetchSuggestion(userId, exerciseId, sessionId) {
   return get(`/sessions/${userId}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
@@ -118,14 +106,18 @@ export default function Session() {
           // couldn't read the plan, so open it empty and let the user add exercises
         }
       }
+      // Shown together, so the page is drawn once and doesn't move when the suggestions come in.
+      // If they can't be read, the workout still opens.
+      const ids = [...new Set(s.session_exercises.map(se => se.exercise.id))]
+      let suggestions = []
+      try {
+        suggestions = await Promise.all(ids.map(async id => [id, await fetchSuggestion(USER_ID, id, sessionId)]))
+      } catch (err) {
+        console.error('Suggestions failed', err)
+      }
       if (left) return
       setSession(s)
-
-      for (const se of s.session_exercises) {
-        const sg = await fetchSuggestion(USER_ID, se.exercise.id, sessionId)
-        if (left) return
-        setSuggestion(prev => ({ ...prev, [se.exercise.id]: sg }))
-      }
+      setSuggestion(Object.fromEntries(suggestions))
     }
 
     load()
@@ -162,6 +154,11 @@ export default function Session() {
     ex.name.toLowerCase().includes(search.toLowerCase())
   )
 
+  const refreshSuggestion = useCallback(async exerciseId => {
+    const sg = await fetchSuggestion(USER_ID, exerciseId, sessionId)
+    setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
+  }, [USER_ID, sessionId])
+
   async function addExercise(exerciseId) {
     const orderIndex = session?.session_exercises?.length || 0
     const updated = await post(`/sessions/detail/${sessionId}/exercises`, {
@@ -177,13 +174,8 @@ export default function Session() {
     await refreshSuggestion(exerciseId)
   }
 
-  async function refreshSuggestion(exerciseId) {
-    const sg = await fetchSuggestion(USER_ID, exerciseId, sessionId)
-    setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
-  }
-
   // onSaved runs as soon as the set is stored, whatever happens to the steps after it.
-  async function logSet(sessionExerciseId, exerciseId, setData, onSaved) {
+  const logSet = useCallback(async (sessionExerciseId, exerciseId, setData, onSaved) => {
     const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
     onSaved()
     const firstPr = is_pr && isFirstPr(sessionId, exerciseId)
@@ -204,9 +196,9 @@ export default function Session() {
       tapLight()        // gentle tap on a normal set
     }
     await refreshSuggestion(exerciseId)
-  }
+  }, [sessionId, refreshSuggestion])
 
-  async function deleteSet(sessionExerciseId, exerciseId, setId) {
+  const deleteSet = useCallback(async (sessionExerciseId, exerciseId, setId) => {
     await del(`/sessions/sets/${setId}`)
     setSession(prev => ({
       ...prev,
@@ -218,7 +210,7 @@ export default function Session() {
     }))
     // The deleted set may have been the PR.
     await refreshSuggestion(exerciseId)
-  }
+  }, [refreshSuggestion])
 
   async function openEnd() {
     setPrs(await get(`/sessions/detail/${sessionId}/prs`).catch(() => []))
@@ -391,8 +383,8 @@ export default function Session() {
                   se={se}
                   fresh={fresh}
                   suggestion={suggestion[se.exercise.id]}
-                  onLogSet={(data, onSaved) => logSet(se.id, se.exercise.id, data, onSaved)}
-                  onDeleteSet={(setId) => deleteSet(se.id, se.exercise.id, setId)}
+                  onLogSet={logSet}
+                  onDeleteSet={deleteSet}
                 />
               ))}
             </div>
@@ -411,7 +403,8 @@ export default function Session() {
   )
 }
 
-function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet }) {
+// Memoized so searching for an exercise or logging a set doesn't draw the whole workout again.
+const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet }) {
   const isUnilateral = se.exercise.is_unilateral
   // A unilateral "set" is two rows (left + right) sharing one set_number, so count
   // by the highest set_number rather than the number of rows.
@@ -462,6 +455,7 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
       saveDraft(sessionId, se.id, EMPTY_FORM)
     }
 
+    const log = (data, onSaved) => onLogSet(se.id, se.exercise.id, data, onSaved)
     logging.current = true
     try {
       if (isUnilateral) {
@@ -473,13 +467,13 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
             setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, ...left }))
             saveDraft(sessionId, se.id, { ...form, weight_kg: weight, ...left })
           }
-          await onLogSet({ ...base, reps: parseInt(form.reps_left), side: 'left' }, form.reps_right ? finishLeft : finish)
+          await log({ ...base, reps: parseInt(form.reps_left), side: 'left' }, form.reps_right ? finishLeft : finish)
         }
         if (form.reps_right) {
-          await onLogSet({ ...base, reps: parseInt(form.reps_right), side: 'right' }, finish)
+          await log({ ...base, reps: parseInt(form.reps_right), side: 'right' }, finish)
         }
       } else {
-        await onLogSet({ ...base, reps: parseInt(form.reps), side: 'both' }, finish)
+        await log({ ...base, reps: parseInt(form.reps), side: 'both' }, finish)
       }
     } finally {
       logging.current = false
@@ -534,7 +528,7 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
                 </div>
                 {fresh[s.id] === 'pr' && <span className="pr-tag relative shrink-0 text-xs font-bold text-white">New PR</span>}
                 <button
-                  onClick={() => onDeleteSet(s.id)}
+                  onClick={() => onDeleteSet(se.id, se.exercise.id, s.id)}
                   className="pr-ink relative text-muted-foreground/50 hover:text-red-400 text-lg px-2"
                 >
                   ×
@@ -672,4 +666,4 @@ function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet
       </div>
     </div>
   )
-}
+})

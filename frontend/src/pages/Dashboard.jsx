@@ -2,6 +2,8 @@ import { useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { get, post } from '../api/index.js'
+import { DAYS } from '../constants/days.js'
+import { getActiveSession, setActiveSession } from '../lib/activeSession.js'
 import { PageTransitionContext } from '../lib/pageTransition.js'
 import { clearTimer } from '../lib/sessionTimer'
 import { clearDrafts } from '../lib/setDrafts'
@@ -13,10 +15,7 @@ import { ResearchContext } from '../lib/researchMode.js'
 import ModeSwitch from '../components/ModeSwitch'
 import Page from '../components/Page'
 import WeeklySets from '../components/WeeklySets'
-import { getActiveSession, setActiveSession } from './Session'
 import angryEmoji from '../assets/angry-emoji.png'
-
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 const VOLUME_PERIODS = [
   { key: 'week', label: 'This week' },

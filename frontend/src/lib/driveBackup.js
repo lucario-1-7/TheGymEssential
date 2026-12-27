@@ -6,6 +6,7 @@
 // and restore always reads the newest. That way one bad/partial backup can't clobber
 // the whole history. DB serialization is owned by local/db.js (exportAll/importAll).
 
+import { getActiveSession } from './activeSession.js'
 import { db, exportAll, importAll, hasUserData, startEmpty } from '../local/db.js'
 import { getAccessToken, rememberEmail, signInToAnother } from './googleAuth.js'
 
@@ -124,7 +125,7 @@ export async function getBackupInfo() {
 // Step 1. Makes sure what is on the phone is safe in the account in use. Throws if it isn't,
 // and the switch must not go on then. False if there was nothing to back up.
 export async function backupBeforeSwitch(account) {
-  const active = localStorage.getItem('tge.activeSession')
+  const active = getActiveSession()
   if (active && await db.sessions.get(active)) {
     throw new Error('Finish the workout you have in progress first.')
   }

@@ -18,7 +18,7 @@ export default function Workouts() {
     get(`/programs/${USER_ID}`)
       .then(data => setPrograms(Array.isArray(data) ? data : []))
       .finally(() => setLoading(false))
-  }, [])
+  }, [USER_ID])
 
   async function handleActivate(programId) {
     await patch(`/programs/${USER_ID}/activate/${programId}`, {})

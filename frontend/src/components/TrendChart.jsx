@@ -1,9 +1,8 @@
 import { lazy, Suspense, useContext } from 'react'
 import { PageTransitionContext } from '../lib/pageTransition.js'
+import { loadTrendChart } from '../lib/trendChart.js'
 
-// The chart library is about a third of the app's code, so it is loaded the first time a
-// chart is shown instead of slowing down every app start.
-const TrendChartImpl = lazy(() => import('./TrendChartImpl'))
+const TrendChartImpl = lazy(loadTrendChart)
 
 // Loading and drawing it is slow enough to make a page stutter as it slides in, so it waits
 // for the page to settle.

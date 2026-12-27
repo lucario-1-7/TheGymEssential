@@ -2,12 +2,14 @@
 // the on-device Dexie store. api/index.js dispatches here instead of calling fetch,
 // so every page keeps calling get()/post()/etc. with the same paths.
 
-import { db, uuid, ensureSeeded } from './db.js'
+import { db, uuid, catalogChecked, setCatalogChecked, recheckCatalog, loadCatalogSync } from './db.js'
+import { remember, TrainingLog } from './memory.js'
 import {
   bestE1rm, doubleProgressionCue, detectPlateau,
   computeSuggestion, pyWeekday, setsPerWeek, todayLocal, heaviestSet, sessionPr,
 } from './analytics.js'
 import { rankSubstitutes } from './substitutions.js'
+import { getActiveSession } from '../lib/activeSession.js'
 import { clearTimer } from '../lib/sessionTimer.js'
 
 // Thrown for not-found / bad-request so api/index.js can surface it like an HTTP error.
@@ -15,27 +17,25 @@ class LocalError extends Error {
   constructor(message, status = 400) { super(message); this.status = status }
 }
 
-// ── hydration helpers ────────────────────────────────────────────────────────
+// Ascending by date (YYYY-MM-DD). Swap the arguments for newest first.
+const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+const byOrder = (a, b) => a.order_index - b.order_index
 
-async function muscleGroupMap() {
-  const all = await db.muscleGroups.toArray()
-  return Object.fromEntries(all.map(m => [m.id, { id: m.id, name: m.name }]))
-}
+// ── kept in memory ───────────────────────────────────────────────────────────
 
-async function hydrateExercises(exs) {
-  if (!exs.length) return []
-  const mgMap = await muscleGroupMap()
-  const ids = exs.map(e => e.id)
-  const ems = await db.exerciseMuscles.where('exercise_id').anyOf(ids).toArray()
-  const byEx = {}
-  for (const em of ems) (byEx[em.exercise_id] ||= []).push(em)
-  // A base can be gone (e.g. deleted), so only report links that still lead somewhere.
-  const known = new Set(ids)
-  const otherBases = [...new Set(exs.map(e => e.variation_of).filter(b => b && !known.has(b)))]
-  if (otherBases.length) {
-    for (const b of await db.exercises.bulkGet(otherBases)) if (b) known.add(b.id)
+// Both load in a transaction of their own, so never wait for one inside another transaction.
+
+// Every exercise as the pages get it, as a Map by id. Forget it after changing an exercise.
+const exerciseMap = remember(async () => {
+  const [groups, exs, links] = await db.transaction('r', db.muscleGroups, db.exercises, db.exerciseMuscles, () =>
+    Promise.all([db.muscleGroups.toArray(), db.exercises.toArray(), db.exerciseMuscles.toArray()]))
+  const groupById = new Map(groups.map(m => [m.id, { id: m.id, name: m.name }]))
+  const known = new Set(exs.map(e => e.id))
+  const targets = new Map(exs.map(e => [e.id, []]))
+  for (const em of links) {
+    targets.get(em.exercise_id)?.push({ muscle_group: groupById.get(em.muscle_group_id), is_primary: em.is_primary })
   }
-  return exs.map(ex => ({
+  return new Map(exs.map(ex => [ex.id, {
     id: ex.id,
     name: ex.name,
     movement_pattern: ex.movement_pattern,
@@ -44,35 +44,46 @@ async function hydrateExercises(exs) {
     image: ex.image || null,
     is_custom: ex.is_custom ?? false,
     movements: ex.movements || [],
+    // A base can be gone (e.g. deleted), so only report links that still lead somewhere.
     variation_of: known.has(ex.variation_of) ? ex.variation_of : null,
-    muscle_targets: (byEx[ex.id] || []).map(em => ({
-      muscle_group: mgMap[em.muscle_group_id],
-      is_primary: em.is_primary,
-    })),
-  }))
+    muscle_targets: targets.get(ex.id),
+  }]))
+})
+
+const logTables = [db.sessions, db.sessionExercises, db.setLogs]
+
+// Every workout. Read in one transaction, so a set can't arrive without its session.
+const trainingLog = remember(async () => new TrainingLog(
+  ...await db.transaction('r', logTables, () => Promise.all(logTables.map(table => table.toArray()))),
+))
+
+// Every write to the training log goes through here. `work` runs in a transaction and has to make
+// each change twice, in the database and in the log it is given. If anything goes wrong the
+// database rolls back, and the log is read again.
+async function changeLog(work, otherTables = []) {
+  const loading = trainingLog()
+  const log = await loading
+  try {
+    return await db.transaction('rw', [...logTables, ...otherTables], () => work(log))
+  } catch (err) {
+    trainingLog.forget()
+    throw err
+  } finally {
+    // Everything was replaced meanwhile, so the new log may have been read before this change.
+    if (!trainingLog.isCurrent(loading)) trainingLog.forget()
+  }
 }
+
+// ── hydration helpers ────────────────────────────────────────────────────────
 
 async function hydrateExercise(id) {
-  return (await hydratedById([id])).get(id)
+  return exerciseIn(await exerciseMap(), id)
 }
 
-async function hydratedById(ids) {
-  const exs = await db.exercises.bulkGet([...new Set(ids)])
-  if (exs.some(ex => !ex)) throw new LocalError('Exercise not found', 404)
-  return new Map((await hydrateExercises(exs)).map(ex => [ex.id, ex]))
-}
-
-// Rows whose `index` is one of `ids`, as a Map of id -> rows. This is one read however many
-// ids there are; asking for them one at a time gets slower with every workout logged. Past a
-// point, reading the whole table and filtering is faster than looking up each id.
-async function rowsBy(table, index, ids) {
-  const groups = new Map(ids.map(id => [id, []]))
-  const rows = ids.length > 40
-    ? await table.toArray()
-    : await table.where(index).anyOf(ids).toArray()
-  rows.sort((a, b) => (a.id < b.id ? -1 : 1))
-  for (const row of rows) groups.get(row[index])?.push(row)
-  return groups
+function exerciseIn(exercises, id) {
+  const exercise = exercises.get(id)
+  if (!exercise) throw new LocalError('Exercise not found', 404)
+  return exercise
 }
 
 // Trimmed name for a new or renamed exercise, refusing one another exercise already has.
@@ -110,47 +121,43 @@ const setOut = (s) => ({
   reps: s.reps, rir: s.rir, is_warmup: s.is_warmup, notes: s.notes,
 })
 
-// Each session exercise's sets in order, as a Map of session exercise id -> sets.
-async function setsByExercise(ses) {
-  const groups = await rowsBy(db.setLogs, 'session_exercise_id', ses.map(se => se.id))
-  for (const sets of groups.values()) sets.sort((a, b) => a.set_number - b.set_number)
-  return groups
-}
-
-async function hydrateSessionExercises(ses) {
-  const [exercises, sets] = await Promise.all([hydratedById(ses.map(se => se.exercise_id)), setsByExercise(ses)])
+async function hydrateSessionExercises(log, ses) {
+  const exercises = await exerciseMap()
   return ses.map(se => ({
     id: se.id,
-    exercise: exercises.get(se.exercise_id),
+    exercise: exerciseIn(exercises, se.exercise_id),
     order_index: se.order_index,
     notes: se.notes,
     target_sets: se.target_sets,
     target_reps_min: se.target_reps_min,
     target_reps_max: se.target_reps_max,
-    sets: sets.get(se.id).map(setOut),
+    sets: log.setsOf(se.id).map(setOut),
   }))
 }
 
-async function hydrateSessionDetail(s) {
-  const ses = await db.sessionExercises.where('session_id').equals(s.id).toArray()
-  ses.sort((a, b) => a.order_index - b.order_index)
-  return { 
-    id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes, 
-    is_cardio: s.is_cardio, target_time: s.target_time, cardio_minutes: s.cardio_minutes,
-    session_exercises: await hydrateSessionExercises(ses),
+const sessionOut = (s) => ({
+  id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes,
+  is_cardio: s.is_cardio, target_time: s.target_time, cardio_minutes: s.cardio_minutes,
+})
+
+async function hydrateSessionDetail(log, s) {
+  return {
+    ...sessionOut(s),
+    session_exercises: await hydrateSessionExercises(log, [...log.exercisesIn(s.id)].sort(byOrder)),
   }
 }
 
-async function hydrateDays(days) {
-  days.sort((a, b) => a.day_of_week - b.day_of_week)
-  const pesByDay = await rowsBy(db.programExercises, 'program_day_id', days.map(d => d.id))
-  const exercises = await hydratedById([...pesByDay.values()].flat().map(pe => pe.exercise_id))
-  return days.map(d => ({
-    id: d.id, day_of_week: d.day_of_week, is_rest: d.is_rest, label: d.label, 
+// `planned` holds the program exercises of these days, and maybe of others, in any order.
+async function hydrateDays(days, planned) {
+  const exercises = await exerciseMap()
+  const byDay = new Map(days.map(d => [d.id, []]))
+  for (const pe of [...planned].sort(byOrder)) byDay.get(pe.program_day_id)?.push(pe)
+  return [...days].sort((a, b) => a.day_of_week - b.day_of_week).map(d => ({
+    id: d.id, day_of_week: d.day_of_week, is_rest: d.is_rest, label: d.label,
     is_cardio: d.is_cardio, target_time: d.target_time,
-    exercises: pesByDay.get(d.id).sort((a, b) => a.order_index - b.order_index).map(pe => ({
+    exercises: byDay.get(d.id).map(pe => ({
       id: pe.id,
-      exercise: exercises.get(pe.exercise_id),
+      exercise: exerciseIn(exercises, pe.exercise_id),
       order_index: pe.order_index,
       target_sets: pe.target_sets,
       target_reps_min: pe.target_reps_min,
@@ -159,9 +166,22 @@ async function hydrateDays(days) {
   }))
 }
 
-async function hydrateProgram(p) {
-  const days = await hydrateDays(await db.programDays.where('program_id').equals(p.id).toArray())
-  return { id: p.id, name: p.name, is_active: p.is_active, days }
+async function hydratePrograms(programs) {
+  const [days, planned] = await Promise.all([db.programDays.toArray(), db.programExercises.toArray()])
+  return Promise.all(programs.map(async p => ({
+    id: p.id, name: p.name, is_active: p.is_active,
+    days: await hydrateDays(days.filter(d => d.program_id === p.id), planned),
+  })))
+}
+
+// The active program's day for today, as stored.
+async function todaysDay() {
+  const active = (await db.programs.toArray()).find(p => p.is_active)
+  if (!active) throw new LocalError('No active program found', 404)
+  const dow = pyWeekday(todayLocal())
+  const day = (await db.programDays.where('program_id').equals(active.id).toArray()).find(d => d.day_of_week === dow)
+  if (!day) throw new LocalError('No plan found for today', 404)
+  return { day, planned: await db.programExercises.where('program_day_id').equals(day.id).toArray() }
 }
 
 // ── date helpers ─────────────────────────────────────────────────────────────
@@ -184,7 +204,7 @@ const handlers = {
   // bodyweight
   listBodyweight: async () => {
     const logs = await db.bodyweightLogs.toArray()
-    logs.sort((a, b) => a.date.localeCompare(b.date))
+    logs.sort(byDate)
     return logs.map(l => ({ id: l.id, weight_kg: l.weight_kg, date: l.date }))
   },
   addBodyweight: async (body) => {
@@ -197,17 +217,11 @@ const handlers = {
   listPrograms: async () => {
     const ps = await db.programs.toArray()
     ps.sort((a, b) => a.name.localeCompare(b.name))
-    const out = []
-    for (const p of ps) out.push(await hydrateProgram(p))
-    return out
+    return hydratePrograms(ps)
   },
   todaysPlan: async () => {
-    const active = (await db.programs.toArray()).find(p => p.is_active)
-    if (!active) throw new LocalError('No active program found', 404)
-    const dow = pyWeekday(todayLocal())
-    const day = (await db.programDays.where('program_id').equals(active.id).toArray()).find(d => d.day_of_week === dow)
-    if (!day) throw new LocalError('No plan found for today', 404)
-    return (await hydrateDays([day]))[0]
+    const { day, planned } = await todaysDay()
+    return (await hydrateDays([day], planned))[0]
   },
   createProgram: async (body) => {
     const pid = uuid()
@@ -216,7 +230,7 @@ const handlers = {
       await db.programs.add({ id: pid, name: body.name, is_active: isActive })
       await writeProgramDays(pid, body.days || [])
     })
-    return hydrateProgram(await db.programs.get(pid))
+    return (await hydratePrograms([await db.programs.get(pid)]))[0]
   },
   updateProgram: async (pid, body) => {
     await db.transaction('rw', programTables, async () => {
@@ -227,14 +241,16 @@ const handlers = {
       await deleteProgramDays(pid)
       await writeProgramDays(pid, body.days || [])
     })
-    return hydrateProgram(await db.programs.get(pid))
+    recheckCatalog()
+    return (await hydratePrograms([await db.programs.get(pid)]))[0]
   },
   activateProgram: async (pid) => {
-    const target = await db.programs.get(pid)
-    if (!target) throw new LocalError('Program not found', 404)
-    for (const p of await db.programs.toArray()) {
-      if (p.is_active !== (p.id === pid)) { p.is_active = p.id === pid; await db.programs.put(p) }
-    }
+    await db.transaction('rw', db.programs, async () => {
+      const programs = await db.programs.toArray()
+      if (!programs.some(p => p.id === pid)) throw new LocalError('Program not found', 404)
+      const changed = programs.filter(p => p.is_active !== (p.id === pid))
+      await db.programs.bulkPut(changed.map(p => ({ ...p, is_active: p.id === pid })))
+    })
     return { detail: 'Activated' }
   },
   deleteProgram: async (pid) => {
@@ -243,6 +259,7 @@ const handlers = {
       await deleteProgramDays(pid)
       await db.programs.delete(pid)
     })
+    recheckCatalog()
     return { detail: 'Deleted' }
   },
 
@@ -253,9 +270,7 @@ const handlers = {
     return mgs.map(m => ({ id: m.id, name: m.name }))
   },
   listExercises: async () => {
-    const exs = await db.exercises.toArray()
-    exs.sort((a, b) => a.name.localeCompare(b.name))
-    return hydrateExercises(exs)
+    return [...(await exerciseMap()).values()].sort((a, b) => a.name.localeCompare(b.name))
   },
   getExercise: async (id) => hydrateExercise(id),
   exerciseSubstitutes: async (id, query = {}) => {
@@ -280,6 +295,7 @@ const handlers = {
       })
       await addMuscles(exId, body.muscles || [])
     })
+    exercisesChanged()
     return hydrateExercise(exId)
   },
   updateExercise: async (id, body) => {
@@ -307,6 +323,7 @@ const handlers = {
       await db.exerciseMuscles.where('exercise_id').equals(id).delete()
       await addMuscles(id, body.muscles || [])
     })
+    exercisesChanged()
     return hydrateExercise(id)
   },
   deleteExercise: async (id) => {
@@ -321,26 +338,17 @@ const handlers = {
       await db.exerciseMuscles.where('exercise_id').equals(id).delete()
       await db.exercises.delete(id)
     })
+    exercisesChanged()
     return { detail: 'Deleted' }
   },
 
   // sessions
   listSessions: async () => {
-    const activeId = localStorage.getItem('tge.activeSession')
-    // Read in one transaction, so sets can't arrive between the reads and make their session
-    // look empty.
-    // The index alone says which exercises have sets, without loading every set ever logged.
-    const [ss, ses, loggedIds] = await db.transaction('r', db.sessions, db.sessionExercises, db.setLogs, () =>
-      Promise.all([
-        db.sessions.toArray(), db.sessionExercises.toArray(),
-        db.setLogs.orderBy('session_exercise_id').uniqueKeys(),
-      ]))
-    const logged = new Set(loggedIds)
-    const withSets = new Set(ses.filter(se => logged.has(se.id)).map(se => se.session_id))
+    const activeId = getActiveSession()
+    const log = await trainingLog()
     const valid = []
-    for (const s of ss) {
-      const hasSets = withSets.has(s.id) || (s.is_cardio && s.cardio_minutes != null)
-      if (hasSets) {
+    for (const s of log.sessions) {
+      if (hasLogged(log, s)) {
         valid.push(s)
       } else if (s.id !== activeId) {
         // Garbage collect empty session
@@ -348,89 +356,85 @@ const handlers = {
         if (kept) valid.push(kept)
       }
     }
-    valid.sort((a, b) => b.date.localeCompare(a.date))
-    return valid.map(s => ({ 
-      id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes,
-      is_cardio: s.is_cardio, target_time: s.target_time, cardio_minutes: s.cardio_minutes 
-    }))
+    valid.sort((a, b) => byDate(b, a))
+    return valid.map(sessionOut)
   },
   createSession: async (body) => {
-    const row = { 
+    const row = {
       id: uuid(), date: body.date, session_rpe: body.session_rpe ?? null, notes: body.notes ?? null,
       is_cardio: body.is_cardio ?? false, target_time: body.target_time ?? null, cardio_minutes: body.cardio_minutes ?? null
     }
-    await db.sessions.add(row)
-    return row
+    await changeLog(async log => {
+      await db.sessions.add(row)
+      log.putSession(row)
+    })
+    return sessionOut(row)
   },
   sessionsByDate: async (date) => {
-    const ss = (await db.sessions.where('date').equals(date).toArray())
-    const out = []
-    for (const s of ss) {
-      // Ensure we don't return completely empty sessions that are just polluting the DB
-      const ses = await db.sessionExercises.where('session_id').equals(s.id).toArray()
-      let hasSets = false
-      if (s.is_cardio && s.cardio_minutes != null) {
-        hasSets = true
-      } else {
-        for (const se of ses) {
-          if (await db.setLogs.where('session_exercise_id').equals(se.id).count() > 0) {
-            hasSets = true; break;
-          }
-        }
-      }
-      if (hasSets || s.id === localStorage.getItem('tge.activeSession')) {
-        out.push(await hydrateSessionDetail(s))
-      }
-    }
-    return out
+    const log = await trainingLog()
+    const activeId = getActiveSession()
+    // Leaves out completely empty sessions that are just polluting the DB
+    const shown = log.sessions.filter(s => s.date === date && (hasLogged(log, s) || s.id === activeId))
+    return Promise.all(shown.map(s => hydrateSessionDetail(log, s)))
   },
   sessionDetail: async (sid) => {
-    const s = await db.sessions.get(sid)
+    const log = await trainingLog()
+    const s = log.session(sid)
     if (!s) throw new LocalError('Session not found', 404)
-    return hydrateSessionDetail(s)
+    return hydrateSessionDetail(log, s)
   },
   updateSession: async (sid, body) => {
-    const s = await db.sessions.get(sid)
-    if (!s) throw new LocalError('Session not found', 404)
-    if (body.session_rpe !== undefined) s.session_rpe = body.session_rpe
-    if (body.notes !== undefined) s.notes = body.notes
-    if (body.cardio_minutes !== undefined) s.cardio_minutes = body.cardio_minutes
-    await db.sessions.put(s)
-    return { id: s.id, date: s.date, session_rpe: s.session_rpe, notes: s.notes, is_cardio: s.is_cardio, cardio_minutes: s.cardio_minutes }
+    const s = await changeLog(async log => {
+      const current = await db.sessions.get(sid)
+      if (!current) throw new LocalError('Session not found', 404)
+      const updated = { ...current }
+      for (const field of ['session_rpe', 'notes', 'cardio_minutes']) {
+        if (body[field] !== undefined) updated[field] = body[field]
+      }
+      await db.sessions.put(updated)
+      log.putSession(updated)
+      return updated
+    })
+    return sessionOut(s)
   },
   addSessionExercise: async (sid, body) => {
-    if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
     const se = {
       id: uuid(), session_id: sid, exercise_id: body.exercise_id, order_index: body.order_index,
       notes: body.notes ?? null, target_sets: body.target_sets ?? null,
       target_reps_min: body.target_reps_min ?? null, target_reps_max: body.target_reps_max ?? null,
     }
-    await db.sessionExercises.add(se)
-    return (await hydrateSessionExercises([se]))[0]
+    await changeLog(async log => {
+      if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
+      await db.sessionExercises.add(se)
+      log.addExercises([se])
+    })
+    return (await hydrateSessionExercises(await trainingLog(), [se]))[0]
   },
   // Fills a session with today's planned exercises. The check and the inserts share one
   // transaction, so calling this twice at once still adds them only once.
   populateSession: async (sid) => {
-    await db.transaction('rw', [
-      db.sessions, db.sessionExercises, ...programTables, db.exercises, db.exerciseMuscles, db.muscleGroups,
-    ], async () => {
+    await changeLog(async log => {
       const session = await db.sessions.get(sid)
       if (!session) throw new LocalError('Session not found', 404)
       if (session.is_cardio) return // only shows a timer, so exercises would be hidden in it
       if (await db.sessionExercises.where('session_id').equals(sid).count()) return
       let plan
       try {
-        plan = await handlers.todaysPlan()
+        plan = await todaysDay()
       } catch (err) {
         if (err.status === 404) return // no plan for today, so it stays empty
         throw err
       }
-      if (plan.is_rest) return
-      await db.sessionExercises.bulkAdd(plan.exercises.map((pe, i) => ({
-        id: uuid(), session_id: sid, exercise_id: pe.exercise.id, order_index: i, notes: null,
+      if (plan.day.is_rest) return
+      const known = await db.exercises.bulkGet(plan.planned.map(pe => pe.exercise_id))
+      if (known.some(exercise => !exercise)) return // a plan that can't be shown stays out too
+      const rows = plan.planned.sort(byOrder).map((pe, i) => ({
+        id: uuid(), session_id: sid, exercise_id: pe.exercise_id, order_index: i, notes: null,
         target_sets: pe.target_sets, target_reps_min: pe.target_reps_min, target_reps_max: pe.target_reps_max,
-      })))
-    })
+      }))
+      await db.sessionExercises.bulkAdd(rows)
+      log.addExercises(rows)
+    }, [...programTables, db.exercises])
     return handlers.sessionDetail(sid)
   },
   // is_pr is worked out here, against what is stored right before this set, so it can't be
@@ -441,11 +445,12 @@ const handlers = {
       weight_kg: body.weight_kg ?? null, side: body.side ?? 'both',
       reps: body.reps ?? null, rir: body.rir, is_warmup: body.is_warmup ?? false, notes: body.notes ?? null,
     }
-    const isPr = await db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
+    const isPr = await changeLog(async log => {
       const se = await db.sessionExercises.get(seId)
       if (!se) throw new LocalError('Session exercise not found', 404)
-      const best = row.is_warmup || !(row.weight_kg > 0) ? null : heaviestSet(await exerciseHistory(se.exercise_id))
+      const best = row.is_warmup || !(row.weight_kg > 0) ? null : heaviestSet(exerciseHistory(log, se.exercise_id))
       await db.setLogs.add(row)
+      log.addSet(row)
       return !row.is_warmup && row.weight_kg > (best?.weight_kg ?? 0)
     })
     return { ...setOut(row), is_pr: isPr }
@@ -453,32 +458,37 @@ const handlers = {
   // The exercises that got a new PR in this session, worked out from what is stored, so it is
   // still right after a restart or a deleted set.
   sessionPrs: async (sid) => {
-    const ses = await db.sessionExercises.where('session_id').equals(sid).toArray()
-    ses.sort((a, b) => a.order_index - b.order_index)
-    const prs = await Promise.all([...new Set(ses.map(se => se.exercise_id))].map(async (exId) => {
-      const pr = sessionPr(await exerciseHistory(exId), sid)
-      return pr && { exercise_id: exId, name: (await db.exercises.get(exId))?.name, ...pr }
-    }))
-    return prs.filter(Boolean)
+    const [log, exercises] = await Promise.all([trainingLog(), exerciseMap()])
+    const done = [...log.exercisesIn(sid)].sort(byOrder).map(se => se.exercise_id)
+    return [...new Set(done)].flatMap(exId => {
+      const pr = sessionPr(exerciseHistory(log, exId), sid)
+      return pr ? [{ exercise_id: exId, name: exercises.get(exId)?.name, ...pr }] : []
+    })
   },
   deleteSet: async (setId) => {
-    if (!(await db.setLogs.get(setId))) throw new LocalError('Set not found', 404)
-    await db.setLogs.delete(setId)
+    await changeLog(async log => {
+      const row = await db.setLogs.get(setId)
+      if (!row) throw new LocalError('Set not found', 404)
+      await db.setLogs.delete(setId)
+      log.removeSet(row)
+    })
     return { detail: 'Deleted' }
   },
   deleteSession: async (sid) => {
-    if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
-    await deleteSessionRows(sid)
+    await changeLog(async log => {
+      if (!(await db.sessions.get(sid))) throw new LocalError('Session not found', 404)
+      await deleteSessionRows(log, sid)
+    })
+    recheckCatalog()
     clearTimer(sid)
     return { detail: 'Deleted' }
   },
   suggestion: async (exId, queryParams = {}) => {
-    const exercise = await db.exercises.get(exId)
-    if (!exercise) throw new LocalError('Exercise not found', 404)
+    const [log, exercise] = await Promise.all([trainingLog(), hydrateExercise(exId)])
 
     // The PR counts sets from the current session, but what to lift next is judged on the
     // most recent other one where it was really done, not planned and then skipped.
-    const history = await exerciseHistory(exId)
+    const history = exerciseHistory(log, exId)
     const pr = heaviestSet(history)
     const last = history.find(h =>
       h.se.session_id !== queryParams.current_session_id && h.sets.some(s => !s.is_warmup))
@@ -503,16 +513,12 @@ const handlers = {
 
   // progress
   exerciseProgress: async (exId) => {
-    const exercise = await db.exercises.get(exId)
-    if (!exercise) throw new LocalError('Exercise not found', 404)
-    const ses = await db.sessionExercises.where('exercise_id').equals(exId).toArray()
-    const rows = await withSessionDates(ses)
-    const allSets = await setsByExercise(ses)
-    rows.sort((a, b) => a.date.localeCompare(b.date))
+    const [log, exercise] = await Promise.all([trainingLog(), hydrateExercise(exId)])
+    const rows = timesDone(log, exId).sort(byDate)
 
     const setsByDate = new Map()
-    for (const { se, date } of rows) {
-      const working = allSets.get(se.id).filter(s => !s.is_warmup)
+    for (const { date, sets } of rows) {
+      const working = sets.filter(s => !s.is_warmup)
       if (!working.length) continue
       if (!setsByDate.has(date)) setsByDate.set(date, [])
       setsByDate.get(date).push(...working)
@@ -520,47 +526,31 @@ const handlers = {
 
     const series = []
     let bestOverall = null
-    let pr = null
     for (const [date, sets] of setsByDate) {
       const dayE1rm = bestE1rm(sets)
-      const weights = sets.map(s => s.weight_kg || 0)
-      const topWeight = weights.length ? Math.max(...weights) : null
+      const topWeight = Math.max(...sets.map(s => s.weight_kg || 0))
       const totalVolume = Math.round(sets.reduce((a, s) => a + (s.weight_kg || 0) * s.reps, 0) * 10) / 10
       series.push({ date, e1rm: dayE1rm, top_weight: topWeight, total_volume: totalVolume })
       if (dayE1rm != null && (bestOverall == null || dayE1rm > bestOverall)) bestOverall = dayE1rm
-      for (const s of sets) {
-        const w = s.weight_kg || 0
-        if (!pr || w > pr.weight_kg || (w === pr.weight_kg && s.reps > pr.reps)) pr = { weight_kg: w, reps: s.reps, date }
-      }
     }
     const plateau = detectPlateau(series.map(p => [p.date, p.e1rm]))
-    return { exercise_id: exId, exercise_name: exercise.name, series, pr, best_e1rm: bestOverall, plateau }
+    return { exercise_id: exId, exercise_name: exercise.name, series, pr: heaviestSet(rows), best_e1rm: bestOverall, plateau }
   },
 
   // volume
   volume: async (period) => {
-    let sessions = await db.sessions.toArray()
-    if (period === 'week') {
-      const cutoff = addDays(todayLocal(), -7)
-      sessions = sessions.filter(s => s.date >= cutoff)
-    }
-    const mgMap = await muscleGroupMap()
-    const sesBySession = await rowsBy(db.sessionExercises, 'session_id', sessions.map(s => s.id))
-    const allSes = [...sesBySession.values()].flat()
-    const [allSets, emsByExercise] = await Promise.all([
-      setsByExercise(allSes),
-      rowsBy(db.exerciseMuscles, 'exercise_id', [...new Set(allSes.map(se => se.exercise_id))]),
-    ])
+    const [log, exercises] = await Promise.all([trainingLog(), exerciseMap()])
+    const cutoff = period === 'week' ? addDays(todayLocal(), -7) : ''
     const counts = {}
     let total = 0
-    for (const session of sessions) {
-      for (const se of sesBySession.get(session.id)) {
-        const working = allSets.get(se.id).filter(s => !s.is_warmup)
-        const n = new Set(working.map(s => s.set_number)).size
+    for (const session of log.sessions) {
+      if (session.date < cutoff) continue
+      for (const se of log.exercisesIn(session.id)) {
+        const n = workingSets(log, se)
         if (n === 0) continue
-        for (const em of emsByExercise.get(se.exercise_id)) {
-          if (!em.is_primary) continue
-          const name = mgMap[em.muscle_group_id]?.name
+        for (const target of exercises.get(se.exercise_id)?.muscle_targets ?? []) {
+          if (!target.is_primary) continue
+          const name = target.muscle_group?.name
           counts[name] = (counts[name] || 0) + n
           total += n
         }
@@ -574,14 +564,11 @@ const handlers = {
   // Working sets in each of the last weeks. A set counts once, however many muscles it trains.
   weeklySets: async () => {
     const today = todayLocal()
-    const sessions = (await db.sessions.toArray()).filter(s => s.date >= addDays(today, -7 * 8))
-    const dates = new Map(sessions.map(s => [s.id, s.date]))
-    const ses = [...(await rowsBy(db.sessionExercises, 'session_id', [...dates.keys()])).values()].flat()
-    const allSets = await setsByExercise(ses)
-    return setsPerWeek(ses.map(se => ({
-      date: dates.get(se.session_id),
-      sets: new Set(allSets.get(se.id).filter(s => !s.is_warmup).map(s => s.set_number)).size,
-    })), today)
+    const from = addDays(today, -7 * 8)
+    const log = await trainingLog()
+    const rows = log.sessions.filter(s => s.date >= from).flatMap(s =>
+      log.exercisesIn(s.id).map(se => ({ date: s.date, sets: workingSets(log, se) })))
+    return setsPerWeek(rows, today)
   },
 
   // missed sessions
@@ -592,10 +579,10 @@ const handlers = {
     const trainingWeekdays = new Set(days.filter(d => !d.is_rest).map(d => d.day_of_week))
     if (!trainingWeekdays.size) return missedPending()
 
-    const sessions = await db.sessions.toArray()
+    const { sessions } = await trainingLog()
     if (!sessions.length) return missedPending()
-    sessions.sort((a, b) => b.date.localeCompare(a.date))
-    const lastDate = sessions[0].date
+    const logged = new Set(sessions.map(s => s.date))
+    const lastDate = [...logged].sort().at(-1)
 
     let start = addDays(lastDate, 1)
     const end = addDays(todayLocal(), -1) // today isn't missed yet
@@ -603,102 +590,112 @@ const handlers = {
     if (span > 30) start = addDays(end, -30)
     if (start > end) return missedPending()
 
-    const logged = new Set(sessions.map(s => s.date))
-    const already = new Set((await db.missedSessions.toArray()).map(m => m.date))
-
-    let d = start
-    while (d <= end) {
-      if (trainingWeekdays.has(pyWeekday(d)) && !logged.has(d) && !already.has(d)) {
-        await db.missedSessions.add({ id: uuid(), date: d, reason: null, created_at: new Date().toISOString() })
+    // One transaction, so scanning twice at once can't add a day twice.
+    await db.transaction('rw', db.missedSessions, async () => {
+      const already = new Set((await db.missedSessions.toArray()).map(m => m.date))
+      const missed = []
+      for (let d = start; d <= end; d = addDays(d, 1)) {
+        if (trainingWeekdays.has(pyWeekday(d)) && !logged.has(d) && !already.has(d)) {
+          missed.push({ id: uuid(), date: d, reason: null, created_at: new Date().toISOString() })
+        }
       }
-      d = addDays(d, 1)
-    }
+      if (missed.length) await db.missedSessions.bulkAdd(missed)
+    })
     return missedPending()
   },
   missedAnswer: async (body) => {
-    const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
-    for (const m of pending) { m.reason = body.reason; await db.missedSessions.put(m) }
-    const all = await db.missedSessions.toArray()
-    all.sort((a, b) => b.date.localeCompare(a.date))
-    return all.map(m => ({ id: m.id, date: m.date, reason: m.reason }))
+    await db.transaction('rw', db.missedSessions, async () => {
+      const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
+      await db.missedSessions.bulkPut(pending.map(m => ({ ...m, reason: body.reason })))
+    })
+    return handlers.listMissed()
   },
   listMissed: async () => {
     const all = await db.missedSessions.toArray()
-    all.sort((a, b) => b.date.localeCompare(a.date))
+    all.sort((a, b) => byDate(b, a))
     return all.map(m => ({ id: m.id, date: m.date, reason: m.reason }))
   },
 }
 
-// Pairs each session exercise with its session's date, leaving out any whose session is gone.
-async function withSessionDates(ses) {
-  const sessions = await db.sessions.bulkGet(ses.map(se => se.session_id))
-  return ses.flatMap((se, i) => (sessions[i] ? [{ se, date: sessions[i].date }] : []))
+// The catalog has to be compared again too, since a custom exercise can stand in for one of its own.
+function exercisesChanged() {
+  exerciseMap.forget()
+  recheckCatalog()
 }
 
-// Every time an exercise was done, newest first, each with its sets.
-async function exerciseHistory(exId) {
-  const ses = await db.sessionExercises.where('exercise_id').equals(exId).toArray()
-  const rows = await withSessionDates(ses)
-  const sets = await setsByExercise(rows.map(r => r.se))
-  rows.sort((a, b) => b.date.localeCompare(a.date))
-  return rows.map(r => ({ ...r, sets: sets.get(r.se.id) }))
-}
+// Whether there is anything in a session worth keeping.
+const hasLogged = (log, s) =>
+  (s.is_cardio && s.cardio_minutes != null) || log.exercisesIn(s.id).some(se => log.setsOf(se.id).length > 0)
+
+// Distinct set numbers, because a unilateral set is two rows but one set.
+const workingSets = (log, se) => new Set(log.setsOf(se.id).filter(s => !s.is_warmup).map(s => s.set_number)).size
+
+// Every time an exercise was done, with the date and the sets.
+const timesDone = (log, exId) => log.timesDone(exId).flatMap(se => {
+  const session = log.session(se.session_id)
+  return session ? [{ se, date: session.date, sets: log.setsOf(se.id) }] : []
+})
+
+// The same, newest first.
+const exerciseHistory = (log, exId) => timesDone(log, exId).sort((a, b) => byDate(b, a))
 
 async function missedPending() {
   const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
-  pending.sort((a, b) => a.date.localeCompare(b.date))
+  pending.sort(byDate)
   return pending.map(m => ({ id: m.id, date: m.date, reason: m.reason }))
 }
 
 // Multi-table writes run in one transaction so a crash can't leave half of them behind.
 const programTables = [db.programs, db.programDays, db.programExercises]
 
-async function deleteSessionRows(sid) {
-  await db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
-    const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
-    await db.setLogs.where('session_exercise_id').anyOf(seIds).delete()
-    await db.sessionExercises.bulkDelete(seIds)
-    await db.sessions.delete(sid)
-  })
+// Only inside changeLog.
+async function deleteSessionRows(log, sid) {
+  const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
+  await db.setLogs.where('session_exercise_id').anyOf(seIds).delete()
+  await db.sessionExercises.bulkDelete(seIds)
+  await db.sessions.delete(sid)
+  log.removeSession(sid)
 }
 
 // Checks again in the transaction that deletes, since the session may have gained a set or
 // been opened after it was listed. Returns the session if it turns out to have something logged.
 async function deleteSessionIfEmpty(sid) {
-  return db.transaction('rw', db.sessions, db.sessionExercises, db.setLogs, async () => {
-    const s = await db.sessions.get(sid)
+  return changeLog(async log => {
+    const s = log.session(sid)
     if (!s) return null
-    if (s.is_cardio && s.cardio_minutes != null) return s
-    const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
-    if (await db.setLogs.where('session_exercise_id').anyOf(seIds).count()) return s
-    if (sid === localStorage.getItem('tge.activeSession')) return null
-    await deleteSessionRows(sid)
+    if (hasLogged(log, s)) return s
+    if (sid === getActiveSession()) return null
+    await deleteSessionRows(log, sid)
+    recheckCatalog()
     clearTimer(sid)
     return null
   })
 }
 
 async function writeProgramDays(pid, days) {
-  for (const din of days) {
+  const planned = []
+  const rows = days.map(din => {
     const dayId = uuid()
-    await db.programDays.add({
-      id: dayId, program_id: pid, day_of_week: din.day_of_week,
-      is_rest: din.is_rest ?? false, label: din.label ?? null,
-      is_cardio: din.is_cardio ?? false, target_time: din.target_time ?? null,
-    })
     for (const exin of din.exercises || []) {
-      await db.programExercises.add({
+      planned.push({
         id: uuid(), program_day_id: dayId, exercise_id: exin.exercise_id, order_index: exin.order_index,
         target_sets: exin.target_sets ?? null, target_reps_min: exin.target_reps_min ?? null, target_reps_max: exin.target_reps_max ?? null,
       })
     }
-  }
+    return {
+      id: dayId, program_id: pid, day_of_week: din.day_of_week,
+      is_rest: din.is_rest ?? false, label: din.label ?? null,
+      is_cardio: din.is_cardio ?? false, target_time: din.target_time ?? null,
+    }
+  })
+  await db.programDays.bulkAdd(rows)
+  await db.programExercises.bulkAdd(planned)
 }
 
 async function deleteProgramDays(pid) {
-  const days = await db.programDays.where('program_id').equals(pid).toArray()
-  for (const d of days) await db.programExercises.where('program_day_id').equals(d.id).delete()
-  await db.programDays.where('program_id').equals(pid).delete()
+  const dayIds = await db.programDays.where('program_id').equals(pid).primaryKeys()
+  await db.programExercises.where('program_day_id').anyOf(dayIds).delete()
+  await db.programDays.bulkDelete(dayIds)
 }
 
 // ── route table (first match wins; specific routes before generic) ─────────────
@@ -748,12 +745,34 @@ const routes = [
   ['GET', /^\/missed\/[^/]+$/, () => handlers.listMissed()],
 ]
 
-let seededOnce = null
+// Brings the exercises in line with the catalog this version of the app ships with. Most launches
+// can skip that: only when a check found nothing to change is it noted, for this catalog and this
+// many exercises, and recheckCatalog() takes the note away again.
+async function updateCatalog() {
+  const current = `${__CATALOG_VERSION__} ${await db.exercises.count()}`
+  if (!import.meta.env.DEV && catalogChecked() === current) return
+  const { ensureSeeded } = await loadCatalogSync()
+  if (!(await ensureSeeded())) setCatalogChecked(current)
+}
+
+let catalogUpdate = null
+
+// A failed catalog update rolls back, so the existing data is still good to open with.
+function catalogReady() {
+  catalogUpdate ??= updateCatalog().catch(err => console.error('Catalog update failed', err))
+  return catalogUpdate
+}
+
+// Starts reading before the first page asks, so the database works while the page is being drawn.
+export function preload() {
+  catalogReady().then(() => {
+    trainingLog()
+    exerciseMap()
+  })
+}
 
 export async function dispatch(method, rawPath, body) {
-  // A failed catalog update rolls back, so the existing data is still good to open with.
-  if (!seededOnce) seededOnce = ensureSeeded().catch(err => console.error('Catalog update failed', err))
-  await seededOnce
+  await catalogReady()
 
   const [path, qs] = rawPath.split('?')
   const query = Object.fromEntries(new URLSearchParams(qs || ''))

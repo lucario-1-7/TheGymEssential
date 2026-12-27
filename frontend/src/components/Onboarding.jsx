@@ -18,7 +18,6 @@ export default function Onboarding() {
   useEffect(() => {
     if (localStorage.getItem(KEY)) return
     hasUserData().then(has => { if (has) finish() }).finally(() => setChecked(true))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (done || !checked) return null

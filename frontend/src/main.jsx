@@ -5,9 +5,11 @@ import { Capacitor } from '@capacitor/core'
 import '@fontsource-variable/geist'
 import './index.css'
 import App from './App.jsx'
-import { AuthProvider } from './auth/AuthContext.jsx'
 import { hideBootScreen } from './lib/bootScreen.js'
 import { startInTracker } from './lib/researchMode.js'
+import { preload } from './local/localApi.js'
+
+preload()
 
 // Match the Android status bar to the near-black theme (native only).
 if (Capacitor.isNativePlatform?.()) {
@@ -23,7 +25,7 @@ startInTracker(() => {
   // A data router, so pages can use useBlocker to guard unsaved changes. The routes
   // themselves live in App.
   const router = createBrowserRouter([
-    { path: '*', element: <AuthProvider><App /></AuthProvider> },
+    { path: '*', element: <App /> },
   ])
 
   createRoot(document.getElementById('root')).render(

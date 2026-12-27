@@ -9,23 +9,15 @@ import Popup from '../components/Popup'
 // safe; restore is destructive (it replaces all local data), so it confirms first.
 export default function Backup() {
   const [info, setInfo] = useState(null)      // { account, latest, count } | null
-  const [checking, setChecking] = useState(false)
+  const [checking, setChecking] = useState(true)
   const [busy, setBusy] = useState(null)       // 'backup' | 'restore' | 'switch' | null
   const [confirming, setConfirming] = useState(false)
   const [popup, setPopup] = useState('')
 
   const notify = (msg) => setPopup(msg)
 
-  async function refreshInfo() {
-    setChecking(true)
-    try {
-      setInfo(await getBackupInfo())
-    } catch {
-      // Not signed in yet, or offline. Leave info as it is, don't nag on load.
-    } finally {
-      setChecking(false)
-    }
-  }
+  // If it fails they are not signed in yet, or offline. Leave info as it is, don't nag on load.
+  const refreshInfo = () => getBackupInfo().then(setInfo, () => {}).finally(() => setChecking(false))
 
   useEffect(() => { refreshInfo() }, [])
 
@@ -33,6 +25,7 @@ export default function Backup() {
     setBusy('backup')
     try {
       await backupToDrive()
+      setChecking(true)
       await refreshInfo()
       notify('Backup saved to Google Drive')
     } catch (e) {
