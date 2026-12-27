@@ -1,5 +1,4 @@
-// Pure training-analytics helpers — a faithful JS port of the backend analytics.py
-// plus the suggestion engine from sessions.py. No DB access here.
+// Pure training-analytics helpers, and the weight suggestions. No DB access here.
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -143,7 +142,7 @@ export function detectPlateau(series, { minSessions = 4, windowWeeks = 4, minGai
   }
 }
 
-// Weight suggestion from last session's sets — ported from compute_suggestion().
+// Weight suggestion from last session's sets.
 export function computeSuggestion(exercise, lastSets) {
   const increments = { push: 2.5, pull: 2.5, squat: 5.0, hinge: 5.0, carry: 2.5 }
   let step = increments[exercise.movement_pattern] ?? 2.5

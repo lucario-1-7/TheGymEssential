@@ -1,7 +1,5 @@
-// Local-first data layer. These used to call the FastAPI backend over HTTP; the app
-// is now fully on-device, so they dispatch to an IndexedDB-backed store
-// (see ../local/localApi.js). Signatures are unchanged, so every page keeps calling
-// get()/post()/put()/patch()/del() with the same paths.
+// The pages' way to the data. The calls look like requests to a server, but they are answered
+// on the phone, from IndexedDB (see ../local/localApi.js).
 import { dispatch } from '../local/localApi.js'
 
 export async function get(path)         { return dispatch('GET', path) }

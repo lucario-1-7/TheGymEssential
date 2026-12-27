@@ -109,7 +109,6 @@ only downloads finished files.
 | `frontend/src/research/` | Everything that belongs to Research |
 | `frontend/src/local/` | The on-device database behind the workout log |
 | `pipeline/` | The Python pipeline that makes the reports, with [its own README](pipeline/README.md) |
-| `backend/` | An older FastAPI and Postgres server, no longer used |
 
 ## Run it yourself
 

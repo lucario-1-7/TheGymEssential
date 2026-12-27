@@ -1,6 +1,5 @@
-// Local "backend": the same routes the FastAPI server exposed, implemented against
-// the on-device Dexie store. api/index.js dispatches here instead of calling fetch,
-// so every page keeps calling get()/post()/etc. with the same paths.
+// Answers the calls the pages make through api/index.js, from the Dexie store on the phone.
+// The paths look like those of a server, because the app once had one.
 
 import { db, uuid, catalogChecked, setCatalogChecked, recheckCatalog, loadCatalogSync } from './db.js'
 import { remember, TrainingLog } from './memory.js'
