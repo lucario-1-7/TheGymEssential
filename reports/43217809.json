@@ -1,0 +1,168 @@
+{
+  "id": "pubmed:43217809",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-27",
+  "updated": "2026-12-27",
+  "basis": "abstract",
+  "categories": [
+    "resistance_training",
+    "training_variables",
+    "hypertrophy"
+  ],
+  "paper": {
+    "pmid": "43217809",
+    "title": "Maximal Strength Adaptation Requires Repeated Practice with High Loads, Not Low-Load Resistance Training or a Single Maximal Test.",
+    "authors": [
+      "Hammert WB",
+      "Yamada Y",
+      "Sallberg RW",
+      "Moreno EN",
+      "Metcalf EE",
+      "Young EW",
+      "Kataoka R",
+      "Kang A",
+      "Loenneke JP"
+    ],
+    "journal": "Medicine and science in sports and exercise",
+    "published": "2026-12-18",
+    "pubmed_added": "2026-12-20",
+    "doi": "10.1249/mss.0000000000004232",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "Does lifting load and having an extra maximal strength test change strength after 6 weeks, and do muscle or tendon thickness changes explain one-rep max gains?",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "201 untrained adults were randomized to four groups. All did pre- and post-testing. The heavy-weights and light-weights groups did curls to failure 3 times a week for 6 weeks. The extra-test group had an extra one-rep max test at 3 weeks without training. The no-training group did tests only.",
+      "short": "Randomized trial",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Non-resistance trained adults, 83 males and 118 females, average age about 21. The abstract doesn't say whether anyone dropped out.",
+      "short": "201 adults",
+      "count": 201,
+      "from": "abstract"
+    },
+    "duration": {
+      "text": "6 weeks",
+      "short": "6 weeks",
+      "from": "abstract"
+    },
+    "compared": {
+      "text": "The heavy-weights group trained one arm with curls to failure 3 times a week for 6 weeks using 8-12 rep max. The light-weights group did the same with 20-30 rep max. The extra-test group did no training and had an extra one-rep max test at 3 weeks. The no-training group did only pre- and post-testing.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "One-rep max, isometric peak torque (static strength), handgrip strength, and muscle and tendon thickness.",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Change in curl one-rep max",
+        "unit": "kg",
+        "groups": [],
+        "difference": "clear",
+        "text": "The heavy-weights group gained 0.63 kg more one-rep max strength than the no-training group, 0.80 kg more than the extra-test group and 1.12 kg more than the light-weights group. The light-weights group was 0.49 kg behind the no-training group, while the extra-test group and the no-training group were not clearly different."
+      },
+      {
+        "outcome": "Isometric peak torque (static strength) and handgrip strength",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "No group did clearly better in isometric peak torque or handgrip strength."
+      },
+      {
+        "outcome": "Tendon thickness link to one-rep max gain",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "In the heavy-weights group, thickness changes in the tendon at the lower end of the biceps short head were linked to one-rep max gains (an estimated 0.228), but the authors warn unmeasured factors could explain this. Muscle thickness did not clearly explain the gains."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "The authors say the tendon result was sensitive to unmeasured factors."
+      ],
+      "from": "abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Heavy weights beat light weights for curl one-rep max in new lifters",
+    "card_line": "Heavy weights beat light weights and no training for curl one-rep max strength.",
+    "summary": "In 201 non-resistance trained adults, 6 weeks of curls to failure with heavy weights beat light weights, an extra mid-study test and no training for one-rep max strength. Light weights fell behind no training. Other strength tests showed no clear differences. Tendon thickness changes were linked to heavy-weights gains, but a link can't show the cause, and unmeasured factors could explain this.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "Randomized trial with 201 adults and a no-training control.",
+      "main_caveat": "Only one arm and curls were trained, so it may not apply to other lifts.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: randomized trial with a no-training control and an extra-test group."
+        },
+        {
+          "factor": "people",
+          "text": "Good: 201 non-resistance trained adults, average age about 21."
+        },
+        {
+          "factor": "length",
+          "text": "Weak: only 6 weeks of training."
+        },
+        {
+          "factor": "measurement",
+          "text": "Good: direct strength tests were used."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded it."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "If you are new to lifting and want a bigger one-rep max in curls, this study favors heavier weights over light weights. It does not show the same for other lifts or for muscle growth, and one short study is not enough to change your training.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "supports",
+      "text": "A pooled review of 21 training trials found heavy loads built more one-rep max strength than light loads when sets went to failure, with no clear difference in isometric strength. The new six-week curl study fits that pattern: heavy beat light for one-rep max, and isometric torque showed no clear split. The older review is the stronger of the two, so the new result lines up with what we already had.",
+      "sources": [
+        {
+          "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis",
+          "pmid": "28834797",
+          "doi": "10.1519/jsc.0000000000002200",
+          "relation": "agrees"
+        },
+        {
+          "title": "Magnitude of Muscle Strength and Mass Adaptations Between High-Load Resistance Training Versus Low-Load Resistance Training Associated with Blood-Flow Restriction: A Systematic Review and Meta-Analysis",
+          "pmid": "29043659",
+          "doi": "10.1007/s40279-017-0795-y",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-27"
+  }
+}

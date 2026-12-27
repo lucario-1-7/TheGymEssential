@@ -1,0 +1,179 @@
+{
+  "id": "pubmed:43238664",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-27",
+  "updated": "2026-12-27",
+  "basis": "abstract",
+  "categories": [
+    "nutrition",
+    "resistance_training",
+    "training_variables"
+  ],
+  "paper": {
+    "pmid": "43238664",
+    "title": "Effects of Acute Caffeine Ingestion on Mean and Mean Propulsive Velocity During Resistance Exercise in Trained Men: A Randomized Controlled Trial.",
+    "authors": [
+      "Montalvo-Alonso JJ",
+      "Del Val-Manzano M",
+      "Mañas-Paris A",
+      "Martín-López J",
+      "López-Samanes Á",
+      "Pérez-López A"
+    ],
+    "journal": "Journal of functional morphology and kinesiology",
+    "published": "2026-12-02",
+    "pubmed_added": "2026-12-24",
+    "doi": "10.3390/jfmk11040510",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article",
+      "Randomized Controlled Trial"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "Does caffeine change bar velocity in the bench press and back squat, and do two ways of measuring velocity give different answers across loads?",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "Triple-blind, randomized, placebo-controlled crossover. Each man took caffeine at 3 mg per kg of body weight or placebo 60 minutes before bench press and back squat at 25%, 50%, 75% and 90% of one-rep max.",
+      "short": "Randomized crossover trial",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Thirteen resistance-trained men. The abstract doesn't give their age or health.",
+      "short": "13 men",
+      "count": 13,
+      "from": "abstract"
+    },
+    "duration": {
+      "text": "Each man did a caffeine session and a placebo session, with testing 60 minutes after ingestion.",
+      "short": "One session of each",
+      "from": "abstract"
+    },
+    "compared": {
+      "text": "Each man did two conditions: caffeine at 3 mg per kg of body weight and placebo, taken 60 minutes before bench press and back squat at 25%, 50%, 75% and 90% of one-rep max. Everyone did the same lifts and loads in both conditions.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "Bench press and back squat bar velocity at 25%, 50%, 75% and 90% of one-rep max, using mean velocity and mean propulsive velocity.",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Difference in caffeine effect between mean velocity and mean propulsive velocity",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The abstract found no clear difference between the two velocity measures in how much caffeine changed performance, but it does not give the size of any gap and says equivalence cannot be inferred."
+      },
+      {
+        "outcome": "Change in mean velocity in bench press at 75% and 90% of one-rep max",
+        "unit": "%",
+        "groups": [],
+        "difference": "clear",
+        "text": "Caffeine raised mean bar velocity in the bench press at 75% and 90% of one-rep max by 9-13% compared with placebo. Mean propulsive velocity rose by 9-13% as well."
+      },
+      {
+        "outcome": "Change in mean velocity in back squat at 50%, 75% and 90% of one-rep max",
+        "unit": "%",
+        "groups": [],
+        "difference": "clear",
+        "text": "Caffeine raised mean bar velocity in the back squat at 50%, 75% and 90% of one-rep max by 7-14% compared with placebo. Mean propulsive velocity rose by 7-13%."
+      },
+      {
+        "outcome": "Mean propulsive velocity compared with mean velocity at low loads",
+        "unit": "%",
+        "groups": [],
+        "difference": "clear",
+        "text": "Mean propulsive velocity was higher than mean velocity at 25-50% of one-rep max in the bench press and at 25% in the squat, but the two were similar at 75-90%."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "The authors say that not finding a clear difference between the two velocity measures does not mean they are equivalent."
+      ],
+      "from": "abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Caffeine raised bar speed at 75-90% in bench press and 50-90% in squat",
+    "card_line": "Both velocity measures rose with caffeine. The study couldn't show they were equivalent.",
+    "summary": "Thirteen resistance-trained men took caffeine (3 mg per kg) or placebo 60 minutes before bench press and back squat at four loads. Caffeine raised bar speed at 75-90% of max in the bench press and 50-90% in the squat. The two velocity measures did not clearly differ, but the study could not show they were equivalent.",
+    "result_type": "inconclusive",
+    "weight": {
+      "rating": "preliminary",
+      "main_reason": "Triple-blind randomized crossover with placebo control.",
+      "main_caveat": "Only 13 resistance-trained men were tested, and only in acute sessions.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: triple-blind randomized crossover with placebo."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: only 13 resistance-trained men; the abstract doesn't give age or health."
+        },
+        {
+          "factor": "length",
+          "text": "Weak: acute testing only, so it says nothing about longer training."
+        },
+        {
+          "factor": "measurement",
+          "text": "Good: bar speed recorded with a linear position transducer."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded the study."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "In resistance-trained men, 3 mg of caffeine per kg of body weight raised bar speed in the bench press at 75-90% of max and in the squat at 50-90% of max. The study doesn't show that one velocity measure is better than the other. This is a small acute study, so it gives no reason to change how you track bar speed.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "The older pooled analyses all point the same way: a single dose of caffeine nudges lifting performance upward, whether you count reps, max weight, or bar speed. The new study fits that pattern, showing bar speed rose by 7 to 14 percent with caffeine. It adds a small detail the older reviews did not cover: two common ways of measuring bar speed gave similar answers, though the study was too small to call them truly equivalent.",
+      "sources": [
+        {
+          "title": "Effects of caffeine intake on muscle strength and power: a systematic review and meta-analysis",
+          "pmid": "29527137",
+          "doi": "10.1186/s12970-018-0216-0",
+          "relation": "related"
+        },
+        {
+          "title": "Effects of caffeine supplementation on muscle endurance, maximum strength, and perceived exertion in adults submitted to strength training: a systematic review and meta-analyses",
+          "pmid": "32551869",
+          "doi": "10.1080/10408398.2020.1781051",
+          "relation": "related"
+        },
+        {
+          "title": "Wake up and smell the coffee: caffeine supplementation and exercise performance-an umbrella review of 21 published meta-analyses",
+          "pmid": "30926628",
+          "doi": "10.1136/bjsports-2018-100278",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-27"
+  }
+}

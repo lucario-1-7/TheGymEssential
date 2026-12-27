@@ -1,0 +1,225 @@
+{
+  "id": "pubmed:43237337",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-27",
+  "updated": "2026-12-27",
+  "basis": "abstract",
+  "categories": [
+    "hypertrophy",
+    "resistance_training",
+    "training_variables"
+  ],
+  "paper": {
+    "pmid": "43237337",
+    "title": "Effects of Range of Motion During Long Muscle-Length Eccentric Exercise Training of the Elbow Flexors on Muscle Strength and Thickness.",
+    "authors": [
+      "Sato S",
+      "Yoshida R",
+      "Murakami Y",
+      "Kasahara K",
+      "Nosaka K",
+      "Nakamura M"
+    ],
+    "journal": "Journal of strength and conditioning research",
+    "published": "2026-12-22",
+    "pubmed_added": "2026-12-24",
+    "doi": "10.1519/jsc.0000000000005783",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "Does a smaller range of motion during eccentric-only elbow flexor training at long muscle lengths still increase strength and muscle thickness? The study compared 25° and 50° ranges.",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "Untrained young adults were randomly assigned to train the elbow flexors eccentrically on a preacher curl bench with a dumbbell through either 25°-0° or 50°-0° of elbow flexion, twice weekly for 5 weeks. Everyone did 3 sets of 10 eccentric contractions, with 2 seconds between contractions and 180 seconds between sets, and the load rose from 30% to 100% of baseline isometric strength over 10 sessions.",
+      "short": "Randomized trial",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Untrained young adults: 12 people (5 men, 7 women; average age 21.0) trained through 25° and 12 (6 men, 6 women; average age 20.8) through 50°.",
+      "short": "Two groups of 12",
+      "count": null,
+      "from": "abstract",
+      "missing": "not_in_abstract"
+    },
+    "duration": {
+      "text": "Twice weekly for 5 weeks, 10 sessions.",
+      "short": "5 weeks",
+      "from": "abstract"
+    },
+    "compared": {
+      "text": "The group training through 25° did eccentric-only preacher curls through 25°-0° of elbow flexion; the group training through 50° did the same through 50°-0°. Both did 3 sets of 10 eccentric contractions twice weekly for 5 weeks, with 2 seconds between contractions and 180 seconds between sets. The dumbbell load rose from 30% to 100% of baseline isometric strength over 10 sessions.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "Elbow flexor strength in isometric, concentric and eccentric contractions, and elbow flexor muscle thickness, before and after training.",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Gain in elbow flexor muscle thickness",
+        "unit": "%",
+        "groups": [
+          {
+            "label": "50° range",
+            "value": 10.8
+          },
+          {
+            "label": "25° range",
+            "value": 5.3
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained muscle thickness, but the group training through 50° gained more than the group training through 25°."
+      },
+      {
+        "outcome": "Gain in isometric elbow flexor strength",
+        "unit": "%",
+        "groups": [
+          {
+            "label": "50° range",
+            "value": 12.8
+          },
+          {
+            "label": "25° range",
+            "value": 5.4
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained isometric strength, but the group training through 50° gained more than the group training through 25°."
+      },
+      {
+        "outcome": "Gain in concentric elbow flexor strength",
+        "unit": "%",
+        "groups": [
+          {
+            "label": "50° range",
+            "value": 19.0
+          },
+          {
+            "label": "25° range",
+            "value": 6.8
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained concentric strength, but the group training through 50° gained more than the group training through 25°."
+      },
+      {
+        "outcome": "Gain in eccentric elbow flexor strength",
+        "unit": "%",
+        "groups": [
+          {
+            "label": "50° range",
+            "value": 16.9
+          },
+          {
+            "label": "25° range",
+            "value": 6.3
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained eccentric strength, but the group training through 50° gained more than the group training through 25°."
+      }
+    ],
+    "limitations": {
+      "items": null,
+      "missing": "not_in_abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Larger range built more elbow strength and muscle in untrained adults",
+    "card_line": "Both groups gained strength and muscle; the 50° range gained more.",
+    "summary": "Untrained young adults did eccentric-only preacher curls twice weekly for 5 weeks, through either 25° or 50° of elbow flexion. Both groups gained elbow flexor strength and muscle thickness, but the 50° group gained more in all measures. The trial was small, with 12 people per group.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "Randomized comparison with 12 people per group and a clear gap in muscle thickness and strength.",
+      "main_caveat": "Only 12 untrained young adults per group over 5 weeks, so it may not hold for trained lifters.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: randomized comparison of two ranges with the same sets, reps and load progression."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: only 12 people per group, all untrained young adults."
+        },
+        {
+          "factor": "length",
+          "text": "Weak: 5 weeks is short for muscle growth."
+        },
+        {
+          "factor": "measurement",
+          "text": "Unclear: the abstract doesn't say how muscle thickness or strength were measured."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded it."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "In untrained young adults doing eccentric-only preacher curls, a 50° range produced more elbow flexor strength and muscle thickness than a 25° range over 5 weeks. This is a small, short trial, so it gives no reason to change training for experienced lifters.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "mixed",
+      "text": "Some studies found that training at longer muscle lengths or with a fuller range grew muscle more than shorter ranges, including for the elbow flexors. One strong pooled analysis found little or no extra growth from longer muscle lengths, with every interval including zero. The new study was small and only in untrained young adults, so it cannot settle the disagreement.",
+      "sources": [
+        {
+          "title": "Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl",
+          "pmid": "36828324",
+          "doi": "10.3390/sports11020039",
+          "relation": "agrees"
+        },
+        {
+          "title": "Does Muscle Length Influence Regional Hypertrophy? A Systematic Review and Meta-Analysis",
+          "pmid": "40570881",
+          "doi": "10.1055/a-2615-4935",
+          "relation": "disagrees"
+        },
+        {
+          "title": "Elbow Joint Angles in Elbow Flexor Unilateral Resistance Exercise Training Determine Its Effects on Muscle Strength and Thickness of Trained and Non-trained Arms",
+          "pmid": "34616309",
+          "doi": "10.3389/fphys.2021.734509",
+          "relation": "agrees"
+        },
+        {
+          "title": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy",
+          "pmid": "36662126",
+          "doi": "10.1519/jsc.0000000000004415",
+          "relation": "agrees"
+        },
+        {
+          "title": "Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis",
+          "pmid": "34170576",
+          "doi": "10.1111/sms.14006",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-27"
+  }
+}
