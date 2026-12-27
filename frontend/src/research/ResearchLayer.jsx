@@ -3,15 +3,15 @@ import { useLocation, useMatch } from 'react-router-dom'
 import ModeSwitch from '../components/ModeSwitch'
 import { loadHaptics } from '../lib/haptics.js'
 import { canSlide, researchTabs } from '../lib/nav.js'
-import { closeReport, lastTab, loadResearch, rememberTab, researchButton } from '../lib/researchMode.js'
+import { closeReport, loadResearch, researchButton } from '../lib/researchMode.js'
 import { useBackButton, useStatusBarColor } from './android.js'
 import Guard from './Guard'
 import Sheet from './Sheet'
 import TabBar from './TabBar'
 import { endWipe, rehearse, wipe } from './wipe.js'
 
-const WIPE_IN = 560
-const WIPE_OUT = 420
+const WIPE_IN = 360
+const WIPE_OUT = 300
 const SETTLED = 1200
 const REHEARSAL = 200
 const QUIET = 500
@@ -145,11 +145,11 @@ export default function ResearchLayer({ open, moving, onLanded }) {
   )
 }
 
-// New, Old and Saved. Another tab slides over the last one from its own side, like the pages of
-// the tracker, and opens at the top.
+// New, Old and Saved. Every visit starts on New. Another tab slides over the last one from its own
+// side, like the pages of the tracker, and opens at the top.
 function Tabs({ still, screens, onRetry }) {
   const { pathname } = useLocation()
-  const [tab, setTab] = useState(() => ({ id: 0, index: lastTab(), side: null, previous: null }))
+  const [tab, setTab] = useState(() => ({ id: 0, index: 0, side: null, previous: null }))
 
   // -1 on a report, or in the tracker while the layer is closing. The last tab stays as it is.
   const index = researchTabs.findIndex(t => t.to === pathname)
@@ -157,9 +157,6 @@ function Tabs({ still, screens, onRetry }) {
     const side = still || !canSlide() ? null : index < tab.index ? 'left' : 'right'
     setTab({ id: tab.id + 1, index, side, previous: side && { ...tab, previous: null } })
   }
-  useEffect(() => {
-    if (index !== -1) rememberTab(index)
-  }, [index])
 
   const landed = id => setTab(t => (t.id === id ? { ...t, previous: null } : t))
 

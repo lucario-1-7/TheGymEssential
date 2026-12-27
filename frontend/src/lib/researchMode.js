@@ -30,14 +30,6 @@ export function loadResearch() {
   return code
 }
 
-const TAB_KEY = 'tge.researchTab'
-export const lastTab = () => Math.max(0, researchTabs.findIndex(t => t.to === localStorage.getItem(TAB_KEY)))
-export function rememberTab(index) {
-  try {
-    localStorage.setItem(TAB_KEY, researchTabs[index].to)
-  } catch { /* storage is full, so Research opens on the tab it knew */ }
-}
-
 // Going back takes a moment. A second tap in that time would go back twice.
 let goingBack = false
 function goBack() {
@@ -77,7 +69,7 @@ export function useSwitchMode() {
     if (mode === 'train' && performance.now() - closedAt < DOUBLE_TAP) return
     tapLight()
     // At once, so that a tap right after it can't open a tracker page on top of Research.
-    if (mode === 'research') navigate(researchTabs[lastTab()].to, { flushSync: true })
+    if (mode === 'research') navigate(researchTabs[0].to, { flushSync: true })
     else goBack()
   }
 }

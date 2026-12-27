@@ -11,7 +11,6 @@ import { paperDate } from '../components/paperDate'
 import { markRead, setSaved, useResearch } from '../feed/store'
 import { basisLabel, categoryLabel, doiUrl, isCorrected, isRetracted, metaLine, pubmedUrl } from '../labels'
 
-const SOURCE = { abstract: "the paper's abstract", metadata: "the paper's details on PubMed" }
 const topButton = 'flex min-h-11 items-center gap-1.5 text-[0.9375rem]'
 
 export default function Report({ id }) {
@@ -62,7 +61,7 @@ function NotHere() {
 }
 
 function Content({ report }) {
-  const { id, analysis, made_by } = report
+  const { id, analysis } = report
   const retracted = isRetracted(report)
   // Once per opening, whatever the store says next, and again if the paper is retracted
   // meanwhile. If it can't be written down, the report simply stays in New.
@@ -100,11 +99,7 @@ function Content({ report }) {
       <EvidenceWeight report={report} />
       <Takeaway report={report} />
 
-      <footer className="flex flex-col gap-1 text-sm text-muted-foreground">
-        <p>
-          {made_by.model ? `This summary was written by AI from ${SOURCE[report.basis] ?? 'the paper'}. ` : 'This is a summary, not the paper itself. '}
-          Check the paper before you rely on it.
-        </p>
+      <footer className="text-sm text-muted-foreground">
         <p>Paper details: Courtesy of the U.S. National Library of Medicine.</p>
       </footer>
     </>
