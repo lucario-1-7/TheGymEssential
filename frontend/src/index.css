@@ -31,6 +31,10 @@
   --ring: 258 90% 66%;
 
   --radius: 0.75rem;
+
+  /* How much of the top of the page the status bar covers. The Android app measures it and sets
+     --status-bar (see MainActivity.java). A browser only has env(). */
+  --safe-top: var(--status-bar, env(safe-area-inset-top));
 }
 
 /* Research mode has a palette of its own. Everything inside .research picks it up through the

@@ -61,7 +61,7 @@ export default function ExerciseSearch({ dayName, exercises, addedIds, onAdd, on
       aria-modal="true"
       aria-label={`Add to ${dayName}`}
       className="fixed inset-0 z-50 flex flex-col bg-background md:left-60"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      style={{ paddingTop: 'var(--safe-top)' }}
     >
       <div className="space-y-3 border-b border-border p-4 md:px-8">
         <div className="flex items-center gap-2">

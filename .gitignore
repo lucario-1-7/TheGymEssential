@@ -4,9 +4,6 @@ __pycache__/
 .env
 .claude/
 
-# Capacitor native build output
-frontend/android/
-
 # Android signing secrets (never commit these)
 *.jks
 *.keystore

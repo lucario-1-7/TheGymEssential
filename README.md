@@ -6,7 +6,7 @@ Most gym apps only record what you did. TheGymEssential also brings you new stud
 growth, strength and training, explained in plain words, with an honest view of how much each
 one should change your own training. The logger and the research sit side by side, one tap apart.
 
-It is free. There is no account and no subscription, and your workouts stay on your phone.
+It is free. There is no account and no subscription, and your workouts stay on your phone. (Backup to Google Drive)
 
 **[Download the Android app (APK)](https://github.com/lucario-1-7/TheGymEssential/releases/latest/download/TheGymEssential.apk)**
 
@@ -122,10 +122,7 @@ npm run lint
 node --test "tests/*.test.js"
 ```
 
-Cloning this repo and running the steps above gives you the **web app**, not the
-Android app. The native Android project (`frontend/android/`) is intentionally not
-committed, so a fresh clone has nothing native to build until you add the platform
-yourself (see the Android section below).
+This runs the app in a browser. For the phone, see the Android section below.
 
 `npm run dev` shows a few sample reports in Research, plus buttons to act out problems such as
 no internet. A production build uses the real feed. To use a feed of your own, set
@@ -149,42 +146,26 @@ works from a browser flow); set its client id as `VITE_GOOGLE_ANDROID_CLIENT_ID`
 
 ## Android (Capacitor)
 
-The Android build targets Capacitor 8 and compiles against JDK 21. The `android/`
-project is not committed, so on a fresh clone you create it once:
-
-```bash
-cd frontend
-npm install
-npx cap add android
-```
-
-After adding the platform, add the Google OAuth redirect intent-filter to
-`android/app/src/main/AndroidManifest.xml`: a VIEW/BROWSABLE intent-filter on
-`MainActivity` with `<data android:scheme="com.googleusercontent.apps.YOUR_IOS_CLIENT_ID" />`,
-so sign-in can return to the app.
+The Android project is in `frontend/android/`. You need the Android SDK and JDK 21, which Gradle
+finds by itself. Don't recreate the folder with `npx cap add android`, because it has changes of
+its own: the signing setup, the version number, the splash screen, the sign-in address and the
+measuring of the status bar in `MainActivity.java`.
 
 One-time setup:
 
 1. Create a keystore once and keep it private and backed up (never commit it). Without this
    exact file and its password, installed copies of the app can never be updated again:
    `keytool -genkeypair -v -keystore thegymessential-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias thegym`
-2. Create `frontend/android/keystore.properties` (gitignored) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
-3. In `frontend/android/app/build.gradle`:
-   - load `keystore.properties` into a `signingConfigs.release` block, and use it for both the
-     `debug` and `release` build types
-   - set `versionCode` to a number that rises with every build, such as
-     `(int) (System.currentTimeMillis() / 60000)`
-4. Match the splash to the app's opening screen (`#boot` in `index.html`), or the app flashes the
-   default white Capacitor splash. In `android/app/src/main/res/values/styles.xml`, give
-   `AppTheme.NoActionBarLaunch` a `windowSplashScreenBackground` of `#0a0a0b` and your icon as
-   `windowSplashScreenAnimatedIcon`, and set `android:windowBackground` in
-   `AppTheme.NoActionBar` to the same color.
+2. Create `frontend/android/keystore.properties` (gitignored) with `storeFile`, `storePassword`,
+   `keyAlias` and `keyPassword`. Without it, builds use the debug key.
+3. For Google sign-in with your own client, put its reversed ID in the `android:scheme` line of
+   `frontend/android/app/src/main/AndroidManifest.xml`.
 
 Android only installs an APK over an existing app if both were signed with the same key and
 the version code has not gone down. Signing both build types with one key means any build
 updates the app in place. Uninstalling instead would delete the workouts stored on the phone.
 
-Build (JDK 21, set with `org.gradle.java.home` in `android/gradle.properties` or `JAVA_HOME`):
+Build:
 
 ```bash
 cd frontend
@@ -193,12 +174,12 @@ npm run apk      # on macOS/Linux, run the same steps with ./gradlew
 
 The APK is at `frontend/android/app/build/outputs/apk/release/app-release.apk`.
 
+`gradlew assembleSideBySide` builds "TGE Test" instead, which installs next to the real app and
+can't touch its data.
+
 The signing certificate is not tied to Google sign-in (the Android build uses an
 iOS-type OAuth client), so there is no SHA-1 to register. For other people to sign in,
 either add them as test users while the OAuth consent screen is in Testing mode, or
 publish the consent screen to production. Because `drive.appdata` is a non-sensitive
 scope, publishing does not require Google's verification review.
 
-## Credits
-
-Paper details: Courtesy of the U.S. National Library of Medicine.

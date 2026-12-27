@@ -55,7 +55,7 @@ export default function Workouts() {
                       </span>
                     )}
                   </CardTitle>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={() => navigate(`/workouts/${p.id}/edit`)}>
                       Edit
                     </Button>

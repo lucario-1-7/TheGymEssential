@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches the boot screen in index.html: a 72dp tile in the middle of the 288dp splash icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <group android:translateX="108" android:translateY="108">
+        <path android:fillColor="#8b5cf6"
+            android:pathData="M18,0h36a18,18 0 0 1 18,18v36a18,18 0 0 1 -18,18h-36a18,18 0 0 1 -18,-18v-36a18,18 0 0 1 18,-18z" />
+        <path android:strokeColor="#0a0a0b" android:strokeWidth="5" android:strokeLineCap="round"
+            android:pathData="M27,36h18M23,26v20M49,26v20M17,31v10M55,31v10" />
+    </group>
+</vector>

@@ -70,8 +70,8 @@ export default function Exercises() {
 
   return (
     <Page loading={loading}>
-      <div ref={pageRef} className="space-y-6 scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
-        <div className="flex items-center justify-between">
+      <div ref={pageRef} className="space-y-6 scroll-mt-[calc(var(--safe-top)+0.5rem)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-medium">Exercises</h2>
           <div className="flex items-center gap-2">
             <FilterButton filter={exerciseFilter} onClick={() => setShowFilterModal(true)} />

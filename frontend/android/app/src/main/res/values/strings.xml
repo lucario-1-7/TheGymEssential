@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TheGymEssential</string>
+    <string name="title_activity_main">TheGymEssential</string>
+    <string name="package_name">com.thegymessential.app</string>
+    <string name="custom_url_scheme">com.thegymessential.app</string>
+</resources>

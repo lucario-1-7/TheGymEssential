@@ -256,9 +256,9 @@ export default function Dashboard() {
                   </div>
                 ) : (
                   todayPlan.exercises.map((ex, i) => (
-                    <div key={i} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2">
+                    <div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2">
                       <p className="text-sm">{ex.exercise.name}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="shrink-0 text-xs text-muted-foreground">
                         {ex.target_sets} sets · {ex.target_reps_min}-{ex.target_reps_max} reps
                       </p>
                     </div>
@@ -272,9 +272,9 @@ export default function Dashboard() {
                     {lastWeekSession.session_exercises?.map((se, idx) => {
                       const topWeight = se.sets.length > 0 ? Math.max(...se.sets.map(s => s.weight_kg || 0)) : 0
                       return (
-                        <div key={idx} className="flex items-center justify-between text-xs">
+                        <div key={idx} className="flex items-center justify-between gap-3 text-xs">
                           <span className="text-foreground">{se.exercise.name}</span>
-                          <span className="text-muted-foreground">
+                          <span className="shrink-0 text-muted-foreground">
                             {se.sets.length} sets {topWeight > 0 ? ` (Top: ${topWeight}kg)` : ''}
                           </span>
                         </div>

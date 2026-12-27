@@ -12,7 +12,7 @@ export default function TabBar({ active }) {
   return (
     <nav
       aria-label="Research"
-      className="absolute inset-x-0 bottom-0 z-10 flex bg-background px-[calc((100%-4.5rem)/8)] pb-[env(safe-area-inset-bottom)] md:right-auto md:top-0 md:w-60 md:flex-col md:gap-1 md:border-r md:border-border md:p-5"
+      className="absolute inset-x-0 bottom-0 z-10 flex bg-background px-[calc((100%-4.5rem)/8)] pb-[env(safe-area-inset-bottom)] md:right-auto md:top-0 md:w-60 md:flex-col md:gap-1 md:border-r md:border-border md:p-5 md:pt-[calc(var(--safe-top)+1.25rem)]"
     >
       <div className="hidden md:block"><Brand /></div>
       {/* Fades the page out above the bar, so it doesn't look cut off there. */}

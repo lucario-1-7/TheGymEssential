@@ -164,7 +164,7 @@ function Tabs({ still, screens, onRetry }) {
   return (
     <>
       <div className="absolute inset-0 flex flex-col md:left-60">
-        <div className="relative z-10 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+1rem)] md:px-8 md:pt-8">
+        <div className="relative z-10 px-4 pb-2 pt-[calc(var(--safe-top)+0.5rem)] md:px-8 md:pt-[calc(var(--safe-top)+2rem)]">
           <ModeSwitch inResearch />
           {/* Fades the page out under the switch, as the tab bar does at the bottom. */}
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-background to-transparent" />
@@ -237,7 +237,7 @@ function OpenReport({ id, behind, screens, onRetry }) {
       side={canSlide() ? 'right' : null}
       leaving={!id}
       onEnd={() => { if (!id) setShown(null) }}
-      className="p-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(env(safe-area-inset-top)+0.5rem)] md:p-8"
+      className="p-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-[calc(var(--safe-top)+0.5rem)] md:p-8 md:pt-[calc(var(--safe-top)+2rem)]"
     >
       <main key={shown} ref={content} tabIndex={-1} className="outline-none">
         {screens && (

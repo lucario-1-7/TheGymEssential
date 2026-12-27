@@ -37,7 +37,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground md:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col gap-1 border-r border-border p-5 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col gap-1 border-r border-border p-5 pt-[calc(var(--safe-top)+1.25rem)] md:flex">
         <Brand />
         {allNav.map(l => (
           <NavLink key={l.to} to={l.to} end={l.end} className={sideLinkClass}>
@@ -80,7 +80,7 @@ export default function Layout() {
             to={t.to}
             aria-label={t.label}
             aria-current={i === active ? 'page' : undefined}
-            className={`relative flex h-[52px] flex-1 items-center justify-center ${
+            className={`relative flex h-[3.25rem] flex-1 items-center justify-center ${
               i === active ? 'text-primary' : 'text-muted-foreground'
             }`}
           >

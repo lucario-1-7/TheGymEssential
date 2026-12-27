@@ -98,7 +98,7 @@ function Sheet({ id, className = '', shown, landed = false, ready, onLanded, chi
   return (
     <PageTransitionContext.Provider value={context}>
       <div
-        className={`p-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)] md:p-8 md:pt-8 md:pb-8 ${className}`}
+        className={`p-4 pt-[calc(var(--safe-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)] md:p-8 md:pt-[calc(var(--safe-top)+2rem)] md:pb-8 ${className}`}
         onAnimationEnd={e => { if (e.animationName === 'page-enter') onLanded?.() }}
       >
         {children}
