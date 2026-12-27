@@ -12,11 +12,14 @@ export default function CountUp({ value }) {
   useLayoutEffect(() => {
     const from = last.current
     last.current = value
-    if (!(value > from) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
     // Changes the text directly, because drawing the whole exercise again for every step
     // would be slow.
     const text = element.current.firstChild
+    if (!(value > from) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      text.nodeValue = value // it may still be on a step of the last count
+      return
+    }
+
     text.nodeValue = from
     const start = performance.now() + WAIT
     let frame = requestAnimationFrame(function step(now) {
@@ -31,7 +34,6 @@ export default function CountUp({ value }) {
     return () => {
       cancelAnimationFrame(frame)
       pop.cancel()
-      text.nodeValue = value
     }
   }, [value])
 
