@@ -181,37 +181,37 @@
     },
     "existing_research": {
       "state": "compared",
-      "agreement": "mixed",
-      "text": "Some studies found that training at longer muscle lengths or with a fuller range grew muscle more than shorter ranges, including for the elbow flexors. One strong pooled analysis found little or no extra growth from longer muscle lengths, with every interval including zero. The new study was small and only in untrained young adults, so it cannot settle the disagreement.",
+      "agreement": "adds_nuance",
+      "text": "None of these papers compared two amounts of range at the stretched end of a curl. They looked at stretched half versus top half, or full versus partial range, in various muscles. One found the stretched half of a curl grew the biceps more than the top half. A pooled review found longer training positions gave only trivial extra growth. The new study is small, 12 per group, so the gap may not hold for trained lifters.",
       "sources": [
+        {
+          "title": "Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis",
+          "pmid": "34170576",
+          "doi": "10.1111/sms.14006",
+          "relation": "related"
+        },
         {
           "title": "Training in the Initial Range of Motion Promotes Greater Muscle Adaptations Than at Final in the Arm Curl",
           "pmid": "36828324",
           "doi": "10.3390/sports11020039",
-          "relation": "agrees"
+          "relation": "related"
         },
         {
           "title": "Does Muscle Length Influence Regional Hypertrophy? A Systematic Review and Meta-Analysis",
           "pmid": "40570881",
           "doi": "10.1055/a-2615-4935",
-          "relation": "disagrees"
+          "relation": "related"
         },
         {
           "title": "Elbow Joint Angles in Elbow Flexor Unilateral Resistance Exercise Training Determine Its Effects on Muscle Strength and Thickness of Trained and Non-trained Arms",
           "pmid": "34616309",
           "doi": "10.3389/fphys.2021.734509",
-          "relation": "agrees"
+          "relation": "related"
         },
         {
           "title": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy",
           "pmid": "36662126",
           "doi": "10.1519/jsc.0000000000004415",
-          "relation": "agrees"
-        },
-        {
-          "title": "Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis",
-          "pmid": "34170576",
-          "doi": "10.1111/sms.14006",
           "relation": "related"
         }
       ]
