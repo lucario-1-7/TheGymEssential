@@ -9,7 +9,7 @@ import {
 // again for every frame of the wipe.
 const HALF = 'relative flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 rounded-full py-1 text-[min(0.9375rem,8.5vw)] font-medium outline-none transition-colors delay-100 duration-0 motion-reduce:transition-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
-// The Train/Research switch. Home has one, and so has every tab of Research, in the same place. Both
+// The Train/Research switch. Home has one and Research has one, in the same place. Both
 // show the current mode, so during the wipe they look like a single switch.
 export default function ModeSwitch({ inResearch = false }) {
   const { open } = useContext(ResearchContext)

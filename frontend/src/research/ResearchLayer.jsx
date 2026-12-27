@@ -146,7 +146,8 @@ export default function ResearchLayer({ open, moving, onLanded }) {
 }
 
 // New, Old and Saved. Every visit starts on New. Another tab slides over the last one from its own
-// side, like the pages of the tracker, and opens at the top.
+// side, like the pages of the tracker, and opens at the top. The switch and the tab bar stay where
+// they are.
 function Tabs({ still, screens, onRetry }) {
   const { pathname } = useLocation()
   const [tab, setTab] = useState(() => ({ id: 0, index: 0, side: null, previous: null }))
@@ -162,26 +163,32 @@ function Tabs({ still, screens, onRetry }) {
 
   return (
     <>
-      {[tab.previous, tab].map(t => t && (
-        <Sheet
-          key={t.id}
-          side={t.side}
-          inert={t !== tab}
-          onEnd={() => landed(t.id)}
-          className="p-4 pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-[calc(env(safe-area-inset-top)+1rem)] md:left-60 md:p-8"
-        >
-          <div className="flex max-w-2xl flex-col gap-5">
-            <ModeSwitch inResearch />
-            {screens && (
-              <Guard onRetry={onRetry}>
-                <main className={t.side ? undefined : 'page-in'}>
-                  <TabPage screens={screens} path={researchTabs[t.index].to} />
-                </main>
-              </Guard>
-            )}
-          </div>
-        </Sheet>
-      ))}
+      <div className="absolute inset-0 flex flex-col md:left-60">
+        <div className="relative z-10 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+1rem)] md:px-8 md:pt-8">
+          <ModeSwitch inResearch />
+          {/* Fades the page out under the switch, as the tab bar does at the bottom. */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-background to-transparent" />
+        </div>
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          {[tab.previous, tab].map(t => t && (
+            <Sheet
+              key={t.id}
+              side={t.side}
+              inert={t !== tab}
+              onEnd={() => landed(t.id)}
+              className="px-4 pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-3 md:px-8 md:pb-8"
+            >
+              {screens && (
+                <Guard onRetry={onRetry}>
+                  <main className={`max-w-2xl ${t.side ? '' : 'page-in'}`}>
+                    <TabPage screens={screens} path={researchTabs[t.index].to} />
+                  </main>
+                </Guard>
+              )}
+            </Sheet>
+          ))}
+        </div>
+      </div>
       <TabBar active={tab.index} />
     </>
   )
