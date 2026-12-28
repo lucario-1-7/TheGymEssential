@@ -1,0 +1,175 @@
+{
+  "id": "pubmed:43241276",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-28",
+  "updated": "2026-12-28",
+  "basis": "abstract",
+  "categories": [
+    "nutrition",
+    "sports_performance",
+    "cardio"
+  ],
+  "paper": {
+    "pmid": "43241276",
+    "title": "Ashwagandha supplementation and exercise performance: a three-level meta-analysis.",
+    "authors": [
+      "Huang Z",
+      "Deng H",
+      "Liu D",
+      "Bai D",
+      "Wan X",
+      "Zheng M",
+      "Li H",
+      "Wen S"
+    ],
+    "journal": "Journal of the International Society of Sports Nutrition",
+    "published": "2026-12-24",
+    "pubmed_added": "2026-12-25",
+    "doi": "10.1080/15502783.2026.2756711",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Systematic Review",
+      "Review"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "Does ashwagandha supplementation improve exercise performance in healthy adults, and do dose or duration change the result?",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "The authors combined 17 randomized trials in healthy adults and looked at whether dose or duration changed the result. All trials compared ashwagandha with a control.",
+      "short": "Meta-analysis of randomized trials",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Healthy adults took part in 17 randomized trials; the abstract does not give their sex, average age or training experience.",
+      "short": "860 healthy adults",
+      "count": 860,
+      "from": "abstract"
+    },
+    "duration": {
+      "text": null,
+      "short": null,
+      "missing": "not_in_abstract"
+    },
+    "compared": {
+      "text": "Trials compared ashwagandha supplementation with a control while people did exercise tests. The abstract does not give the dose, the exercise program or what the control was.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "The review looked at exercise performance, including aerobic endurance, strength, muscular endurance and power.",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Overall exercise performance",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "Ashwagandha improved overall exercise performance compared with control, with a pooled score of 0.58, though the authors rate the evidence as low certainty."
+      },
+      {
+        "outcome": "Aerobic endurance",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "Ashwagandha improved aerobic endurance compared with control, with a pooled score of 0.65."
+      },
+      {
+        "outcome": "Strength",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "Ashwagandha improved strength compared with control, with a pooled score of 0.67."
+      },
+      {
+        "outcome": "Muscular endurance and power",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The abstract says ashwagandha did not clearly improve muscular endurance or power."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "The authors note substantial variation between studies.",
+        "The authors say the range of likely effects includes no benefit.",
+        "The overall certainty of evidence was low.",
+        "The authors say uncertainty across study settings limits confidence.",
+        "The authors call for more high-quality trials."
+      ],
+      "from": "abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Ashwagandha may help endurance and strength; evidence is low certainty",
+    "card_line": "Pooled results show a benefit, but studies varied and the likely range includes no benefit.",
+    "summary": "A meta-analysis of 17 randomized trials in 860 healthy adults compared ashwagandha with control. Pooled results showed better overall exercise performance, aerobic endurance and strength, but did not clearly improve muscular endurance or power. The authors rate the evidence as low certainty, with substantial variation between studies and a likely range that includes no benefit.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "It pools 17 randomized trials in 860 healthy adults.",
+      "main_caveat": "The authors rate the evidence as low certainty and report substantial variation between studies.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: combines 17 randomized trials."
+        },
+        {
+          "factor": "people",
+          "text": "Unclear: the abstract gives only healthy adults and no sex, age or training experience."
+        },
+        {
+          "factor": "length",
+          "text": "Unclear: the abstract doesn't say the intervention durations."
+        },
+        {
+          "factor": "measurement",
+          "text": "Unclear: the abstract doesn't say how exercise performance was measured."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded the review."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "Ashwagandha may help aerobic endurance and strength in healthy adults, but the evidence is low certainty and the studies varied. This is not enough to change training on its own.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "Only one older paper looked at ashwagandha. It compared ashwagandha with placebo during lifting for eight to twelve weeks and found bigger strength gains, but the authors say the result is not firmly established. The new study looked at exercise tests across seventeen trials and found better strength and endurance, though the evidence is low certainty. Because the new study did not state the dose or program, it cannot confirm the older one.",
+      "sources": [
+        {
+          "title": "Adjunctive Ashwagandha (Withania somnifera) Supplementation and Resistance-Training Adaptations in Healthy Adults: A Systematic Review and Random-Effects Meta-Analysis of Muscular Strength, Chest Circumference, and Body Composition",
+          "pmid": "42738987",
+          "doi": "10.3390/nu18172815",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-28"
+  }
+}
