@@ -1,11 +1,15 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 
-// Every typed word must appear in the name, in any order.
+// "Pull-up", "pull up" and "pullup" are the same, and so are é and e.
+const plain = text => text.normalize('NFD').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '')
+
+// Every typed word must appear in the name, in any order. It may have an s too many, as in "squats".
 export function nameMatcher(search) {
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = plain(search).split(/\s+/).filter(Boolean)
   return ex => {
-    const name = ex.name.toLowerCase()
-    return words.every(w => name.includes(w))
+    const name = plain(ex.name)
+    const joined = name.replace(/\s+/g, '') // not for short words: "leg" is also in "cable glute"
+    return words.every(w => name.includes(w) || (w.length > 3 && joined.includes(w.replace(/s$/, ''))))
   }
 }
 
@@ -31,11 +35,12 @@ export function groupVariations(exercises) {
 export function useExerciseList(exercises, matches) {
   const [search, setSearchText] = useState('')
   const [expanded, setExpandedIds] = useState({}) // id -> true/false once tapped
+  const listed = useDeferredValue(search) // the typed letter shows at once, and the long list follows
 
   const results = useMemo(() => {
-    const nameMatches = nameMatcher(search)
+    const nameMatches = nameMatcher(listed)
     return exercises.filter(ex => matches(ex) && nameMatches(ex))
-  }, [exercises, matches, search])
+  }, [exercises, matches, listed])
   const groups = useMemo(() => groupVariations(results), [results])
 
   // Forget manual toggles so a new search never starts with a match hidden.
@@ -48,7 +53,7 @@ export function useExerciseList(exercises, matches) {
     setExpandedIds(prev => ({ ...prev, [id]: open }))
   }, [])
 
-  const searching = search.trim() !== ''
+  const searching = listed.trim() !== ''
   const isExpanded = id => expanded[id] ?? searching
 
   return { search, setSearch, results, groups, isExpanded, setExpanded }

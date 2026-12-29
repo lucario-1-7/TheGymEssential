@@ -13,7 +13,6 @@ export const EMPTY_FORM = {
   rir: '',
   is_warmup: false,
   notes: '',
-  left_set: null, // the number of a set whose left side is saved but whose right side failed
 }
 
 function readForms(sessionId) {
@@ -44,9 +43,12 @@ export function readDraft(sessionId, sessionExerciseId) {
     rir: numberText(form.rir),
     is_warmup: form.is_warmup === true,
     notes: typeof form.notes === 'string' ? form.notes : '',
-    left_set: Number.isInteger(form.left_set) && form.left_set > 0 ? form.left_set : null,
   }
 }
+
+// Whether reps were typed that aren't logged yet.
+export const hasUnlogged = sessionId =>
+  Object.values(readForms(sessionId)).some(form => form?.reps || form?.reps_left || form?.reps_right)
 
 // A form with nothing in it is removed instead.
 export function saveDraft(sessionId, sessionExerciseId, form) {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { useLocation, useOutlet } from 'react-router-dom'
 import { canSlide, navPosition } from '../lib/nav.js'
 import { PageTransitionContext } from '../lib/pageTransition.js'
+import Guard from './Guard'
 
 // How long, in ms, to hold a new page back for its data. A slide has to answer the tap at
 // once, so a slow page slides in with its spinner. A fade can wait for the content.
@@ -93,6 +94,9 @@ function Sheet({ id, className = '', shown, landed = false, ready, onLanded, chi
   const [settled, setSettled] = useState(landed)
   if (landed && !settled) setSettled(true)
 
+  // A page that can't be drawn leaves the tab bar alone, so the others and Backup can be reached.
+  const [tries, setTries] = useState(0)
+
   const onReady = useCallback(() => ready(id), [id, ready])
   const context = useMemo(() => ({ shown, settled, ready: onReady }), [shown, settled, onReady])
   return (
@@ -101,7 +105,7 @@ function Sheet({ id, className = '', shown, landed = false, ready, onLanded, chi
         className={`p-4 pt-[calc(var(--safe-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+7rem)] md:p-8 md:pt-[calc(var(--safe-top)+2rem)] md:pb-8 ${className}`}
         onAnimationEnd={e => { if (e.animationName === 'page-enter') onLanded?.() }}
       >
-        {children}
+        <Guard key={tries} onRetry={() => setTries(n => n + 1)}>{children}</Guard>
       </div>
     </PageTransitionContext.Provider>
   )

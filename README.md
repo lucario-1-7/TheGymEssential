@@ -61,7 +61,7 @@ you make a big change. Nothing here is medical advice.
 The logger is built around one idea: progressive overload. It shows what you lifted last time,
 so you know what to beat today.
 
-- **Session logging** with planned and actual sets, warm-ups, left and right sides, RIR and RPE
+- **Session logging** with planned and actual sets, warm-ups, left and right sides and RIR
 - **Weight suggestions** based on how hard your last session was
 - **Workout programs** with a weekly schedule and targets for each exercise
 - **Personal records**, celebrated when you log one and listed again after the workout
@@ -118,7 +118,7 @@ npm install
 npm run dev      # start the dev server at http://localhost:5173
 npm run build    # production build into dist/
 npm run lint
-node --test "tests/*.test.js"
+npm test
 ```
 
 This runs the app in a browser. For the phone, see the Android section below.

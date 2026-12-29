@@ -11,10 +11,13 @@ import Popup from '../components/Popup'
 import PrBar from '../components/PrBar'
 import PrRecap from '../components/PrRecap'
 import CountUp from '../components/CountUp'
-import { setActiveSession } from '../lib/activeSession.js'
+import { getActiveSession, setActiveSession } from '../lib/activeSession.js'
+import { nameMatcher } from '../lib/exerciseGroups.js'
 import { tapLight, celebrate } from '../lib/haptics'
 import { readTimer, saveTimer, clearTimer, elapsedMs, toggleTimer, toMinutes } from '../lib/sessionTimer'
-import { EMPTY_FORM, readDraft, saveDraft, clearDrafts } from '../lib/setDrafts'
+import { nextSetNumber, shownNumber } from '../lib/setNumber.js'
+import { EMPTY_FORM, readDraft, saveDraft, clearDrafts, hasUnlogged } from '../lib/setDrafts'
+import { todayLocal } from '../local/analytics.js'
 import excitedHappy from '../assets/excited-happy.png'
 import madFace from '../assets/fym no image.jpg'
 import myMan from '../assets/my man image.jpg'
@@ -23,16 +26,27 @@ function fetchSuggestion(userId, exerciseId, sessionId) {
   return get(`/sessions/${userId}/suggestions/${exerciseId}?current_session_id=${sessionId}`)
 }
 
+// A whole number from 0 up, or null for anything else.
+function wholeNumber(text) {
+  const n = Math.floor(Number(text))
+  return text !== '' && n >= 0 ? n : null
+}
+
 // The exercises that had their PR popup in this workout. The next PRs on them only get the bar, so
 // working up in weight doesn't bring it back every set. Kept here so leaving the page and
 // coming back doesn't start over.
-let celebrated = { sessionId: null, exercises: new Set() }
+let celebrated = { sessionId: null, exercises: new Map() } // exercise id -> the set
 
-function isFirstPr(sessionId, exerciseId) {
-  if (celebrated.sessionId !== sessionId) celebrated = { sessionId, exercises: new Set() }
+function isFirstPr(sessionId, exerciseId, setId) {
+  if (celebrated.sessionId !== sessionId) celebrated = { sessionId, exercises: new Map() }
   if (celebrated.exercises.has(exerciseId)) return false
-  celebrated.exercises.add(exerciseId)
+  celebrated.exercises.set(exerciseId, setId)
   return true
+}
+
+// A mistyped set can be a PR by accident. Once it is deleted, the real one gets its popup.
+function forgetPr(exerciseId, setId) {
+  if (celebrated.exercises.get(exerciseId) === setId) celebrated.exercises.delete(exerciseId)
 }
 
 export default function Session() {
@@ -40,12 +54,12 @@ export default function Session() {
   const { sessionId } = useParams()
   const navigate = useNavigate()
   const [session, setSession] = useState(null)
+  const [failed, setFailed] = useState(false)
   const [exercises, setExercises] = useState([])
   const [showExercisePicker, setShowExercisePicker] = useState(false)
   const [search, setSearch] = useState('')
   const [suggestion, setSuggestion] = useState({})
   const [prPopup, setPrPopup] = useState(null) // the set it is for
-  const [fresh, setFresh] = useState({}) // sets logged since this page opened: 'set' or 'pr'
   const [showEndConfirm, setShowEndConfirm] = useState(false)
   const [prs, setPrs] = useState([]) // for the recap at the end
   const [endFlow, setEndFlow] = useState(null)
@@ -75,12 +89,15 @@ export default function Session() {
     setTimerMs(elapsedMs(next))
   }
 
-  // Mark this session as active so it persists across navigation and restarts.
+  // Home makes a session the active one before it opens it. The back button can also lead to one
+  // that was ended, and that must not take the place of the one in progress.
+  const [inProgress] = useState(() => getActiveSession() === sessionId)
   useEffect(() => {
-    setActiveSession(sessionId)
-  }, [sessionId])
+    if (!inProgress) navigate('/', { replace: true })
+  }, [inProgress, navigate])
 
   useEffect(() => {
+    if (!inProgress) return
     let left = false // set once this page is gone, so late results are dropped
 
     async function load() {
@@ -120,12 +137,25 @@ export default function Session() {
       setSuggestion(Object.fromEntries(suggestions))
     }
 
-    load()
-    get('/exercises').then(exs => { if (!left) setExercises(exs) })
+    load().catch(() => { if (!left) setFailed(true) })
+    get('/exercises').then(exs => { if (!left) setExercises(exs) }, () => {})
     return () => { left = true }
-  }, [sessionId, USER_ID, navigate])
+  }, [sessionId, USER_ID, navigate, inProgress])
 
-  async function endSession() {
+  // Storing takes a moment, and a second tap in that time would do the same again.
+  const busy = useRef(false)
+  async function once(work) {
+    if (busy.current) return
+    busy.current = true
+    try {
+      await work()
+    } finally {
+      busy.current = false
+    }
+  }
+
+  const endSession = () => once(async () => {
+    if (getActiveSession() !== sessionId) return // ended already, and this page is sliding out
     const body = {}
     if (endNotes.trim()) body.notes = endNotes.trim()
     // Without a timer nothing new was timed, so minutes saved earlier are left alone.
@@ -136,30 +166,28 @@ export default function Session() {
       await patch(`/sessions/detail/${sessionId}`, body)
     }
 
-    // Check if anything was logged. If not, delete it to prevent empty session clutter.
+    // Check if anything was logged or written. If not, delete it to prevent empty session clutter.
     const hasLogged = session.is_cardio
       ? cardioMs > 0 || session.cardio_minutes != null
       : session.session_exercises.some(se => se.sets?.length > 0)
-    if (!hasLogged) {
+    if (!hasLogged && !body.notes) {
       await del(`/sessions/${sessionId}`)
     }
 
     clearTimer(sessionId)
     clearDrafts(sessionId)
     setActiveSession(null)
-    navigate('/')
-  }
+    navigate('/', { replace: true })
+  })
 
-  const filtered = exercises.filter(ex =>
-    ex.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filtered = exercises.filter(nameMatcher(search))
 
   const refreshSuggestion = useCallback(async exerciseId => {
     const sg = await fetchSuggestion(USER_ID, exerciseId, sessionId)
     setSuggestion(prev => ({ ...prev, [exerciseId]: sg }))
   }, [USER_ID, sessionId])
 
-  async function addExercise(exerciseId) {
+  const addExercise = exerciseId => once(async () => {
     const orderIndex = session?.session_exercises?.length || 0
     const updated = await post(`/sessions/detail/${sessionId}/exercises`, {
       exercise_id: exerciseId,
@@ -172,19 +200,19 @@ export default function Session() {
     setShowExercisePicker(false)
     setSearch('')
     await refreshSuggestion(exerciseId)
-  }
+  })
 
   // onSaved runs as soon as the set is stored, whatever happens to the steps after it.
   const logSet = useCallback(async (sessionExerciseId, exerciseId, setData, onSaved) => {
-    const { is_pr, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
+    const { is_pr, session_date, ...newSet } = await post(`/sessions/exercises/${sessionExerciseId}/sets`, setData)
     onSaved()
-    const firstPr = is_pr && isFirstPr(sessionId, exerciseId)
-    setFresh(prev => ({ ...prev, [newSet.id]: is_pr ? 'pr' : 'set' }))
+    const firstPr = is_pr && isFirstPr(sessionId, exerciseId, newSet.id)
     setSession(prev => ({
       ...prev,
+      date: session_date,
       session_exercises: prev.session_exercises.map(se =>
         se.id === sessionExerciseId
-          ? { ...se, sets: [...(se.sets || []), newSet] }
+          ? { ...se, sets: [...(se.sets || []), { ...newSet, fresh: is_pr ? 'pr' : 'set' }] }
           : se
       ),
     }))
@@ -198,8 +226,14 @@ export default function Session() {
     await refreshSuggestion(exerciseId)
   }, [sessionId, refreshSuggestion])
 
+  const deletedAt = useRef(-Infinity)
   const deleteSet = useCallback(async (sessionExerciseId, exerciseId, setId) => {
+    // The next set moves up under the finger, and the second half of a double tap would take it too.
+    if (performance.now() - deletedAt.current < 500) return
+    deletedAt.current = performance.now()
     await del(`/sessions/sets/${setId}`)
+    forgetPr(exerciseId, setId)
+    setPrPopup(shown => (shown === setId ? null : shown))
     setSession(prev => ({
       ...prev,
       session_exercises: prev.session_exercises.map(se =>
@@ -219,6 +253,16 @@ export default function Session() {
     setShowEndConfirm(true)
   }
 
+  if (failed) {
+    return (
+      <Page>
+        <div className="flex flex-col items-center gap-4 pt-24 text-center">
+          <p className="text-sm text-muted-foreground">This workout couldn't be opened. It is still stored.</p>
+          <Button onClick={() => navigate('/', { replace: true })}>Back to Home</Button>
+        </div>
+      </Page>
+    )
+  }
   if (!session) return <Page loading />
 
   return (
@@ -243,7 +287,8 @@ export default function Session() {
         {showEndConfirm && (
           <Card className="border-green-900/40 relative">
             <button 
-              onClick={() => setShowEndConfirm(false)} 
+              onClick={() => setShowEndConfirm(false)}
+              aria-label="Close"
               className="absolute right-3 top-3 text-muted-foreground hover:text-foreground text-xs"
             >
               ✕
@@ -253,6 +298,9 @@ export default function Session() {
               {!endFlow && (
                 <div className="text-center pb-2">
                   {prs.length > 0 && <PrRecap prs={prs} />}
+                  {hasUnlogged(sessionId) && (
+                    <p className="mb-4 text-sm text-red-400">You typed a set that isn't logged yet.</p>
+                  )}
                   <p className="text-base font-medium mb-6">Did it go well?</p>
                   <div className="flex justify-center gap-4">
                     <Button onClick={() => setEndFlow('yes')}>Yes</Button>
@@ -299,8 +347,11 @@ export default function Session() {
             <h2 className="text-xl font-medium">Session, {session.date}</h2>
             {!session.is_cardio && session.session_exercises?.length > 0 && (
               <p className="text-xs text-muted-foreground mt-1">
-                {session.session_exercises.length} exercises
+                {session.session_exercises.length} {session.session_exercises.length === 1 ? 'exercise' : 'exercises'}
               </p>
+            )}
+            {session.date !== todayLocal() && (
+              <p className="mt-1 text-xs text-red-400">This workout is from another day. End it to start today's.</p>
             )}
           </div>
         </div>
@@ -381,7 +432,6 @@ export default function Session() {
                   key={se.id}
                   sessionId={sessionId}
                   se={se}
-                  fresh={fresh}
                   suggestion={suggestion[se.exercise.id]}
                   onLogSet={logSet}
                   onDeleteSet={deleteSet}
@@ -404,14 +454,8 @@ export default function Session() {
 }
 
 // Memoized so searching for an exercise or logging a set doesn't draw the whole workout again.
-const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, suggestion, onLogSet, onDeleteSet }) {
+const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, suggestion, onLogSet, onDeleteSet }) {
   const isUnilateral = se.exercise.is_unilateral
-  // A unilateral "set" is two rows (left + right) sharing one set_number, so count
-  // by the highest set_number rather than the number of rows.
-  const nextSetNumber = se.sets?.length
-    ? Math.max(...se.sets.map(s => s.set_number)) + 1
-    : 1
-
   // Starts with what was typed here before the user left, if anything.
   const [form, setForm] = useState(() => readDraft(sessionId, se.id))
 
@@ -421,29 +465,29 @@ const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, sugges
     saveDraft(sessionId, se.id, next)
   }
 
+  const typedSide = form.reps_left && !form.reps_right ? 'left' : form.reps_right && !form.reps_left ? 'right' : 'both'
+  const setNumber = nextSetNumber(se.sets ?? [], typedSide, form.is_warmup)
+
   // Until then the field shows the last working weight from this session, or the suggestion
   // if nothing is logged yet. Working it out here means a late suggestion can't replace
   // what was typed.
-  const defaultWeight = se.sets?.length
-    ? se.sets.findLast(s => !s.is_warmup)?.weight_kg
-    : suggestion?.suggested_weight
+  const lastWorking = se.sets?.findLast(s => !s.is_warmup)
+  const defaultWeight = lastWorking ? lastWorking.weight_kg : suggestion?.suggested_weight
   const weight = form.weight_kg ?? defaultWeight ?? ''
 
   // Storing a set takes a moment, and a second tap in that time would log it twice.
   const logging = useRef(false)
+  const stored = useRef(null) // the form that was stored last, as a tap can come before the next one is drawn
 
   async function handleLog() {
-    if (logging.current) return
-    if (isUnilateral) {
-      if (!form.reps_left && !form.reps_right) return
-    } else {
-      if (!form.reps) return
-    }
-    
+    if (logging.current || stored.current === form) return
+    const reps = { left: wholeNumber(form.reps_left), right: wholeNumber(form.reps_right), both: wholeNumber(form.reps) }
+    if (isUnilateral ? reps.left == null && reps.right == null : reps.both == null) return
+
     const base = {
-      set_number: (!form.reps_left && form.left_set) || nextSetNumber,
+      set_number: setNumber,
       weight_kg: parseFloat(weight) || null,
-      rir: form.rir === '' ? null : parseInt(form.rir),
+      rir: wholeNumber(form.rir),
       is_warmup: form.is_warmup,
       notes: form.notes || null,
     }
@@ -451,6 +495,7 @@ const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, sugges
     // The weight stays in the form for the next set. It isn't a draft: coming back later shows
     // the last working weight anyway.
     function finish() {
+      stored.current = form
       setForm(f => ({ ...EMPTY_FORM, weight_kg: f.weight_kg ?? weight }))
       saveDraft(sessionId, se.id, EMPTY_FORM)
     }
@@ -461,19 +506,19 @@ const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, sugges
       if (isUnilateral) {
         // One left row and one right row (if filled), same set_number. Left reps go once they
         // are saved, so if the right side then fails, only that one is still there to log.
-        if (form.reps_left) {
+        if (reps.left != null) {
           const finishLeft = () => {
-            const left = { reps_left: '', left_set: base.set_number } // so the right side gets the same number, even after a restart
-            setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, ...left }))
-            saveDraft(sessionId, se.id, { ...form, weight_kg: weight, ...left })
+            stored.current = form
+            setForm(f => ({ ...f, weight_kg: f.weight_kg ?? weight, reps_left: '' }))
+            saveDraft(sessionId, se.id, { ...form, weight_kg: weight, reps_left: '' })
           }
-          await log({ ...base, reps: parseInt(form.reps_left), side: 'left' }, form.reps_right ? finishLeft : finish)
+          await log({ ...base, reps: reps.left, side: 'left' }, reps.right != null ? finishLeft : finish)
         }
-        if (form.reps_right) {
-          await log({ ...base, reps: parseInt(form.reps_right), side: 'right' }, finish)
+        if (reps.right != null) {
+          await log({ ...base, reps: reps.right, side: 'right' }, finish)
         }
       } else {
-        await log({ ...base, reps: parseInt(form.reps), side: 'both' }, finish)
+        await log({ ...base, reps: reps.both, side: 'both' }, finish)
       }
     } finally {
       logging.current = false
@@ -511,24 +556,25 @@ const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, sugges
         {se.sets?.length > 0 && (
           <div className="space-y-1">
             {se.sets.map(s => (
-              <div key={s.id} className={`relative flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0 ${fresh[s.id] ? 'set-in' : ''} ${fresh[s.id] === 'pr' ? 'pr-row' : ''}`}>
-                {fresh[s.id] === 'pr' && <PrBar className="-inset-x-2 inset-y-px rounded-lg" />}
+              <div key={s.id} className={`relative flex items-center justify-between text-sm py-2 border-b border-border/40 last:border-0 ${s.fresh ? 'set-in' : ''} ${s.fresh === 'pr' ? 'pr-row' : ''}`}>
+                {s.fresh === 'pr' && <PrBar className="-inset-x-2 inset-y-px rounded-lg" />}
                 <span className="pr-ink relative text-muted-foreground font-medium w-16">
-                  Set {s.set_number}{s.is_warmup ? ' (W)' : ''}
-                  {fresh[s.id] && <Check className="set-tick absolute right-0 top-0.5 h-4 w-4 text-primary" aria-hidden="true" />}
+                  Set {shownNumber(se.sets, s.set_number)}{s.is_warmup ? ' (W)' : ''}
+                  {s.fresh && <Check className="set-tick absolute right-0 top-0.5 h-4 w-4 text-primary" aria-hidden="true" />}
                 </span>
                 <div className="pr-ink relative flex-1 text-left px-2">
                   <div className="text-foreground">
                     {s.side !== 'both' && (
                       <span className="text-muted-foreground mr-1">{s.side === 'left' ? 'L' : 'R'}</span>
                     )}
-                    {s.weight_kg}kg × {s.reps}{s.rir != null ? <span className="text-muted-foreground ml-1">@ RIR {s.rir}</span> : ''}
+                    {s.weight_kg ?? 0}kg × {s.reps}{s.rir != null ? <span className="text-muted-foreground ml-1">@ RIR {s.rir}</span> : ''}
                   </div>
                   {s.notes && <div className="text-xs text-muted-foreground mt-0.5">{s.notes}</div>}
                 </div>
-                {fresh[s.id] === 'pr' && <span className="pr-tag relative shrink-0 text-xs font-bold text-white">New PR</span>}
+                {s.fresh === 'pr' && <span className="pr-tag relative shrink-0 text-xs font-bold text-white">New PR</span>}
                 <button
                   onClick={() => onDeleteSet(se.id, se.exercise.id, s.id)}
+                  aria-label={`Delete set ${shownNumber(se.sets, s.set_number)}`}
                   className="pr-ink relative text-muted-foreground/50 hover:text-red-400 text-lg px-2"
                 >
                   ×
@@ -578,7 +624,7 @@ const ExerciseBlock = memo(function ExerciseBlock({ sessionId, se, fresh, sugges
           )}
 
           <div className="pt-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Log set {nextSetNumber}</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Log set {shownNumber(se.sets ?? [], setNumber)}</p>
             <div className={`grid gap-2 mb-2 ${isUnilateral ? 'grid-cols-4' : 'grid-cols-3'}`}>
               <div className="space-y-1">
                 <label className="text-[10px] text-muted-foreground uppercase pl-1">Weight (kg)</label>

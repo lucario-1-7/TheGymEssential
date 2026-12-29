@@ -57,7 +57,10 @@ export const loadCatalogSync = () => import('./catalogSync.js')
 // takes the newest backup, so one holding only those would hide the real one.
 export async function hasUserData() {
   const counts = await Promise.all([
-    db.sessions.count(),
+    // A workout counts if it has a set, cardio minutes or a comment. One that was only opened has nothing in it.
+    db.setLogs.count(),
+    db.sessions.filter(s => s.cardio_minutes != null || Boolean(s.notes)).count(),
+    db.sessionExercises.filter(e => Boolean(e.notes)).count(),
     db.programs.count(),
     db.bodyweightLogs.count(),
     // A filter, because booleans can't be IndexedDB keys and so can't be indexed.

@@ -30,6 +30,8 @@
   --input: 240 4% 15%;
   --ring: 258 90% 66%;
 
+  color-scheme: dark; /* for what the browser draws, like date pickers */
+
   --radius: 0.75rem;
 
   /* How much of the top of the page the status bar covers. The Android app measures it and sets

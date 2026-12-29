@@ -12,11 +12,12 @@ export default function Workouts() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [programs, setPrograms] = useState([])
+  const [failed, setFailed] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(null)
 
   useEffect(() => {
     get(`/programs/${USER_ID}`)
-      .then(data => setPrograms(Array.isArray(data) ? data : []))
+      .then(setPrograms, () => setFailed(true))
       .finally(() => setLoading(false))
   }, [USER_ID])
 
@@ -41,7 +42,9 @@ export default function Workouts() {
 
         <div className="space-y-3">
           {programs.length === 0 && (
-            <p className="text-sm text-muted-foreground">No programs yet. Create one above.</p>
+            <p className="text-sm text-muted-foreground">
+              {failed ? "Your programs couldn't be read. They are still stored." : 'No programs yet. Create one above.'}
+            </p>
           )}
           {programs.map(p => (
             <Card key={p.id}>
@@ -82,11 +85,11 @@ export default function Workouts() {
                     return (
                       <div key={day} className="text-center">
                         <p className="text-xs text-muted-foreground mb-1">{day.slice(0, 3)}</p>
-                        <div className={`text-xs rounded p-1 ${!pd || pd.is_rest
+                        <div className={`hyphens-auto break-words text-xs rounded p-1 ${!pd || pd.is_rest
                             ? 'bg-secondary text-muted-foreground'
                             : 'bg-muted text-foreground'
                           }`}>
-                          {!pd || pd.is_rest ? 'Rest' : (pd.label || 'Training')}
+                          {!pd || pd.is_rest ? 'Rest' : pd.is_cardio ? 'Cardio' : (pd.label || 'Training')}
                         </div>
                       </div>
                     )

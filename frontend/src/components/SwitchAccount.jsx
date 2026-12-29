@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { messageFor } from '../lib/backupRules'
 import { backupBeforeSwitch, chooseAccount } from '../lib/driveBackup'
 import { Button } from './ui/button'
 
 const TEXT = 'text-sm text-muted-foreground'
 
-const messageFor = (error) => {
-  if (error instanceof TypeError) return "Couldn't reach Google. Check your connection and try again."
-  if (['popup_closed', 'access_denied'].includes(error.message)) return 'The sign-in was not finished.'
-  if (error.message === 'popup_failed_to_open') return 'The browser blocked the sign-in window. Try again.'
-  if (/^Token request failed: 4/.test(error.message)) return 'Google signed you out. Close this page and open it again to sign in.'
-  return error.message
-}
+const problem = (error) => (/invalid_grant|^You are signed out/.test(error.message)
+  ? 'Google signed you out. Cancel this and tap Back up now to sign in again.'
+  : messageFor(error))
 
 // The Google account in use, and the way to another one. The phone's data is always backed up
 // to the current account first, and nothing on the phone changes until the last button.
@@ -47,7 +44,7 @@ export default function SwitchAccount({ account, disabled, onOpen, onClose, onSw
     try {
       await work(() => attempt.current === own)
     } catch (e) {
-      if (attempt.current === own) setError(messageFor(e))
+      if (attempt.current === own) setError(problem(e))
     } finally {
       if (attempt.current === own) setWorking('')
     }

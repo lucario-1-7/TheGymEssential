@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { JOINT_ACTION_TAXONOMY, JOINTS } from '../constants/jointActions.js'
+import { useBackButton } from '../lib/backButton.js'
 
 // Every component here takes the object returned by useExerciseFilter() as `filter`.
 
@@ -26,7 +28,7 @@ export function FilterButton({ filter: { hasActiveFilter }, onClick }) {
       <SlidersHorizontal className="h-3.5 w-3.5" />
       Filter
       {hasActiveFilter && (
-        <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] font-semibold text-primary">
+        <span className="ml-0.5 rounded-full bg-primary/20 px-1.5 text-[10px] font-semibold text-primary">
           1
         </span>
       )}
@@ -62,12 +64,14 @@ export function ActiveFilter({ filter: { hasActiveFilter, activeFilterLabel, cle
 
 export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClose }) {
   const {
-    filterTab, setFilterTab, filter, setFilter,
+    filterTab, filter, setFilter,
     selectedJoint, setSelectedJoint, selectedAction, setSelectedAction, clearFilters,
   } = exerciseFilter
+  const [tab, setTab] = useState(filterTab)
+  useBackButton(true, onClose)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-xs p-0 md:items-center md:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 md:items-center md:p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0"
@@ -75,6 +79,9 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
       />
 
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Filter exercises"
         className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-2xl border-t border-border bg-card p-5 shadow-2xl md:rounded-2xl md:border"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.25rem)' }}
       >
@@ -96,9 +103,9 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
         {/* Segmented Filter Pages (Tabs) */}
         <div className="grid grid-cols-2 rounded-xl bg-secondary p-1 text-xs font-medium">
           <button
-            onClick={() => setFilterTab('muscles')}
+            onClick={() => setTab('muscles')}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-all ${
-              filterTab === 'muscles'
+              tab === 'muscles'
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
@@ -109,9 +116,9 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
             )}
           </button>
           <button
-            onClick={() => setFilterTab('joints')}
+            onClick={() => setTab('joints')}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-all ${
-              filterTab === 'joints'
+              tab === 'joints'
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
@@ -125,7 +132,7 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
 
         {/* Modal Body (Scrollable) */}
         <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-1">
-          {filterTab === 'muscles' && (
+          {tab === 'muscles' && (
             <div className="space-y-4">
               <div>
                 <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -169,7 +176,7 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
             </div>
           )}
 
-          {filterTab === 'joints' && (
+          {tab === 'joints' && (
             <div className="space-y-4">
               <div>
                 <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -178,10 +185,7 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     className={chipClass(selectedJoint === 'all')}
-                    onClick={() => {
-                      setSelectedJoint('all')
-                      setSelectedAction(null)
-                    }}
+                    onClick={() => setSelectedJoint('all')}
                   >
                     All Joints
                   </button>
@@ -189,10 +193,7 @@ export function FilterSheet({ filter: exerciseFilter, muscleGroups, count, onClo
                     <button
                       key={joint}
                       className={chipClass(selectedJoint === joint)}
-                      onClick={() => {
-                        setSelectedJoint(joint)
-                        setSelectedAction(null)
-                      }}
+                      onClick={() => setSelectedJoint(joint)}
                     >
                       {joint}
                     </button>

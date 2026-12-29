@@ -2,9 +2,15 @@
 
 const round2 = (n) => Math.round(n * 100) / 100
 
-// Local calendar date (YYYY-MM-DD), matching how the app stores dates.
+// A date as the app stores it (YYYY-MM-DD), in local time. Spelled out, because what a locale
+// makes of a date can change with an update of the phone's browser.
+export function dateKey(date) {
+  const two = n => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
 export function todayLocal() {
-  return new Date().toLocaleDateString('en-CA')
+  return dateKey(new Date())
 }
 
 // Parse a YYYY-MM-DD string at noon to dodge timezone date-rollover.
@@ -24,7 +30,7 @@ export function setsPerWeek(rows, today, count = 8) {
   const weeks = Array.from({ length: count }, (_, i) => {
     const start = new Date(monday)
     start.setDate(start.getDate() - 7 * (count - 1 - i))
-    return { start: start.toLocaleDateString('en-CA'), sets: 0 }
+    return { start: dateKey(start), sets: 0 }
   })
   for (const { date, sets } of rows) {
     if (date > today) continue
@@ -34,14 +40,16 @@ export function setsPerWeek(rows, today, count = 8) {
   return weeks
 }
 
-// The heaviest working set in an exercise's history, with more reps breaking a tie.
+// The heaviest working set in an exercise's history, with more reps breaking a tie. Done more than
+// once, it has the date of the first time.
 export function heaviestSet(history) {
   let best = null
   for (const { sets, date } of history) {
     for (const s of sets) {
-      if (s.is_warmup) continue
+      if (s.is_warmup || !(s.reps > 0)) continue // a failed attempt is no best
       const w = s.weight_kg || 0
-      if (!best || w > best.weight_kg || (w === best.weight_kg && s.reps > best.reps)) {
+      const same = best && w === best.weight_kg
+      if (!best || w > best.weight_kg || (same && (s.reps > best.reps || (s.reps === best.reps && date < best.date)))) {
         best = { weight_kg: w, reps: s.reps, date }
       }
     }
@@ -76,13 +84,12 @@ export function bestE1rm(sets) {
 
 export function doubleProgressionCue(sets, targetRepsMax) {
   if (!targetRepsMax) return null
-  const working = sets.filter(s => !s.is_warmup && s.rir != null)
-  if (!working.length) return null
+  const working = sets.filter(s => !s.is_warmup)
 
   if (working.some(s => s.reps >= targetRepsMax)) {
-    return { level: 'add', message: `Add weight next session!! You hit the top of your rep range(${targetRepsMax}) last time.` }
+    return { level: 'add', message: `Add weight this session!! You hit the top of your rep range (${targetRepsMax}) last time.` }
   }
-  if (working.some(s => (s.reps + s.rir) >= targetRepsMax)) {
+  if (working.some(s => s.rir != null && (s.reps + s.rir) >= targetRepsMax)) {
     return { level: 'try', message: `Try adding weight, you had reps in reserve at the top of your range (${targetRepsMax}) last time.` }
   }
   return null
@@ -128,7 +135,8 @@ export function detectPlateau(series, { minSessions = 4, windowWeeks = 4, minGai
 
   const slopePerWeek = round2(slopeDay * 7)
   const isPlateaued = slopePerWeek < minGainPerWeek
-  const sign = (n) => (n >= 0 ? `+${n.toFixed(1)}` : n.toFixed(1))
+  // Two decimals, as it was judged. With one, a stall could read as the gain that ends it.
+  const sign = (n) => (n >= 0 ? `+${n.toFixed(2)}` : n.toFixed(2))
   const message = isPlateaued
     ? `e1RM has moved ${sign(slopePerWeek)} kg/week over the last ${round2(spanWeeks).toFixed(1)} weeks, so progress has stalled.`
     : `Progressing at ${sign(slopePerWeek)} kg/week.`
@@ -165,7 +173,8 @@ export function computeSuggestion(exercise, lastSets) {
   const lastWeight = working[working.length - 1].weight_kg || 0
   return { 
     reason: action, 
-    weight: round2(lastWeight + weightChange), 
+    // Without any weight last time the field stays empty, or it would be logged by accident.
+    weight: lastWeight > 0 ? round2(lastWeight + weightChange) : null,
     weight_left: null, 
     weight_right: null 
   }

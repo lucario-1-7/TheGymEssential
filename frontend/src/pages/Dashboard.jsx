@@ -1,12 +1,12 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { get, post } from '../api/index.js'
 import { DAYS } from '../constants/days.js'
 import { getActiveSession, setActiveSession } from '../lib/activeSession.js'
 import { PageTransitionContext } from '../lib/pageTransition.js'
-import { clearTimer } from '../lib/sessionTimer'
-import { clearDrafts } from '../lib/setDrafts'
+import { clearTimer, readTimer } from '../lib/sessionTimer'
+import { clearDrafts, hasUnlogged } from '../lib/setDrafts'
 import { todayLocal } from '../local/analytics.js'
 import { useUserId } from '../auth/AuthContext'
 import { Button } from '../components/ui/button'
@@ -33,7 +33,18 @@ function TrainOnly({ children }) {
   return open || moving ? null : children
 }
 
+// The app can stay open overnight, and everything on Home is about today.
 export default function Dashboard() {
+  const [today, setToday] = useState(todayLocal)
+  useEffect(() => {
+    const onReturn = () => setToday(todayLocal())
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  }, [])
+  return <Home key={today} />
+}
+
+function Home() {
   const [saved] = useState(() => (lastHome?.date === todayLocal() ? lastHome : null))
   const USER_ID = useUserId()
   const [loading, setLoading] = useState(!saved)
@@ -54,8 +65,22 @@ export default function Dashboard() {
   const { settled } = useContext(PageTransitionContext)
   const canFetch = !saved || settled
 
+  const wantedPeriod = useRef('week') // the one tapped last, whatever arrives after that
+
   useEffect(() => {
     if (!canFetch) return
+
+    // A workout that was opened on an earlier day and never used would only keep today's from being
+    // started. At night it may still be going on.
+    async function dropUnused() {
+      const id = getActiveSession()
+      if (!id || new Date().getHours() < 4 || readTimer(id) || hasUnlogged(id)) return
+      const session = await get(`/sessions/detail/${id}`)
+      const used = session.notes || session.cardio_minutes != null || session.session_exercises.some(se => se.sets.length > 0)
+      if (used || session.date >= todayLocal() || getActiveSession() !== id) return
+      setActiveSession(null) // and with that, reading the list of workouts deletes it
+      setActiveSessionId(null)
+    }
 
     async function sameDayLastTime() {
       const sessions = await get(`/sessions/${USER_ID}`)
@@ -66,16 +91,18 @@ export default function Dashboard() {
         const sDate = new Date(s.date + 'T12:00:00')
         return sDate.getDay() === currentDayOfWeek && s.date !== todayStr
       })
-      return sameDaySession ? get(`/sessions/detail/${sameDaySession.id}`) : null
+      if (!sameDaySession) return []
+      const thatDay = await get(`/sessions/${USER_ID}/by-date?date=${sameDaySession.date}`)
+      return thatDay.flatMap(s => s.session_exercises)
     }
 
     // Shown together once all of it is in, so Home changes at most once. A part that fails
-    // is left out.
+    // is left out. No plan is null, one that couldn't be read is undefined.
     Promise.all([
-      sameDayLastTime().catch(() => null),
-      get(`/programs/${USER_ID}/today`).catch(() => null),
+      dropUnused().catch(() => {}).then(sameDayLastTime).catch(() => []),
+      get(`/programs/${USER_ID}/today`).catch(err => (err.status === 404 ? null : undefined)),
       // Active program's days, for the "doing a different workout?" picker.
-      get(`/programs/${USER_ID}`).then(ps => ps.find(p => p.is_active) || null).catch(() => null),
+      get(`/programs/${USER_ID}`).then(ps => ps.find(p => p.is_active) || null).catch(() => undefined),
       // Detect skipped scheduled sessions since the last time you trained.
       post(`/missed/${USER_ID}/scan`).catch(() => []),
       get(`/volume/${USER_ID}?period=week`).catch(() => null),
@@ -87,16 +114,36 @@ export default function Dashboard() {
       setTodayPlan(today)
       setActiveProgram(program)
       setMissedPending(missed)
-      setVolume(weekVolume)
-      setVolumePeriod('week')
+      if (wantedPeriod.current === 'week') {
+        setVolume(weekVolume)
+        setVolumePeriod('week')
+      }
       setLoading(false)
     })
   }, [USER_ID, canFetch])
 
   // Fetch before switching, so the old bars stay up until the new ones are ready.
   async function changePeriod(period) {
-    setVolume(await get(`/volume/${USER_ID}?period=${period}`))
+    wantedPeriod.current = period
+    const sets = await get(`/volume/${USER_ID}?period=${period}`)
+    if (wantedPeriod.current !== period) return
+    setVolume(sets)
     setVolumePeriod(period)
+  }
+
+  // A second tap while the workout is being stored, or before its page has slid in, would start
+  // another one and drop the first.
+  const starting = useRef(false)
+  async function start(create) {
+    const current = getActiveSession()
+    if (current) { setActiveSessionId(current); return }
+    if (starting.current) return
+    starting.current = true
+    try {
+      openSession(await create())
+    } finally {
+      starting.current = false
+    }
   }
 
   function openSession(id) {
@@ -105,25 +152,26 @@ export default function Dashboard() {
     else setActiveSessionId(id) // Research was opened in the meantime, so Home offers to resume it
   }
 
-  async function startSession() {
-    const today = todayLocal()
-    const session = await post(`/sessions/${USER_ID}`, { 
-      date: today,
-      is_cardio: todayPlan?.is_cardio,
-      target_time: todayPlan?.target_time,
+  const startSession = () => start(async () => {
+    // Read again, in case it is past midnight.
+    const plan = await get(`/programs/${USER_ID}/today`).catch(() => null)
+    const session = await post(`/sessions/${USER_ID}`, {
+      date: todayLocal(),
+      is_cardio: plan?.is_cardio && !plan.is_rest,
+      target_time: plan?.target_time,
     })
-    openSession(session.id)
-  }
+    return session.id
+  })
 
   // Start today's session but populated from a chosen program day (not today's).
   // Pre-filling the exercises means the Session screen skips its auto-populate.
-  async function startSessionWithDay(day) {
-    const today = todayLocal()
-    const session = await post(`/sessions/${USER_ID}`, { 
-      date: today,
+  const startSessionWithDay = day => start(async () => {
+    const session = await post(`/sessions/${USER_ID}`, {
+      date: todayLocal(),
       is_cardio: day.is_cardio,
       target_time: day.target_time,
     })
+    setActiveSession(session.id) // before anything is in it, or it would be cleaned up as an empty one
     // A cardio session only shows a timer, so any exercises would be hidden in it.
     for (const [i, ex] of (day.is_cardio ? [] : day.exercises).entries()) {
       await post(`/sessions/detail/${session.id}/exercises`, {
@@ -134,8 +182,8 @@ export default function Dashboard() {
         target_reps_max: ex.target_reps_max,
       })
     }
-    openSession(session.id)
-  }
+    return session.id
+  })
 
   // The workout can be gone, after restoring a backup for example. The session page would come
   // straight back here then, and Home would go on offering to resume it.
@@ -157,13 +205,29 @@ export default function Dashboard() {
 
   async function submitMissedReason() {
     if (!missedReason.trim()) return
-    await post(`/missed/${USER_ID}/answer`, { reason: missedReason.trim() })
-    setMissedPending([])
-    setMissedDone(true)
+    try {
+      await post(`/missed/${USER_ID}/answer`, { reason: missedReason.trim() })
+      setMissedDone(true)
+    } finally {
+      setMissedPending([]) // if it failed, this must not cover the app. Home asks again next time.
+    }
   }
 
   const todayName = DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1]
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
+  const planLabel = todayPlan?.is_rest || todayPlan?.is_cardio ? null : todayPlan?.label
+  // The same weekday can have had another plan, so only what is planned today. Working sets only, and
+  // a unilateral set is two rows with one number.
+  const planned = new Set(todayPlan?.exercises?.map(ex => ex.exercise.id))
+  const lastTime = (lastWeekSession ?? []).filter(se => planned.has(se.exercise.id)).flatMap(se => {
+    const working = se.sets.filter(s => !s.is_warmup)
+    return working.length ? [{
+      id: se.id,
+      name: se.exercise.name,
+      sets: new Set(working.map(s => s.set_number)).size,
+      top: Math.max(...working.map(s => s.weight_kg || 0)),
+    }] : []
+  })
   const trainingDays = activeProgram?.days?.filter(d => !d.is_rest && (d.exercises?.length || d.is_cardio)) || []
 
   return (
@@ -195,7 +259,7 @@ export default function Dashboard() {
                       className="w-full rounded-md border border-border bg-secondary p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       autoFocus
                     />
-                    <Button onClick={submitMissedReason} className="w-full">Submit</Button>
+                    <Button onClick={submitMissedReason} disabled={!missedReason.trim()} className="w-full">Submit</Button>
                   </>
                 ) : (
                   <>
@@ -224,7 +288,7 @@ export default function Dashboard() {
           <div>
             <h2 className="text-2xl font-medium">Ready to chadmaxx?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {dateLabel}{todayPlan?.label ? ` · ${todayPlan.label}` : ''}
+              {dateLabel}{planLabel ? ` · ${planLabel}` : ''}
             </p>
           </div>
           {!activeSessionId && <Button onClick={startSession}>Start session</Button>}
@@ -237,15 +301,19 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             {!todayPlan && (
-              <p className="text-sm text-muted-foreground">No active program. Set one in My Workouts.</p>
+              <p className="text-sm text-muted-foreground">
+                {todayPlan === undefined || activeProgram === undefined
+                  ? "Your program couldn't be read."
+                  : activeProgram ? 'Nothing planned for today.' : 'No active program. Set one in My Workouts.'}
+              </p>
             )}
             {todayPlan?.is_rest && (
               <p className="text-sm text-muted-foreground">Rest day. Recover well.</p>
             )}
             {todayPlan && !todayPlan.is_rest && (
               <div className="space-y-2">
-                {todayPlan.label && (
-                  <p className="mb-3 text-sm text-muted-foreground">{todayPlan.label}</p>
+                {planLabel && (
+                  <p className="mb-3 text-sm text-muted-foreground">{planLabel}</p>
                 )}
                 {todayPlan.is_cardio ? (
                   <div className="rounded-lg bg-blue-900/20 border border-blue-900/30 px-4 py-6 text-center">
@@ -265,21 +333,18 @@ export default function Dashboard() {
                   ))
                 )}
 
-                {lastWeekSession && (
+                {lastTime.length > 0 && (
                   <div className="my-4 rounded-lg border border-border bg-secondary/60 p-3">
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Last time you did this ({lastWeekSession.date})</p>
                     <div className="space-y-1.5">
-                    {lastWeekSession.session_exercises?.map((se, idx) => {
-                      const topWeight = se.sets.length > 0 ? Math.max(...se.sets.map(s => s.weight_kg || 0)) : 0
-                      return (
-                        <div key={idx} className="flex items-center justify-between gap-3 text-xs">
-                          <span className="text-foreground">{se.exercise.name}</span>
-                          <span className="shrink-0 text-muted-foreground">
-                            {se.sets.length} sets {topWeight > 0 ? ` (Top: ${topWeight}kg)` : ''}
-                          </span>
-                        </div>
-                      )
-                    })}
+                    {lastTime.map(ex => (
+                      <div key={ex.id} className="flex items-center justify-between gap-3 text-xs">
+                        <span className="text-foreground">{ex.name}</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {ex.sets} {ex.sets === 1 ? 'set' : 'sets'}{ex.top > 0 ? ` (Top: ${ex.top}kg)` : ''}
+                        </span>
+                      </div>
+                    ))}
                     </div>
                   </div>
                 )}
@@ -307,9 +372,9 @@ export default function Dashboard() {
                         onClick={() => startSessionWithDay(d)}
                         className="flex w-full items-center justify-between rounded-lg bg-secondary px-3 py-2 text-sm transition-colors hover:bg-muted"
                       >
-                        <span>{d.label || DAYS[d.day_of_week]}</span>
+                        <span>{(!d.is_cardio && d.label) || DAYS[d.day_of_week]}</span>
                         <span className="text-xs text-muted-foreground">
-                          {d.is_cardio ? `Cardio${d.target_time ? ` (${d.target_time}m)` : ''}` : `${d.exercises.length} exercises`}
+                          {d.is_cardio ? `Cardio${d.target_time ? ` (${d.target_time}m)` : ''}` : `${d.exercises.length} ${d.exercises.length === 1 ? 'exercise' : 'exercises'}`}
                         </span>
                       </button>
                     ))}
@@ -347,7 +412,7 @@ export default function Dashboard() {
               return (
                 <>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                    {volume.total_sets} total sets
+                    {volume.total_sets} total {volume.total_sets === 1 ? 'set' : 'sets'}
                   </p>
                   <div className="space-y-3.5">
                     {volume.muscles.map(m => (

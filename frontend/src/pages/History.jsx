@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { get } from '../api/index.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent } from '../components/ui/card'
 import { Input } from '../components/ui/input'
 import Page from '../components/Page'
+import { shownNumber } from '../lib/setNumber.js'
 
 export default function History() {
   const USER_ID = useUserId()
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [sessions, setSessions] = useState([])
   const [missed, setMissed] = useState([])
   const [openId, setOpenId] = useState(null)
@@ -20,7 +22,10 @@ export default function History() {
     Promise.allSettled([
       get(`/sessions/${USER_ID}`).then(setSessions),
       get(`/missed/${USER_ID}`).then(setMissed),
-    ]).then(() => setLoading(false))
+    ]).then(results => {
+      setFailed(results.some(r => r.status === 'rejected'))
+      setLoading(false)
+    })
   }, [USER_ID])
 
   const INITIAL_VISIBLE = 10
@@ -28,7 +33,7 @@ export default function History() {
   const items = [
     ...sessions.map(s => ({ type: 'session', date: s.date, session: s })),
     ...missed.map(m => ({ type: 'missed', date: m.date, missed: m })),
-  ].sort((a, b) => (a.date < b.date ? 1 : -1))
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
   const visible = showAll ? items : items.slice(0, INITIAL_VISIBLE)
   const missedByDate = Object.fromEntries(missed.map(m => [m.date, m]))
 
@@ -42,11 +47,14 @@ export default function History() {
     setOpenId(id)
   }
 
+  const wantedDate = useRef('')
   async function lookupDate(d) {
+    wantedDate.current = d
     setDate(d)
-    if (!d) { setDateResults(null); return }
+    setDateResults(null) // so the last answer never stands under another date
+    if (!d) return
     const res = await get(`/sessions/${USER_ID}/by-date?date=${d}`)
-    setDateResults(res)
+    if (wantedDate.current === d) setDateResults(res)
   }
 
   return (
@@ -83,7 +91,8 @@ export default function History() {
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
             History ({items.length})
           </p>
-          {items.length === 0 && <p className="text-sm text-muted-foreground">No sessions logged yet.</p>}
+          {failed && <p className="text-sm text-muted-foreground">Some of your history couldn't be read. It is still stored.</p>}
+          {items.length === 0 && !failed && <p className="text-sm text-muted-foreground">No sessions logged yet.</p>}
           {visible.map(item => (
             item.type === 'missed'
               ? <MissedCard key={`m-${item.missed.id}`} missed={item.missed} />
@@ -154,7 +163,7 @@ function SessionDetail({ detail, bare = false }) {
           </div>
           <div className="mt-1 text-sm text-foreground">
             {detail.cardio_minutes != null 
-              ? `${detail.cardio_minutes} minutes completed`
+              ? `${detail.cardio_minutes} ${detail.cardio_minutes === 1 ? 'minute' : 'minutes'} completed`
               : 'Duration not logged'}
             {detail.target_time && detail.cardio_minutes != null && (
               <span className="text-xs text-muted-foreground ml-2">
@@ -188,9 +197,10 @@ function SessionDetail({ detail, bare = false }) {
                 <div className="mt-1 space-y-0.5">
                   {se.sets.map(s => (
                     <div key={s.id} className="text-xs text-muted-foreground">
-                      Set {s.set_number}{s.is_warmup ? ' ·W' : ''} (
+                      Set {shownNumber(se.sets, s.set_number)}{s.is_warmup ? ' ·W' : ''} (
                       {s.side !== 'both' ? `${s.side === 'left' ? 'L ' : 'R '}` : ''}
                       {s.weight_kg ?? 0}kg × {s.reps}{s.rir != null ? ` @ RIR ${s.rir}` : ''})
+                      {s.notes && <span className="italic"> "{s.notes}"</span>}
                     </div>
                   ))}
                   {se.sets.length === 0 && <div className="text-xs text-muted-foreground">no sets</div>}

@@ -14,6 +14,7 @@ import { useFirstRows } from '../lib/pageTransition.js'
 
 export default function Exercises() {
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [exercises, setExercises] = useState([])
   const [muscleGroups, setMuscleGroups] = useState([])
   const [form, setForm] = useState(null) // null when closed, else { exercise } to edit or { base } to vary
@@ -30,7 +31,10 @@ export default function Exercises() {
     Promise.allSettled([
       get('/exercises').then(setExercises),
       get('/exercises/muscle-groups').then(setMuscleGroups),
-    ]).then(() => setLoading(false))
+    ]).then(([list]) => {
+      setFailed(list.status === 'rejected')
+      setLoading(false)
+    })
   }, [])
 
   // The form is at the top of the page, which can be far above the row that opened it.
@@ -120,7 +124,9 @@ export default function Exercises() {
             </ExerciseGroup>
           ))}
           {exercises.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No exercises yet. Add one above.</p>
+            <p className="text-sm text-muted-foreground">
+              {failed ? "The exercises couldn't be read. They are still stored." : 'No exercises yet. Add one above.'}
+            </p>
           ) : results.length === 0 && (
             <div className="rounded-lg border border-border/60 bg-secondary/30 p-6 text-center">
               <p className="text-sm text-muted-foreground">No exercises found.</p>
@@ -154,6 +160,23 @@ export default function Exercises() {
 
 // Memoized so typing in the search box only renders rows that were not already shown.
 const ExerciseRow = memo(function ExerciseRow({ exercise, onEdit, onDelete }) {
+  const [asking, setAsking] = useState(false)
+  // Cancel comes where Delete was, so a double tap can't delete anything.
+  if (asking) {
+    return (
+      <div className="flex items-center justify-between gap-2 px-4 py-3 bg-card border border-destructive/40 rounded-lg">
+        <p className="text-sm">Delete {exercise.name}?</p>
+        <div className="flex shrink-0">
+          <Button variant="ghost" size="sm" className="h-10 text-red-400" onClick={() => { setAsking(false); onDelete(exercise.id) }}>
+            Yes, delete
+          </Button>
+          <Button variant="ghost" size="sm" className="h-10 text-muted-foreground" onClick={() => setAsking(false)}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="lazy-row flex items-center justify-between gap-2 px-4 py-3 bg-card border border-border rounded-lg">
       <ExerciseDetails exercise={exercise} />
@@ -173,7 +196,7 @@ const ExerciseRow = memo(function ExerciseRow({ exercise, onEdit, onDelete }) {
             size="sm"
             aria-label={`Delete ${exercise.name}`}
             className="h-10 text-muted-foreground hover:text-red-400"
-            onClick={() => onDelete(exercise.id)}
+            onClick={() => setAsking(true)}
           >
             Delete
           </Button>

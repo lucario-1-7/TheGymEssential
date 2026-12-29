@@ -16,16 +16,21 @@ export default function ProgramBuilder() {
   const [exercises, setExercises] = useState([])
   const [program, setProgram] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     Promise.allSettled([
       get('/exercises').then(data => setExercises(Array.isArray(data) ? data : [])),
       programId && get(`/programs/${USER_ID}`)
         .then(data => setProgram(data.find(p => p.id === programId) || null)),
-    ]).then(() => setLoading(false))
+    ]).then(results => {
+      setFailed(results.some(r => r.status === 'rejected'))
+      setLoading(false)
+    })
   }, [USER_ID, programId])
 
   if (loading) return <Page loading />
+  if (failed) return <Page><p className="text-sm text-muted-foreground">Your programs couldn't be read. They are still stored.</p></Page>
   if (programId && !program) return <Page><p className="text-sm text-muted-foreground">Program not found.</p></Page>
 
   return (
@@ -39,6 +44,17 @@ export default function ProgramBuilder() {
       />
     </Page>
   )
+}
+
+// What was typed as a whole number above 0, or else what the form starts with.
+function wholeNumber(value, otherwise) {
+  const n = Math.round(Number(value))
+  return n > 0 ? n : otherwise
+}
+
+function cleanTargets(exercise) {
+  const reps = [wholeNumber(exercise.target_reps_min, 4), wholeNumber(exercise.target_reps_max, 8)].sort((a, b) => a - b)
+  return { ...exercise, target_sets: wholeNumber(exercise.target_sets, 2), target_reps_min: reps[0], target_reps_max: reps[1] }
 }
 
 // The editable copy of a program: always all seven days, rest by default.
@@ -94,7 +110,8 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
 
   function openSearch() {
     setSearchOpened(true)
-    navigate('?add=1')
+    // A second tap can come before the search is drawn, and must not add another history entry.
+    navigate('?add=1', { replace: window.location.search.includes('add=1') })
   }
 
   // Hides the search straight away, so a double tap cannot add or go back twice.
@@ -111,7 +128,7 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
 
   function toggleRest(dayIndex) {
     setDays(prev => prev.map((d, i) =>
-      i === dayIndex ? { ...d, is_rest: !d.is_rest, is_cardio: false } : d
+      i === dayIndex ? { ...d, is_rest: !d.is_rest, is_cardio: false, target_time: null } : d
     ))
   }
 
@@ -148,7 +165,7 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
       i === dayIndex ? {
         ...d,
         exercises: d.exercises.map((e, j) =>
-          j === exIndex ? { ...e, [field]: parseInt(value) || value } : e
+          j === exIndex ? { ...e, [field]: value } : e
         )
       } : d
     ))
@@ -164,17 +181,17 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
   }
 
   async function handleSave() {
-    if (!name) {
+    if (!name.trim()) {
       setNameError(true)
       return
     }
     setSaving(true)
     try {
       await onSave({
-        name,
+        name: name.trim(),
         days: days.map(d => ({
           ...d,
-          exercises: d.exercises.map((e, order_index) => ({ ...e, order_index })),
+          exercises: d.exercises.map((e, order_index) => ({ ...cleanTargets(e), order_index })),
         })),
       })
       saved.current = true
@@ -227,7 +244,7 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
                 }`}
             >
               {day.slice(0, 3)}
-              {!days[i].is_rest && days[i].exercises.length > 0 && (
+              {!days[i].is_rest && !days[i].is_cardio && days[i].exercises.length > 0 && (
                 <span className="ml-1 text-muted-foreground">({days[i].exercises.length})</span>
               )}
             </button>
@@ -273,28 +290,35 @@ function ProgramForm({ exercises, onSave, initialProgram }) {
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span>Sets</span>
                       <Input
-                        value={ex.target_sets || ''}
+                        inputMode="numeric"
+                        aria-label="Sets"
+                        value={ex.target_sets ?? ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_sets', e.target.value)}
                         className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                       <span>Reps</span>
                       <Input
-                        value={ex.target_reps_min || ''}
+                        inputMode="numeric"
+                        aria-label="Lowest reps"
+                        value={ex.target_reps_min ?? ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_reps_min', e.target.value)}
                         className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                       <span>-</span>
                       <Input
-                        value={ex.target_reps_max || ''}
+                        inputMode="numeric"
+                        aria-label="Highest reps"
+                        value={ex.target_reps_max ?? ''}
                         onChange={e => updateExerciseField(activeDay, j, 'target_reps_max', e.target.value)}
                         className="bg-muted border-border w-10 h-7 text-center px-1 text-xs"
                       />
                     </div>
                     <button
                       onClick={() => removeExercise(activeDay, j)}
-                      className="text-muted-foreground hover:text-red-400 text-xs ml-1"
+                      aria-label={`Remove ${ex.exercise_name}`}
+                      className="text-muted-foreground hover:text-red-400 text-lg px-1.5"
                     >
-                      x
+                      ×
                     </button>
                   </div>
                 ))}

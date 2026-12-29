@@ -80,9 +80,9 @@ export default function ExerciseForm({ exercise, initialBase, exercises, muscleG
     if (saving) return
     if (namedFromBase && !tidy(difference)) return onError("Type what's different, like neutral grip.")
     if (!namedFromBase && !tidy(name)) return onError('Give the exercise a name.')
-    if (details.muscles.length === 0) {
+    if (!details.muscles.some(m => m.is_primary)) {
       setShowDetails(true)
-      return onError('Pick at least one muscle.')
+      return onError('Pick at least one primary muscle.')
     }
     setSaving(true)
     try {

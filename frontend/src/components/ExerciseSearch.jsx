@@ -135,13 +135,13 @@ export default function ExerciseSearch({ dayName, exercises, addedIds, onAdd, on
   )
 }
 
-// Memoized so tapping one exercise does not re-render the other 800+.
+// Memoized so tapping one exercise does not re-render all the others.
 const ExerciseOption = memo(function ExerciseOption({ exercise, selected, added, onToggle }) {
   return (
     <button
       onClick={() => onToggle(exercise.id)}
       aria-pressed={selected}
-      className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
+      className={`lazy-row flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
         selected ? 'border-primary bg-primary/10' : 'border-border bg-card'
       }`}
     >

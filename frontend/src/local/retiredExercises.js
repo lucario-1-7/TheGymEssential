@@ -1,4 +1,4 @@
-// Names dropped from the catalog. db.js removes these from installed apps, except any that
+// Names dropped from the catalog. catalogSync.js removes these from installed apps, except any that
 // are used in a program or a logged session.
 export const RETIRED_EXERCISES = [
   '3/4 Sit-Up',

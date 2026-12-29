@@ -42,10 +42,27 @@ function matchesFilter(ex, filterTab, muscleFilter, activeJoint, activeAction) {
 // Filter state shared by the Exercises page and the program exercise search.
 // Pass the returned object to the components in components/ExerciseFilter.jsx.
 export function useExerciseFilter() {
+  // The tab with the filter that applies. Picking one in the other tab switches over, only looking doesn't.
   const [filterTab, setFilterTab] = useState('muscles') // 'muscles' | 'joints'
-  const [filter, setFilter] = useState('all')
-  const [selectedJoint, setSelectedJoint] = useState('all')
-  const [selectedAction, setSelectedAction] = useState(null)
+  const [filter, setMuscleFilter] = useState('all')
+  const [selectedJoint, setJoint] = useState('all')
+  const [selectedAction, setAction] = useState(null)
+
+  function setFilter(value) {
+    setFilterTab('muscles')
+    setMuscleFilter(value)
+  }
+
+  function setSelectedJoint(joint) {
+    setFilterTab('joints')
+    setJoint(joint)
+    setAction(null)
+  }
+
+  function setSelectedAction(action) {
+    setFilterTab('joints')
+    setAction(action)
+  }
 
   const hasActiveFilter = (filterTab === 'muscles' && filter !== 'all') ||
     (filterTab === 'joints' && (!!selectedAction || selectedJoint !== 'all'))
@@ -57,9 +74,9 @@ export function useExerciseFilter() {
       : `${selectedJoint} actions`
 
   function clearFilters() {
-    setFilter('all')
-    setSelectedJoint('all')
-    setSelectedAction(null)
+    setMuscleFilter('all')
+    setJoint('all')
+    setAction(null)
   }
 
   const matches = useCallback(
@@ -68,7 +85,7 @@ export function useExerciseFilter() {
   )
 
   return {
-    filterTab, setFilterTab,
+    filterTab,
     filter, setFilter,
     selectedJoint, setSelectedJoint,
     selectedAction, setSelectedAction,

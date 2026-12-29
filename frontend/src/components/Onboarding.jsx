@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { messageFor } from '../lib/backupRules'
 import { restoreFromDrive } from '../lib/driveBackup'
 import { hasUserData } from '../local/db'
 import { Button } from './ui/button'
@@ -8,7 +9,7 @@ const KEY = 'tge.onboarded'
 // One-time first-launch screen. Lets a new install either pull existing data from a
 // Google Drive backup or start fresh. Shown only when the `onboarded` flag is unset;
 // anyone who already has local data is treated as an existing user and skipped.
-export default function Onboarding() {
+export default function Onboarding({ onRestored }) {
   const [done, setDone] = useState(() => !!localStorage.getItem(KEY))
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -31,10 +32,11 @@ export default function Onboarding() {
     setBusy(true)
     setError('')
     try {
-      await restoreFromDrive()
+      await restoreFromDrive({ choose: true })
+      onRestored()
       finish()
     } catch (e) {
-      setError(e.message)
+      setError(messageFor(e))
     } finally {
       setBusy(false)
     }

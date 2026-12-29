@@ -2,19 +2,19 @@
 //
 // Uses the Drive REST API directly with a short-lived token from googleAuth.js.
 // Everything lives in the hidden `appDataFolder`. We keep VERSIONED backups: each
-// backup is a new timestamped file, we retain the latest KEEP and prune older ones,
-// and restore always reads the newest. That way one bad/partial backup can't clobber
+// backup is a new timestamped file, we retain the latest ones and prune older ones, and
+// restore reads the newest unless the user picks another. That way one bad/partial backup can't clobber
 // the whole history. DB serialization is owned by local/db.js (exportAll/importAll).
 
 import { getActiveSession } from './activeSession.js'
 import { db, exportAll, importAll, hasUserData, startEmpty } from '../local/db.js'
-import { getAccessToken, rememberEmail, signInToAnother } from './googleAuth.js'
+import { staleBackups } from './backupRules.js'
+import { getAccess, rememberedEmail, rememberEmail, signInToAnother } from './googleAuth.js'
 
 const FILES = 'https://www.googleapis.com/drive/v3/files'
 const ABOUT = 'https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,permissionId)'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
 const PREFIX = 'thegymessential-backup-'
-const KEEP = 10
 
 // Thin fetch wrapper that attaches the bearer token and turns non-2xx into throws.
 async function authed(token, url, opts = {}) {
@@ -28,25 +28,40 @@ async function authed(token, url, opts = {}) {
 
 // All backup files in appDataFolder, newest first.
 async function listBackups(token) {
-  const params = new URLSearchParams({
-    spaces: 'appDataFolder',
-    q: `name contains '${PREFIX}' and trashed = false`,
-    fields: 'files(id, name, createdTime, modifiedTime)',
-    orderBy: 'createdTime desc',
-    pageSize: '100',
-  })
-  const res = await authed(token, `${FILES}?${params}`)
-  const { files } = await res.json()
-  return files || []
+  const all = []
+  let pageToken = ''
+  do { // a page can be empty although there are more
+    const params = new URLSearchParams({
+      spaces: 'appDataFolder',
+      q: `name contains '${PREFIX}' and trashed = false`,
+      fields: 'nextPageToken, files(id, createdTime, size)',
+      orderBy: 'createdTime desc',
+      pageSize: '100',
+      ...(pageToken && { pageToken }),
+    })
+    const page = await (await authed(token, `${FILES}?${params}`)).json()
+    all.push(...(page.files ?? []))
+    pageToken = page.nextPageToken
+  } while (pageToken)
+  return all
 }
 
-// Back up the whole local DB to Drive as a new versioned file, then prune to KEEP.
+// Back up the whole local DB to Drive as a new versioned file, then prune the old ones.
 // Refuses to run on an empty DB so a fresh install can't wipe out cloud history.
-export async function backupToDrive() {
+// If the user had to sign in again and picked another account than before, `mayUse` gets both
+// addresses and answers if the backup may go there. False if it may not, and then nothing changes.
+export async function backupToDrive(mayUse) {
   if (!(await hasUserData())) {
     throw new Error('Nothing to back up yet. Log a workout, build a program or add an exercise first.')
   }
-  return upload(await getAccessToken())
+  const { token, keep } = await getAccess()
+  const { email } = await accountOf(token)
+  const before = await rememberedEmail()
+  if (before && before !== email && !(await mayUse({ email, before }))) return false
+  await keep()
+  await rememberEmail(email)
+  await upload(token)
+  return true
 }
 
 async function upload(token) {
@@ -74,29 +89,43 @@ async function upload(token) {
     body: multipart,
   })
 
-  // Prune anything beyond the newest KEEP. Best-effort — a failed delete shouldn't
-  // fail the backup that already succeeded.
-  const all = await listBackups(token)
-  const stale = all.slice(KEEP)
-  for (const f of stale) {
-    try {
+  // Best effort. The backup is stored, so it didn't fail, and the next one prunes again.
+  try {
+    for (const f of staleBackups(await listBackups(token))) {
       await authed(token, `${FILES}/${f.id}`, { method: 'DELETE' })
-    } catch { /* ignore prune failures */ }
-  }
-  return { name, kept: Math.min(all.length, KEEP), pruned: stale.length }
+    }
+  } catch { /* ignore prune failures */ }
 }
 
-const download = async (token, file) => (await authed(token, `${FILES}/${file.id}?alt=media`)).json()
+async function download(token, file) {
+  const res = await authed(token, `${FILES}/${file.id}?alt=media`)
+  try {
+    return await res.json()
+  } catch (cause) {
+    if (!(cause instanceof SyntaxError)) throw cause
+    throw new Error("This backup is damaged and can't be read. Your data was not changed.", { cause })
+  }
+}
 
-// Pull the NEWEST backup and REPLACE all local data with it. Destructive — the
-// caller is expected to confirm with the user first.
-export async function restoreFromDrive() {
-  const token = await getAccessToken()
-  const all = await listBackups(token)
-  if (!all.length) throw new Error('No backup found in your Drive')
-  const dump = await download(token, all[0])
+async function noWorkoutInProgress() {
+  const active = getActiveSession()
+  if (active && await db.sessions.get(active)) throw new Error('Finish the workout you have in progress first.')
+}
+
+// REPLACE all local data with a backup, the newest one unless `file` is another from
+// getBackupInfo(). The caller is expected to confirm with the user first. With `choose` the
+// user picks the Google account. The app only stays with a new sign-in if the restore worked.
+export async function restoreFromDrive({ file, choose = false } = {}) {
+  await noWorkoutInProgress()
+  const { token, keep } = await (choose ? signInToAnother() : getAccess())
+  const { email } = await accountOf(token)
+  const backup = file ?? (await listBackups(token))[0]
+  if (!backup) throw new Error(`No backup found in the Drive of ${email}.`)
+  const dump = await download(token, backup)
+  await noWorkoutInProgress() // one may have been started while this was loading
   await importAll(dump)
-  return { exported_at: dump?.exported_at }
+  await keep()
+  await rememberEmail(email)
 }
 
 // Whose Drive it is: { id, email }.
@@ -105,16 +134,23 @@ async function accountOf(token) {
   return { id: user.permissionId, email: user.emailAddress }
 }
 
-// For the UI: the account, its newest backup (undefined if there is none) and how many
-// versions are stored.
+// For the UI: the account, its backups with the newest first, the newest (undefined if there
+// is none) and how many are stored.
 async function infoOf(token) {
   const [account, all] = await Promise.all([accountOf(token), listBackups(token)])
-  return { account, latest: all[0], count: all.length }
+  return { account, files: all, latest: all[0], count: all.length }
 }
 
-export async function getBackupInfo() {
-  const info = await infoOf(await getAccessToken())
-  await rememberEmail(info.account.email)
+// With `stay` it fails rather than ask the user to sign in.
+export async function getBackupInfo({ stay = false } = {}) {
+  const { token, keep } = await getAccess({ stay })
+  const info = await infoOf(token)
+  // Another account than before only counts once the user has agreed to it.
+  const before = await rememberedEmail()
+  if (!before || before === info.account.email) {
+    await keep()
+    await rememberEmail(info.account.email)
+  }
   return info
 }
 
@@ -125,12 +161,9 @@ export async function getBackupInfo() {
 // Step 1. Makes sure what is on the phone is safe in the account in use. Throws if it isn't,
 // and the switch must not go on then. False if there was nothing to back up.
 export async function backupBeforeSwitch(account) {
-  const active = getActiveSession()
-  if (active && await db.sessions.get(active)) {
-    throw new Error('Finish the workout you have in progress first.')
-  }
+  await noWorkoutInProgress()
   if (!(await hasUserData())) return false
-  const token = await getAccessToken({ stay: true })
+  const { token } = await getAccess({ stay: true })
   if ((await accountOf(token)).id !== account.id) {
     throw new Error(`Sign in to ${account.email} for this backup.`)
   }
@@ -156,13 +189,16 @@ export async function chooseAccount(current, backedUp) {
   return {
     ...info,
     load: async () => {
+      const dump = await download(token, info.latest)
+      await noWorkoutInProgress()
       // Read and saved reports belong to the account too, so they are only combined if the
       // phone's were not backed up.
-      await importAll(await download(token, info.latest), { mergeReports: !backedUp })
+      await importAll(dump, { mergeReports: !backedUp })
       await stay()
     },
     move: stay,
     empty: async () => {
+      await noWorkoutInProgress()
       await startEmpty()
       await stay()
     },

@@ -1,11 +1,12 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useMatch } from 'react-router-dom'
 import ModeSwitch from '../components/ModeSwitch'
+import { useBackButton } from '../lib/backButton.js'
 import { loadHaptics } from '../lib/haptics.js'
 import { canSlide, researchTabs } from '../lib/nav.js'
 import { closeReport, loadResearch, researchButton } from '../lib/researchMode.js'
-import { useBackButton, useStatusBarColor } from './android.js'
-import Guard from './Guard'
+import { useStatusBarColor } from './android.js'
+import Guard from '../components/Guard'
 import Sheet from './Sheet'
 import TabBar from './TabBar'
 import { endWipe, rehearse, wipe } from './wipe.js'
@@ -122,7 +123,8 @@ export default function ResearchLayer({ open, moving, onLanded }) {
     return () => { document.documentElement.style.overflow = '' }
   }, [covers])
 
-  useBackButton(open)
+  // A Research tab has the tracker behind it in the history, so going back there would switch modes.
+  useBackButton(open, closeReport)
   useStatusBarColor(open, moving)
 
   // While closed it is only invisible, not content-visibility: hidden. That would leave the layout of

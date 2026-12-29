@@ -1,4 +1,4 @@
-// Fixed joint-action taxonomy for movement-based exercise substitution and filtering
+// Fixed joint-action taxonomy for the movement filter
 
 export const JOINT_ACTION_TAXONOMY = {
   shoulder: [
@@ -8,7 +8,6 @@ export const JOINT_ACTION_TAXONOMY = {
     'adduction',
     'horizontal abduction',
     'horizontal adduction',
-    'internal rotation',
     'external rotation',
   ],
   elbow: [
@@ -20,8 +19,6 @@ export const JOINT_ACTION_TAXONOMY = {
     'extension',
     'abduction',
     'adduction',
-    'internal rotation',
-    'external rotation',
   ],
   knee: [
     'flexion',
@@ -46,11 +43,6 @@ export const JOINT_ACTION_TAXONOMY = {
 }
 
 export const JOINTS = Object.keys(JOINT_ACTION_TAXONOMY)
-
-// Flat list of canonical string identifiers, e.g. "shoulder:horizontal adduction"
-export const ALL_JOINT_ACTIONS = Object.entries(JOINT_ACTION_TAXONOMY).flatMap(
-  ([joint, actions]) => actions.map(action => `${joint}:${action}`)
-)
 
 // Human-friendly display label, e.g. "Shoulder: Horizontal Adduction"
 export function formatJointActionLabel(jointActionStr) {

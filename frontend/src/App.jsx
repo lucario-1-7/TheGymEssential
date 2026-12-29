@@ -12,6 +12,7 @@ import History from './pages/History'
 import Outlines from './pages/Outlines'
 import Backup from './pages/Backup'
 import More from './pages/More'
+import DataProblem from './components/DataProblem'
 import Onboarding from './components/Onboarding'
 import ResearchLayer from './research/ResearchLayer'
 import { isResearch, ResearchContext } from './lib/researchMode.js'
@@ -37,13 +38,16 @@ function App() {
   let state
   if (research.open) state = research.moving ? 'pointer-events-none' : 'invisible'
 
+  // Goes up when the welcome screen brings data back, so that Home behind it reads everything again.
+  const [restored, setRestored] = useState(0)
+
   const context = useMemo(() => ({ ...research, navigate }), [research, navigate])
 
   // Kept, so that the tracker doesn't render again when the wipe has landed.
   const tracker = useMemo(() => (
     <Routes location={trackerLocation}>
       <Route path="/" element={<Layout />}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<Dashboard key={restored} />} />
         <Route path="exercises" element={<Exercises />} />
         <Route path="session/:sessionId" element={<Session />} />
         <Route path="workouts" element={<Workouts />} />
@@ -58,11 +62,12 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
-  ), [trackerLocation])
+  ), [trackerLocation, restored])
 
   return (
     <ResearchContext.Provider value={context}>
-      <Onboarding />
+      <Onboarding onRestored={() => setRestored(n => n + 1)} />
+      <DataProblem />
       <div inert={state === 'invisible'} className={state}>
         {tracker}
       </div>

@@ -41,7 +41,9 @@ function group(rows, key) {
   return groups
 }
 
-const bySetNumber = (a, b) => a.set_number - b.set_number || byId(a, b)
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+// The left side of a set comes before the right one.
+const bySetNumber = (a, b) => a.set_number - b.set_number || compare(a.side, b.side) || byId(a, b)
 const NONE = Object.freeze([])
 
 // Every workout: the sessions, the exercises in them and their sets, as they are in the database.

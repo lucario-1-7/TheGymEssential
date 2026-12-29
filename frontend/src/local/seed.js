@@ -1,4 +1,4 @@
-// Static catalog seeded into the local DB. db.js applies changes to installed apps on launch.
+// Static catalog seeded into the local DB. catalogSync.js applies changes to installed apps on launch.
 //
 // variation_of: name of the base exercise, for the same machine or lift with a different
 //   grip, attachment, stance or single limb. Each variation keeps its own history.

@@ -35,7 +35,7 @@ const EMAIL_KEY = 'google_account_email'
 const isNative = () => !!window.Capacitor?.isNativePlatform?.()
 
 // The account in use, so a new sign-in suggests the same one. The backup layer finds it out.
-const rememberedEmail = async () => (await Preferences.get({ key: EMAIL_KEY })).value
+export const rememberedEmail = async () => (await Preferences.get({ key: EMAIL_KEY })).value
 export const rememberEmail = (email) => Preferences.set({ key: EMAIL_KEY, value: email })
 
 // ----------------------------------------------------------------------------
@@ -52,7 +52,10 @@ function loadGis() {
     s.async = true
     s.defer = true
     s.onload = resolve
-    s.onerror = () => reject(new Error('Could not load Google Identity Services'))
+    s.onerror = () => {
+      gisReady = null // so the next try loads it again
+      reject(new Error("Couldn't reach Google. Check your connection and try again."))
+    }
     document.head.appendChild(s)
   })
   return gisReady
@@ -112,6 +115,7 @@ async function authorizeInBrowser({ choose = false } = {}) {
   endLastSignIn?.()
   const verifier = randomVerifier()
   const challenge = await challengeFor(verifier)
+  const state = randomVerifier()
   const params = new URLSearchParams({
     client_id: ANDROID_CLIENT_ID,
     redirect_uri: REDIRECT_URI,
@@ -119,6 +123,7 @@ async function authorizeInBrowser({ choose = false } = {}) {
     scope: SCOPE,
     code_challenge: challenge,
     code_challenge_method: 'S256',
+    state,
     access_type: 'offline',
     prompt: choose ? 'select_account consent' : 'consent',
   })
@@ -126,42 +131,50 @@ async function authorizeInBrowser({ choose = false } = {}) {
   if (email) params.set('login_hint', email)
 
   const codePromise = new Promise((resolve, reject) => {
-    let handle
+    const handles = []
     let ended = false
+    const listen = (event, got) => App.addListener(event, got).then(h => {
+      handles.push(h)
+      if (ended) h.remove()
+    })
     const stopListening = () => {
       ended = true
       clearTimeout(timer)
-      handle?.remove?.()
+      handles.forEach(h => h.remove())
     }
-    const timer = setTimeout(() => {
+    const giveUp = (message) => {
+      if (ended) return
       stopListening()
-      reject(new Error('Sign-in timed out'))
-    }, 5 * 60 * 1000)
-    endLastSignIn = () => {
-      stopListening()
-      reject(new Error('Sign-in was cancelled'))
+      reject(new Error(message))
     }
+    const timer = setTimeout(() => giveUp('Sign-in timed out'), 5 * 60 * 1000)
+    endLastSignIn = () => giveUp('Sign-in was cancelled')
 
-    App.addListener('appUrlOpen', (event) => {
+    // Back in the app without an answer, so the browser was closed. If there is one, it comes first.
+    listen('resume', () => setTimeout(() => giveUp('The sign-in was not finished.'), 1000))
+
+    listen('appUrlOpen', (event) => {
       if (ended || !event.url?.startsWith(REDIRECT_URI)) return
-      stopListening()
-      Browser.close().catch(() => {})
       const q = event.url.indexOf('?')
       const sp = new URLSearchParams(q >= 0 ? event.url.slice(q + 1) : '')
+      // Android keeps an answer that nobody was waiting for, after it had closed the app for example, and hands it
+      // to the next sign-in. Only the answer to this one counts.
+      if (sp.get('state') !== state) return
+      stopListening()
+      Browser.close().catch(() => {})
       const err = sp.get('error')
       const code = sp.get('code')
       if (err) reject(new Error(err))
       else if (code) resolve(code)
       else reject(new Error('No authorization code in redirect'))
-    }).then(h => {
-      handle = h
-      if (ended) h.remove()
     })
   })
 
   await Browser.open({ url: `${AUTH_ENDPOINT}?${params}` })
   return { code: await codePromise, verifier }
 }
+
+const NO_ACCESS = 'Sign in again and allow access to the backup folder.'
 
 async function postToken(body) {
   const res = await fetch(TOKEN_ENDPOINT, {
@@ -170,7 +183,10 @@ async function postToken(body) {
     body: body.toString(),
   })
   if (!res.ok) throw new Error(`Token request failed: ${res.status} ${await res.text()}`)
-  return res.json()
+  const tok = await res.json()
+  // Don't keep a sign-in that can't do anything, or every backup fails without asking again.
+  if (tok.scope && !tok.scope.includes(SCOPE)) throw new Error(NO_ACCESS)
+  return tok
 }
 
 async function exchangeCode(code, verifier) {
@@ -191,8 +207,7 @@ async function refreshAccessToken(refresh) {
   }))
 }
 
-// With `stay` it never signs in again, because that could end up in another account.
-async function getNativeAccessToken({ stay = false } = {}) {
+async function getNativeAccess({ stay = false } = {}) {
   if (!ANDROID_CLIENT_ID) {
     throw new Error('VITE_GOOGLE_ANDROID_CLIENT_ID is not set (see .env.example)')
   }
@@ -203,27 +218,34 @@ async function getNativeAccessToken({ stay = false } = {}) {
     try {
       const tok = await refreshAccessToken(stored)
       if (tok.refresh_token) await Preferences.set({ key: REFRESH_KEY, value: tok.refresh_token })
-      return tok.access_token
+      return { token: tok.access_token, keep: async () => {} }
     } catch (error) {
-      if (stay) throw error
-      // Refresh token revoked or expired: fall through to a full sign-in.
+      // Only a revoked or expired token needs a full sign-in, or one that can't reach the backups. Offline, that
+      // would just open the browser.
+      if (stay || !(error.message.includes('invalid_grant') || error.message === NO_ACCESS)) throw error
     }
   }
   if (stay) throw new Error('You are signed out')
 
   const { code, verifier } = await authorizeInBrowser()
   const tok = await exchangeCode(code, verifier)
-  if (tok.refresh_token) await Preferences.set({ key: REFRESH_KEY, value: tok.refresh_token })
-  return tok.access_token
+  return {
+    token: tok.access_token,
+    keep: async () => {
+      if (tok.refresh_token) await Preferences.set({ key: REFRESH_KEY, value: tok.refresh_token })
+    },
+  }
 }
 
 // ----------------------------------------------------------------------------
 
-// A token for the account in use. The backup layer calls this for everything but a switch.
-export async function getAccessToken({ stay = false } = {}) {
-  if (isNative()) return getNativeAccessToken({ stay })
+// Access to the account in use, for everything but a switch: { token, keep }. If the user has to
+// sign in again they can pick another account, so the new sign-in is only stored by keep(). With
+// `stay` it never asks them to.
+export async function getAccess({ stay = false } = {}) {
+  if (isNative()) return getNativeAccess({ stay })
   if (!CLIENT_ID) throw new Error('VITE_GOOGLE_CLIENT_ID is not set (see .env.example)')
-  return getWebAccessToken()
+  return { token: await getWebAccessToken(), keep: async () => {} }
 }
 
 // Lets the user pick another account. The app stays on the old one until keep() is called,

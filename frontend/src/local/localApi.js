@@ -5,9 +5,8 @@ import { db, uuid, catalogChecked, setCatalogChecked, recheckCatalog, loadCatalo
 import { remember, TrainingLog } from './memory.js'
 import {
   bestE1rm, doubleProgressionCue, detectPlateau,
-  computeSuggestion, pyWeekday, setsPerWeek, todayLocal, heaviestSet, sessionPr,
+  computeSuggestion, dateKey, parseDate, pyWeekday, setsPerWeek, todayLocal, heaviestSet, sessionPr,
 } from './analytics.js'
-import { rankSubstitutes } from './substitutions.js'
 import { getActiveSession } from '../lib/activeSession.js'
 import { clearTimer } from '../lib/sessionTimer.js'
 
@@ -17,7 +16,10 @@ class LocalError extends Error {
 }
 
 // Ascending by date (YYYY-MM-DD). Swap the arguments for newest first.
-const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+const byDate = (a, b) => compare(a.date, b.date)
+// The same, and in the order they were made within a day. Rows from before that was stored come first.
+const byTime = (a, b) => byDate(a, b) || compare(a.created_at ?? '', b.created_at ?? '')
 const byOrder = (a, b) => a.order_index - b.order_index
 
 // ── kept in memory ───────────────────────────────────────────────────────────
@@ -186,30 +188,28 @@ async function todaysDay() {
 // ── date helpers ─────────────────────────────────────────────────────────────
 
 function addDays(dateStr, n) {
-  const d = new Date(dateStr + 'T12:00:00')
+  const d = parseDate(dateStr)
   d.setDate(d.getDate() + n)
-  return d.toLocaleDateString('en-CA')
+  return dateKey(d)
 }
 
 // ── handlers ─────────────────────────────────────────────────────────────────
 
-const localUser = { id: 'local', name: 'Me', username: 'me', is_admin: false, created_at: new Date().toISOString() }
-
 const handlers = {
-  // auth — no-ops in local mode (single user, no accounts)
-  authToken: async () => ({ access_token: 'local', token_type: 'bearer', user: localUser }),
-  ok: async () => ({ detail: 'ok' }),
-
   // bodyweight
   listBodyweight: async () => {
     const logs = await db.bodyweightLogs.toArray()
-    logs.sort(byDate)
+    logs.sort(byTime)
     return logs.map(l => ({ id: l.id, weight_kg: l.weight_kg, date: l.date }))
   },
   addBodyweight: async (body) => {
-    const row = { id: uuid(), weight_kg: body.weight_kg, date: body.date }
+    const row = { id: uuid(), weight_kg: body.weight_kg, date: body.date, created_at: new Date().toISOString() }
     await db.bodyweightLogs.add(row)
     return row
+  },
+  deleteBodyweight: async (id) => {
+    await db.bodyweightLogs.delete(id)
+    return { detail: 'Deleted' }
   },
 
   // programs
@@ -225,17 +225,21 @@ const handlers = {
   createProgram: async (body) => {
     const pid = uuid()
     await db.transaction('rw', programTables, async () => {
-      const isActive = (await db.programs.count()) === 0
-      await db.programs.add({ id: pid, name: body.name, is_active: isActive })
+      const isActive = !(await db.programs.toArray()).some(p => p.is_active)
+      await db.programs.add({ id: pid, name: body.name, is_active: isActive, scheduled_from: todayLocal() })
       await writeProgramDays(pid, body.days || [])
     })
     return (await hydratePrograms([await db.programs.get(pid)]))[0]
   },
   updateProgram: async (pid, body) => {
+    await handlers.missedScan() // by the days it had until now
     await db.transaction('rw', programTables, async () => {
       const program = await db.programs.get(pid)
       if (!program) throw new LocalError('Program not found', 404)
       program.name = body.name
+      const before = trainingWeekdays(await db.programDays.where('program_id').equals(pid).toArray())
+      const after = trainingWeekdays(body.days || [])
+      if (before.size !== after.size || [...after].some(d => !before.has(d))) program.scheduled_from = todayLocal()
       await db.programs.put(program)
       await deleteProgramDays(pid)
       await writeProgramDays(pid, body.days || [])
@@ -244,11 +248,13 @@ const handlers = {
     return (await hydratePrograms([await db.programs.get(pid)]))[0]
   },
   activateProgram: async (pid) => {
+    await handlers.missedScan() // by the program in use until now
     await db.transaction('rw', db.programs, async () => {
       const programs = await db.programs.toArray()
       if (!programs.some(p => p.id === pid)) throw new LocalError('Program not found', 404)
       const changed = programs.filter(p => p.is_active !== (p.id === pid))
-      await db.programs.bulkPut(changed.map(p => ({ ...p, is_active: p.id === pid })))
+      await db.programs.bulkPut(changed.map(p => (
+        p.id === pid ? { ...p, is_active: true, scheduled_from: todayLocal() } : { ...p, is_active: false })))
     })
     return { detail: 'Activated' }
   },
@@ -270,16 +276,6 @@ const handlers = {
   },
   listExercises: async () => {
     return [...(await exerciseMap()).values()].sort((a, b) => a.name.localeCompare(b.name))
-  },
-  getExercise: async (id) => hydrateExercise(id),
-  exerciseSubstitutes: async (id, query = {}) => {
-    const target = await hydrateExercise(id)
-    const all = await handlers.listExercises()
-    const equip = query.equipment ? query.equipment.split(',') : null
-    return rankSubstitutes(target, all, {
-      availableEquipment: equip,
-      limit: query.limit ? parseInt(query.limit, 10) : 10,
-    })
   },
   createExercise: async (body) => {
     const exId = uuid()
@@ -305,8 +301,10 @@ const handlers = {
       // Catalog rows are rewritten from the seed on launch, so edits to them wouldn't stick.
       if (ex.is_custom !== true) throw new LocalError('Only exercises you created can be edited.')
 
+      // Older versions allowed two exercises with one name, and those can still be edited.
+      const sameName = (body.name || '').trim().toLowerCase() === ex.name.trim().toLowerCase()
       const updated = {
-        ...ex, name: uniqueName(all, body.name, id), movement_pattern: body.movement_pattern,
+        ...ex, name: sameName ? body.name.trim() : uniqueName(all, body.name, id), movement_pattern: body.movement_pattern,
         equipment: body.equipment, is_unilateral: body.is_unilateral,
       }
       // Optional fields the form didn't send keep what they had.
@@ -355,13 +353,16 @@ const handlers = {
         if (kept) valid.push(kept)
       }
     }
-    valid.sort((a, b) => byDate(b, a))
+    valid.sort((a, b) => byTime(b, a))
     return valid.map(sessionOut)
   },
   createSession: async (body) => {
+    // It only looks at the days since the last workout. Failing must not keep anyone from training.
+    await handlers.missedScan().catch(err => console.error('Could not look for missed days', err))
     const row = {
       id: uuid(), date: body.date, session_rpe: body.session_rpe ?? null, notes: body.notes ?? null,
-      is_cardio: body.is_cardio ?? false, target_time: body.target_time ?? null, cardio_minutes: body.cardio_minutes ?? null
+      is_cardio: body.is_cardio ?? false, target_time: body.target_time ?? null, cardio_minutes: body.cardio_minutes ?? null,
+      created_at: new Date().toISOString(),
     }
     await changeLog(async log => {
       await db.sessions.add(row)
@@ -373,7 +374,7 @@ const handlers = {
     const log = await trainingLog()
     const activeId = getActiveSession()
     // Leaves out completely empty sessions that are just polluting the DB
-    const shown = log.sessions.filter(s => s.date === date && (hasLogged(log, s) || s.id === activeId))
+    const shown = log.sessions.filter(s => s.date === date && (hasLogged(log, s) || s.id === activeId)).sort(byTime)
     return Promise.all(shown.map(s => hydrateSessionDetail(log, s)))
   },
   sessionDetail: async (sid) => {
@@ -437,22 +438,37 @@ const handlers = {
     return handlers.sessionDetail(sid)
   },
   // is_pr is worked out here, against what is stored right before this set, so it can't be
-  // fooled by a screen that is still loading or a side that was logged a moment ago.
+  // fooled by a screen that is still loading or a side that was logged a moment ago. Like in the
+  // recap, the first time an exercise is done there is nothing to beat.
+  // A workout that was opened on an earlier day and left empty belongs to the day of its first set,
+  // unless that is just past midnight.
   logSet: async (seId, body) => {
+    // This can move a workout to today, so look for missed days first.
+    const opened = (await trainingLog()).session(getActiveSession())
+    if (opened?.date < todayLocal()) await handlers.missedScan().catch(err => console.error('Could not look for missed days', err))
     const row = {
       id: uuid(), session_exercise_id: seId, set_number: body.set_number,
       weight_kg: body.weight_kg ?? null, side: body.side ?? 'both',
       reps: body.reps ?? null, rir: body.rir, is_warmup: body.is_warmup ?? false, notes: body.notes ?? null,
     }
-    const isPr = await changeLog(async log => {
+    const { isPr, date } = await changeLog(async log => {
       const se = await db.sessionExercises.get(seId)
-      if (!se) throw new LocalError('Session exercise not found', 404)
+      const session = se && await db.sessions.get(se.session_id)
+      if (!session) throw new LocalError('Session exercise not found', 404)
       const best = row.is_warmup || !(row.weight_kg > 0) ? null : heaviestSet(exerciseHistory(log, se.exercise_id))
+      const justOpened = Date.now() - Date.parse(session.created_at) < 6 * 60 * 60 * 1000
+      if (session.date < todayLocal() && !justOpened && !hasLogged(log, session)) {
+        session.date = todayLocal()
+        await db.sessions.put(session)
+        log.putSession(session)
+      }
       await db.setLogs.add(row)
       log.addSet(row)
-      return !row.is_warmup && row.weight_kg > (best?.weight_kg ?? 0)
+      const isPr = !row.is_warmup && row.reps > 0 && row.weight_kg > (best?.weight_kg ?? 0)
+        && sessionPr(exerciseHistory(log, se.exercise_id), session.id) !== null
+      return { isPr, date: session.date }
     })
-    return { ...setOut(row), is_pr: isPr }
+    return { ...setOut(row), is_pr: isPr, session_date: date }
   },
   // The exercises that got a new PR in this session, worked out from what is stored, so it is
   // still right after a restart or a deleted set.
@@ -500,7 +516,9 @@ const handlers = {
       }
     }
 
-    const lastSets = last.sets
+    // The exercise can be in one workout twice.
+    const lastSets = history.filter(h => h.se.session_id === last.se.session_id)
+      .sort((a, b) => a.se.order_index - b.se.order_index).flatMap(h => h.sets)
     const result = computeSuggestion(exercise, lastSets)
     const dp = doubleProgressionCue(lastSets, last.se.target_reps_max)
     return {
@@ -513,7 +531,7 @@ const handlers = {
   // progress
   exerciseProgress: async (exId) => {
     const [log, exercise] = await Promise.all([trainingLog(), hydrateExercise(exId)])
-    const rows = timesDone(log, exId).sort(byDate)
+    const rows = timesDone(log, exId).sort(byTime)
 
     const setsByDate = new Map()
     for (const { date, sets } of rows) {
@@ -539,19 +557,21 @@ const handlers = {
   // volume
   volume: async (period) => {
     const [log, exercises] = await Promise.all([trainingLog(), exerciseMap()])
-    const cutoff = period === 'week' ? addDays(todayLocal(), -7) : ''
+    // The week starts on Monday, as in weeklySets, which Home shows on the same page.
+    const today = todayLocal()
+    const cutoff = period === 'week' ? addDays(today, -pyWeekday(today)) : ''
     const counts = {}
     let total = 0
     for (const session of log.sessions) {
-      if (session.date < cutoff) continue
+      if (session.date < cutoff || (period === 'week' && session.date > today)) continue
       for (const se of log.exercisesIn(session.id)) {
         const n = workingSets(log, se)
         if (n === 0) continue
+        total += n // once, however many muscles it trains
         for (const target of exercises.get(se.exercise_id)?.muscle_targets ?? []) {
           if (!target.is_primary) continue
           const name = target.muscle_group?.name
           counts[name] = (counts[name] || 0) + n
-          total += n
         }
       }
     }
@@ -570,21 +590,27 @@ const handlers = {
     return setsPerWeek(rows, today)
   },
 
-  // missed sessions
+  // missed sessions: the training days since the last workout. It has to run before a workout or
+  // another schedule is stored, because the days before that are not looked at again.
   missedScan: async () => {
     const active = (await db.programs.toArray()).find(p => p.is_active)
     if (!active) return missedPending()
     const days = await db.programDays.where('program_id').equals(active.id).toArray()
-    const trainingWeekdays = new Set(days.filter(d => !d.is_rest).map(d => d.day_of_week))
-    if (!trainingWeekdays.size) return missedPending()
+    const weekdays = trainingWeekdays(days)
+    if (!weekdays.size) return missedPending()
 
-    const { sessions } = await trainingLog()
-    if (!sessions.length) return missedPending()
-    const logged = new Set(sessions.map(s => s.date))
+    // Only workouts with something logged. One dated in the future is from a wrong clock.
+    const today = todayLocal()
+    const log = await trainingLog()
+    const logged = new Set(log.sessions.filter(s => s.date <= today && hasLogged(log, s)).map(s => s.date))
+    if (!logged.size) return missedPending()
     const lastDate = [...logged].sort().at(-1)
 
-    let start = addDays(lastDate, 1)
-    const end = addDays(todayLocal(), -1) // today isn't missed yet
+    // Not the days up to the one the schedule was made on. Programs from before that was stored
+    // don't say.
+    const from = active.scheduled_from > lastDate ? active.scheduled_from : lastDate
+    let start = addDays(from, 1)
+    const end = addDays(today, -1) // today isn't missed yet
     const span = Math.round((new Date(end + 'T12:00:00') - new Date(start + 'T12:00:00')) / 86400000)
     if (span > 30) start = addDays(end, -30)
     if (start > end) return missedPending()
@@ -594,7 +620,7 @@ const handlers = {
       const already = new Set((await db.missedSessions.toArray()).map(m => m.date))
       const missed = []
       for (let d = start; d <= end; d = addDays(d, 1)) {
-        if (trainingWeekdays.has(pyWeekday(d)) && !logged.has(d) && !already.has(d)) {
+        if (weekdays.has(pyWeekday(d)) && !logged.has(d) && !already.has(d)) {
           missed.push({ id: uuid(), date: d, reason: null, created_at: new Date().toISOString() })
         }
       }
@@ -622,9 +648,12 @@ function exercisesChanged() {
   recheckCatalog()
 }
 
+// The days of the week a program has something planned on.
+const trainingWeekdays = days => new Set(days.filter(d => !d.is_rest).map(d => d.day_of_week))
+
 // Whether there is anything in a session worth keeping.
 const hasLogged = (log, s) =>
-  (s.is_cardio && s.cardio_minutes != null) || log.exercisesIn(s.id).some(se => log.setsOf(se.id).length > 0)
+  (s.is_cardio && s.cardio_minutes != null) || !!s.notes || log.exercisesIn(s.id).some(se => log.setsOf(se.id).length > 0)
 
 // Distinct set numbers, because a unilateral set is two rows but one set.
 const workingSets = (log, se) => new Set(log.setsOf(se.id).filter(s => !s.is_warmup).map(s => s.set_number)).size
@@ -632,11 +661,11 @@ const workingSets = (log, se) => new Set(log.setsOf(se.id).filter(s => !s.is_war
 // Every time an exercise was done, with the date and the sets.
 const timesDone = (log, exId) => log.timesDone(exId).flatMap(se => {
   const session = log.session(se.session_id)
-  return session ? [{ se, date: session.date, sets: log.setsOf(se.id) }] : []
+  return session ? [{ se, date: session.date, created_at: session.created_at, sets: log.setsOf(se.id) }] : []
 })
 
 // The same, newest first.
-const exerciseHistory = (log, exId) => timesDone(log, exId).sort((a, b) => byDate(b, a))
+const exerciseHistory = (log, exId) => timesDone(log, exId).sort((a, b) => byTime(b, a))
 
 async function missedPending() {
   const pending = (await db.missedSessions.toArray()).filter(m => m.reason == null)
@@ -657,12 +686,16 @@ async function deleteSessionRows(log, sid) {
 }
 
 // Checks again in the transaction that deletes, since the session may have gained a set or
-// been opened after it was listed. Returns the session if it turns out to have something logged.
+// been opened after it was listed. It asks the database, because a set that is being stored right
+// now, or in another tab, is not in the log yet. Returns the session if it turns out to have
+// something logged.
 async function deleteSessionIfEmpty(sid) {
   return changeLog(async log => {
-    const s = log.session(sid)
+    const s = await db.sessions.get(sid)
     if (!s) return null
-    if (hasLogged(log, s)) return s
+    const seIds = await db.sessionExercises.where('session_id').equals(sid).primaryKeys()
+    const sets = await db.setLogs.where('session_exercise_id').anyOf(seIds).count()
+    if (sets || s.notes || (s.is_cardio && s.cardio_minutes != null)) return s
     if (sid === getActiveSession()) return null
     await deleteSessionRows(log, sid)
     recheckCatalog()
@@ -700,12 +733,9 @@ async function deleteProgramDays(pid) {
 // ── route table (first match wins; specific routes before generic) ─────────────
 
 const routes = [
-  ['POST', /^\/auth\/(login|register)$/, () => handlers.authToken()],
-  ['POST', /^\/auth\/change-password$/, () => handlers.authToken()],
-  ['POST', /^\/auth\/logout-all$/, () => handlers.ok()],
-
   ['GET', /^\/users\/[^/]+\/bodyweight$/, () => handlers.listBodyweight()],
   ['POST', /^\/users\/[^/]+\/bodyweight$/, (m, body) => handlers.addBodyweight(body)],
+  ['DELETE', /^\/users\/[^/]+\/bodyweight\/([^/]+)$/, (m) => handlers.deleteBodyweight(m[1])],
 
   ['GET', /^\/programs\/[^/]+\/today$/, () => handlers.todaysPlan()],
   ['PATCH', /^\/programs\/[^/]+\/activate\/([^/]+)$/, (m) => handlers.activateProgram(m[1])],
@@ -719,8 +749,6 @@ const routes = [
   ['POST', /^\/exercises\/?$/, (m, body) => handlers.createExercise(body)],
   ['PATCH', /^\/exercises\/([^/]+)$/, (m, body) => handlers.updateExercise(m[1], body)],
   ['DELETE', /^\/exercises\/([^/]+)$/, (m) => handlers.deleteExercise(m[1])],
-  ['GET', /^\/exercises\/([^/]+)\/substitutes$/, (m, body, query) => handlers.exerciseSubstitutes(m[1], query)],
-  ['GET', /^\/exercises\/([^/]+)$/, (m) => handlers.getExercise(m[1])],
 
   ['GET', /^\/sessions\/detail\/([^/]+)$/, (m) => handlers.sessionDetail(m[1])],
   ['PATCH', /^\/sessions\/detail\/([^/]+)$/, (m, body) => handlers.updateSession(m[1], body)],
@@ -746,10 +774,11 @@ const routes = [
 
 // Brings the exercises in line with the catalog this version of the app ships with. Most launches
 // can skip that: only when a check found nothing to change is it noted, for this catalog and this
-// many exercises, and recheckCatalog() takes the note away again.
+// many exercises, and recheckCatalog() takes the note away again. The dev server gives no version,
+// so there it is always compared.
 async function updateCatalog() {
   const current = `${__CATALOG_VERSION__} ${await db.exercises.count()}`
-  if (!import.meta.env.DEV && catalogChecked() === current) return
+  if (__CATALOG_VERSION__ && catalogChecked() === current) return
   const { ensureSeeded } = await loadCatalogSync()
   if (!(await ensureSeeded())) setCatalogChecked(current)
 }
@@ -772,6 +801,8 @@ export function preload() {
 
 export async function dispatch(method, rawPath, body) {
   await catalogReady()
+  // After failing to open once, Dexie doesn't try again by itself.
+  if (!db.isOpen()) await db.open()
 
   const [path, qs] = rawPath.split('?')
   const query = Object.fromEntries(new URLSearchParams(qs || ''))

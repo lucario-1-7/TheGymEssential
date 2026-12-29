@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { get } from '../api/index.js'
+import { nameMatcher } from '../lib/exerciseGroups.js'
 import { useUserId } from '../auth/AuthContext'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import ExerciseImage from '../components/ExerciseImage'
@@ -26,14 +27,14 @@ export default function Progress() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    get('/exercises').then(setExercises).finally(() => setLoading(false))
+    get('/exercises').then(setExercises, () => {}).finally(() => setLoading(false))
   }, [])
 
   useEffect(() => {
     if (!selected) return
     get(`/progress/${USER_ID}/exercise/${selected}`)
       .then(data => setLoaded({ id: selected, data }))
-      .catch(err => console.error('Progress failed', err))
+      .catch(() => setSelected(null)) // back to the list, instead of a spinner for good
   }, [USER_ID, selected])
 
   // So that opening an exercise doesn't have to wait for the chart's code.
@@ -47,7 +48,7 @@ export default function Progress() {
   const activeMetric = METRICS.find(m => m.key === metric)
   const hasData = data && data.series.length > 0
 
-  const filtered = exercises.filter(ex => ex.name.toLowerCase().includes(search.toLowerCase()))
+  const filtered = exercises.filter(nameMatcher(search))
   const visible = useFirstRows(filtered)
 
   return (
@@ -104,7 +105,7 @@ export default function Progress() {
                   <Card>
                     <CardContent className="pt-4">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide">Best e1RM</p>
-                  <p className="text-2xl font-medium">{data.best_e1rm ?? '-'}<span className="text-sm text-muted-foreground"> kg</span></p>
+                  <p className="text-2xl font-medium">{data.best_e1rm ?? '-'}{data.best_e1rm != null && <span className="text-sm text-muted-foreground"> kg</span>}</p>
                 </CardContent>
               </Card>
               <Card>
