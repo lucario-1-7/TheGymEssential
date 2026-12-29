@@ -36,6 +36,10 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(len(proven({"mistakes": [mistake(), mistake()]}, TOLD, TEXT)), 1)
         self.assertEqual(len(proven({"mistakes": [mistake(why=f"Reason {i}.") for i in range(20)]}, TOLD, TEXT)), 6)
 
+    def test_half_a_character_does_not_stay_in(self):
+        found = proven({"mistakes": [mistake(why="Made\ud83d up.")]}, TOLD, TEXT)
+        self.assertTrue(found[0].encode("utf-8").endswith(b". Made up."))
+
     def test_symbols_of_the_paper_can_be_quoted(self):
         self.assertTrue(is_quote("Low-Load decreased (\u22120.49 kg)", "whereas Low-Load decreased (-0.49\u00a0kg), and"))
 

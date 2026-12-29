@@ -88,6 +88,25 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual(self.choose([weak], later(WAIT_DAYS + 1)), [])
         self.assertEqual(self.state("1"), ("rejected", "better papers came first"))
 
+    def test_every_paper_is_looked_at_whatever_comes_before_it(self):
+        self.choose([good("1"), paper(GROWTH, "", pmid="2"), good("3")])
+        self.registry.publish("3", DAY)
+        self.registry.papers["1"]["until"] = later(WAIT_DAYS + 1).isoformat()
+        self.registry.papers["4"] = {**self.registry.papers["1"], "until": DAY.isoformat(), "points": 0}
+        self.registry.drop_overdue(later(WAIT_DAYS + 1))
+        self.assertEqual([self.state(pmid) for pmid in "1234"],
+                         [("waiting", "in line"), ("rejected", "no abstract"), ("published", "has a report"), ("rejected", "too few points")])
+        self.assertNotIn("until", self.registry.papers["2"])
+        self.registry.judge([good("3"), good("5")], later(WAIT_DAYS + 1))
+        self.assertEqual(self.state("5"), ("waiting", "in line"))
+
+    def test_the_last_problem_stays_known_while_a_paper_waits(self):
+        self.choose([good("1")])
+        self.registry.fail("1", "a figure isn't in the paper", DAY)
+        self.registry.judge([good("1")], later(1))
+        self.assertEqual(self.state("1"), ("waiting", "a figure isn't in the paper"))
+        self.assertEqual(self.registry.papers["1"]["until"], later(WAIT_DAYS).isoformat())
+
     def test_an_abstract_that_arrives_later_counts(self):
         self.assertEqual(self.choose([paper(GROWTH, "", pmid="1")]), [])
         self.assertEqual(self.choose([paper(GROWTH, pmid="1")], later(2)), ["1"])
@@ -154,7 +173,8 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "--first-run"):
             Registry.load(self.path)
         for broken in ("", "{", "[]", "null", '{"format": 2, "last_search": null, "papers": {}}', '{"format": 1, "last_search": "soon", "papers": {}}',
-                       '{"format": 1, "last_search": null, "papers": []}'):
+                       '{"format": 1, "last_search": null, "papers": []}',
+                       '{"format": 1, "last_search": null, "papers": {"1": {"state": "rejected", "reason": "", "found": "soon", "tries": 0, "title": "", "author": null}}}'):
             self.path.write_text(broken, encoding="utf-8")
             with self.assertRaises(RegistryError, msg=broken):
                 Registry.load(self.path)

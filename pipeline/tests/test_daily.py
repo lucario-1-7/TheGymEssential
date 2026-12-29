@@ -85,8 +85,8 @@ class DailyTest(unittest.TestCase):
         self.assertTrue(re.search("found 9 papers and only 1", out))
 
 
-class WriteTest(unittest.TestCase):
-    """What becomes of a paper in every way that writing about it can end."""
+class Writing(unittest.TestCase):
+    """Two papers in a folder of their own, and a way to write about them."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -115,6 +115,10 @@ class WriteTest(unittest.TestCase):
 
     def files(self):
         return sorted(path.relative_to(self.folder).as_posix() for path in self.folder.rglob("*/*.json"))
+
+
+class WriteTest(Writing):
+    """What becomes of a paper in every way that writing about it can end."""
 
     def test_a_good_report_is_saved_and_can_go_in_the_feed(self):
         out, needs_you, entry = self.write(("a:free", ANSWER))
@@ -186,6 +190,52 @@ class WriteTest(unittest.TestCase):
             empty = Registry(self.folder / "registry.json")
             daily.adopt_saved_reports(empty, reports)
         self.assertEqual((empty.papers["123"]["state"], empty.order()), ("published", ["123"]))
+
+    def test_says_why_a_paper_waits(self):
+        self.write(NoAnswer("a: status 429"))
+        self.assertEqual(self.registry.papers["123"]["reason"], "no AI model answered")
+
+    def test_a_damaged_report_does_not_hide_the_ones_after_it(self):
+        self.write(("a:free", ANSWER))
+        (self.folder / "reports" / "1.json").write_text("{", encoding="utf-8")
+        empty, out = Registry(self.folder / "registry.json"), io.StringIO()
+        with contextlib.redirect_stdout(out):
+            daily.adopt_saved_reports(empty, self.folder / "reports")
+        self.assertEqual((set(empty.papers), out.getvalue()), ({"123"}, "The report 123.json wasn't in the registry yet, and is now.\n"))
+
+
+class CompareTest(Writing):
+    """The step after writing: every report that has no comparison yet gets one."""
+
+    def setUp(self):
+        super().setUp()
+        self.write(("a:free", ANSWER), ("a:free", ANSWER), the_source=[source(), source()])
+
+    def compare(self, *results):
+        out = io.StringIO()
+        with mock.patch.object(daily, "compare_one", mock.AsyncMock(side_effect=results)) as fake, contextlib.redirect_stdout(out):
+            needs_you = asyncio.run(daily.compare_all(None, None, self.registry, self.folder, DAY))
+        return needs_you, [call.args[1].stem for call in fake.call_args_list], out.getvalue()
+
+    def test_when_nobody_answers_the_rest_waits_too(self):
+        needs_you, asked, out = self.compare(NoAnswer("busy"))
+        self.assertEqual((needs_you, asked), ([], ["124"]))
+        self.assertIn("124  waits for the next day (busy)", out)
+        self.assertNotIn("compare_tries", self.registry.papers["124"])
+
+    def test_a_bug_counts_as_a_try_so_that_it_ends(self):
+        for tries in range(1, daily.COMPARE_TRIES + 1):
+            self.registry.papers["124"].pop("compare_tried", None)  # as if it were the next day
+            needs_you, asked, _ = self.compare(KeyError("secret"))
+            self.assertRegex(needs_you[0], r"^Comparing 124 ran into a bug: KeyError")
+            self.assertEqual((asked, Registry.load(self.registry.path).papers["124"]["compare_tries"]), (["124"], tries))
+        self.assertEqual(self.compare("fine")[1], ["123"])
+
+    def test_a_missing_report_or_knowledge_base(self):
+        (self.folder / "reports" / "124.json").unlink()
+        self.assertEqual(self.compare("fine")[1], ["123"])
+        with mock.patch.object(daily.KnowledgeBase, "load", side_effect=daily.KnowledgeBaseError("it is gone")):
+            self.assertEqual(self.compare()[:2], (["it is gone"], []))
 
 
 if __name__ == "__main__":

@@ -110,7 +110,8 @@ def make_messages(summary, listed):
 
 def relations_of(answer, papers, report):
     """What each related paper says about the new study, as (relation, paper), in the order of the list."""
-    said = {dig(item, "number"): dig(item, "relation") for item in items_of(dig(answer, "papers"))}
+    # A model can put anything in place of the number, also a list. unsorted() then asks for a better answer.
+    said = {item["number"]: dig(item, "relation") for item in items_of(dig(answer, "papers")) if type(dig(item, "number")) is int}
     found = []
     for number, paper in enumerate(papers, 1):
         relation = said.get(number)
@@ -168,7 +169,7 @@ def problems_of(existing, report, known):
 def unsorted(answer, papers):
     """Whether some paper has no clear place. An answer like that could hide one that disagrees."""
     numbers = [dig(item, "number") for item in items_of(dig(answer, "papers")) if dig(item, "relation") in RELATIONS]
-    return sorted(number for number in numbers if isinstance(number, int)) != list(range(1, len(papers) + 1)) or len(numbers) != len(papers)
+    return sorted(number for number in numbers if type(number) is int) != list(range(1, len(papers) + 1)) or len(numbers) != len(papers)
 
 
 async def compare(report, papers, models):

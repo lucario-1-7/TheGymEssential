@@ -88,7 +88,8 @@ def proven(answer, told, paper_text):
     """The mistakes in the answer whose quotes are real, as lines for the model that wrote what was told."""
     found = []
     for mistake in items_of(dig(answer, "mistakes")):
-        says, paper, why = (re.sub(r"\s+", " ", text_of(dig(mistake, name))).strip() for name in ("report_says", "paper_says", "why"))
+        # Without halves of characters, because these words go to a model and can't be sent with them.
+        says, paper, why = (re.sub(r"[\s\ud800-\udfff]+", " ", text_of(dig(mistake, name))).strip() for name in ("report_says", "paper_says", "why"))
         if is_quote(says, told) and is_quote(paper, paper_text) and why:
             found.append(f'"{says}" is wrong. The paper says "{paper}". {why}')
     return list(dict.fromkeys(found))[:MOST_MISTAKES]

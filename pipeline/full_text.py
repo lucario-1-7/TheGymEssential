@@ -321,14 +321,20 @@ def _grid(part):
                 row.append(text)
             elif cells:
                 cell = cells.pop(0)
-                for _ in range(max(1, int(cell.get("colspan") or 1))):
-                    if int(cell.get("rowspan") or 1) > 1:
-                        open_cells[len(row)] = (_line(cell), int(cell.get("rowspan")) - 1)
+                for _ in range(_span(cell, "colspan")):
+                    if _span(cell, "rowspan") > 1:
+                        open_cells[len(row)] = (_line(cell), _span(cell, "rowspan") - 1)
                     row.append(_line(cell))
             else:
                 row.append("")
         rows.append(row)
     return rows
+
+
+def _span(cell, name):
+    """How many columns or rows a cell covers. Anything that isn't a sensible number counts as one."""
+    digits = re.fullmatch(r"\s*(\d{1,3})\s*", cell.get(name) or "", re.ASCII)
+    return max(1, int(digits[1])) if digits else 1
 
 
 def _joined(rows):
@@ -348,11 +354,11 @@ def _math(el):
     parts = [_math(child) for child in el]
     if not parts:
         return _spaces(el.text)
-    if tag == "mfrac":
+    if tag == "mfrac" and len(parts) == 2:
         return f"({parts[0]})/({parts[1]})"
     if tag == "msqrt":
         return f"√({''.join(parts)})"
-    if tag in ("msup", "msub", "msubsup"):
+    if tag in ("msup", "msub", "msubsup") and len(parts) > 1:
         below = parts[1].translate(SUBSCRIPTS) if tag != "msup" else ""
         above = _superscript(parts[-1]) if tag != "msub" else ""
         return parts[0] + below + above

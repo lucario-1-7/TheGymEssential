@@ -56,6 +56,14 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(models.asked[1][1], {"writer"})  # nobody checks their own work
         self.assertEqual(check_format({**REPORT, "analysis": {**REPORT["analysis"], "existing_research": existing}}), [])
 
+    def test_a_number_that_is_none_gets_a_second_chance(self):
+        for odd in ([1], {"a": 1}, "1", None, 1.5, True):
+            wrong = said("agrees")
+            wrong["papers"][0]["number"] = odd
+            existing, models = run([older(1)], wrong, said("agrees"))
+            self.assertEqual((existing["agreement"], len(models.asked)), ("supports", 3), odd)
+            self.assertIn("exactly once", models.asked[1][0][-1]["content"])
+
     def test_the_verdict_needs_a_paper_that_measured_it_in_people(self):
         for relations, expected in [
             ([("agrees", "evidence")], "supports"), ([("disagrees", "evidence")], "conflicts"), ([("agrees", "support")], "adds_nuance"),

@@ -236,6 +236,19 @@ class TableTest(unittest.TestCase):
         self.assertEqual(self.lines(rows)[1:], [
             "Strength", "Squat | Heavy | 24.29 | 0.04", "Squat | Light | | 0.04", "Bench | same both | same both | 0", "0 | 0 | 0 | 0"])
 
+    def test_a_row_that_stops_before_a_merged_cell_keeps_its_place(self):
+        rows = '<tr><td>Squat</td><td>8</td><td rowspan="3">0.04</td></tr><tr><td>Bench</td></tr><tr><td>Row</td><td>9</td></tr>'
+        self.assertEqual(self.lines(rows)[1:], ["Squat | 8 | 0.04", "Bench | | 0.04", "Row | 9 | 0.04"])
+
+    def test_a_cell_with_an_odd_span_is_one_cell(self):
+        for span in ("two", "", "0", "-1", "1.5", "100%", "99999"):
+            rows = f'<tr><td colspan="{span}">Squat</td><td rowspan="{span}">82.14</td></tr><tr><td>Bench</td><td>64</td></tr>'
+            self.assertEqual(self.lines(rows)[1:], ["Squat | 82.14", "Bench | 64"], span)
+
+    def test_a_formula_with_a_part_missing_is_still_read(self):
+        for tag in ("mfrac", "msup", "msub", "msubsup"):
+            self.assertIn("0.03", text_of(f"<p>p = <mml:math><mml:{tag}><mml:mn>0.03</mml:mn></mml:{tag}></mml:math></p>"), tag)
+
     def test_a_table_that_is_only_a_picture_says_so(self):
         picture = '<table-wrap><label>Table 1</label><caption><p>Results</p></caption><graphic xlink:href="t1.jpg"/></table-wrap>'
         self.assertIn("Table 1: Results\n(This table is only available as a picture)", text_of(picture))
