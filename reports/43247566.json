@@ -1,0 +1,184 @@
+{
+  "id": "pubmed:43247566",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-29",
+  "updated": "2026-12-29",
+  "basis": "full_text",
+  "categories": [
+    "sports_performance"
+  ],
+  "paper": {
+    "pmid": "43247566",
+    "title": "Placebo effects of informed caffeine intake on exercise performance: a systematic review and three-level meta-analysis.",
+    "authors": [
+      "Huang J",
+      "Xue R",
+      "Xiao J",
+      "Ding L",
+      "Liu J",
+      "Zhang Y",
+      "Zhang X",
+      "Liu J",
+      "Cao Y"
+    ],
+    "journal": "Frontiers in nutrition",
+    "published": "2026-12-11",
+    "pubmed_added": "2026-12-28",
+    "doi": "10.3389/fnut.2026.2011317",
+    "pmcid": "PMC13912619",
+    "pubmed_types": [
+      "Journal Article",
+      "Systematic Review"
+    ],
+    "licence": "CC BY 4.0"
+  },
+  "reported": {
+    "question": {
+      "text": "Does believing you took caffeine, while actually taking a placebo, change exercise performance, and which factors affect that?",
+      "from": "full_text"
+    },
+    "design": {
+      "text": "The review pooled 13 randomized or crossover trials with 40 results. It compared being told you took caffeine but getting a placebo with being told you took a placebo and getting a placebo, or with a blank control.",
+      "short": "Systematic review and meta-analysis",
+      "from": "full_text"
+    },
+    "people": {
+      "text": "The review covers 209 participants in 13 studies: 177 males and 32 females, mean ages 16.5 to 43.0 years, from recreationally active people to competitive athletes.",
+      "short": "209 people",
+      "count": 209,
+      "from": "full_text"
+    },
+    "duration": {
+      "text": "The included trials used different exercise tests and waiting periods.",
+      "short": "Varies by study",
+      "from": "full_text"
+    },
+    "compared": {
+      "text": "People were told they had taken caffeine but received a placebo. They were compared with people told they had taken a placebo and given a placebo, or with a blank control told they would get no treatment and took nothing.",
+      "from": "full_text"
+    },
+    "measured": {
+      "text": "Exercise performance in aerobic endurance, muscular endurance, repeated sprint, and strength or power tests.",
+      "from": "full_text"
+    },
+    "results": [
+      {
+        "outcome": "Exercise performance across tests",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "People told they took caffeine but got a placebo performed slightly better than controls overall (g = 0.18). The authors call the effect trivial and rate the evidence low."
+      },
+      {
+        "outcome": "Aerobic endurance performance",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "The review found a small improvement in aerobic endurance tests (g = 0.40)."
+      },
+      {
+        "outcome": "Muscular endurance performance",
+        "unit": null,
+        "groups": [],
+        "difference": "clear",
+        "text": "The review found a small improvement in muscular endurance tests (g = 0.24)."
+      },
+      {
+        "outcome": "Muscular strength and power performance",
+        "unit": null,
+        "groups": [],
+        "difference": "no_difference",
+        "text": "There was no clear effect on strength or power tests (g = 0.02)."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Only 13 studies were included, and several subgroups had one or two studies, so subgroup findings are exploratory.",
+        "Informed caffeine dose and waiting period could not be examined as moderators.",
+        "Most studies did not report randomization, allocation concealment, or blinding of outcome assessors, and one did not randomize the order of conditions.",
+        "Publication bias cannot be excluded because there were too few studies to be sure.",
+        "The samples were mostly male, with 177 males and 32 females, limiting generalizability."
+      ],
+      "from": "full_text"
+    },
+    "funding": {
+      "text": "Supported by the Shanghai Key Laboratory of Human Performance at Shanghai University of Sport (No. 11DZ2261100).",
+      "from": "full_text"
+    },
+    "conflicts": {
+      "text": "The authors declared no commercial or financial relationships that could be a conflict of interest.",
+      "from": "full_text"
+    }
+  },
+  "analysis": {
+    "headline": "Told you took caffeine: slight endurance edge, not strength",
+    "card_line": "Pooled results were trivial and low certainty; strength and power showed no clear effect.",
+    "summary": "A review pooled 13 trials with 209 people who were told they had taken caffeine but got a placebo, compared with placebo or no treatment controls. Overall performance improved slightly, mainly in endurance tests; strength and power showed no clear improvement. The authors rate the evidence low.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "It pools 13 trials and 40 results, but the authors rate the evidence low.",
+      "main_caveat": "Only 13 small studies, mostly male, with risk of bias and imprecision.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: systematic review of randomized and crossover trials."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: 177 males and 32 females, and several subgroups had few studies."
+        },
+        {
+          "factor": "length",
+          "text": "Unclear: the review does not report how long the individual trials lasted."
+        },
+        {
+          "factor": "measurement",
+          "text": "Weak: most studies did not report blinding of outcome assessors, and many outcomes depend on maximal effort."
+        },
+        {
+          "factor": "funding",
+          "text": "Good: university laboratory funding and no declared conflicts."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "If you believe you have taken caffeine, you might get a small edge in endurance tasks, but this review found no clear effect on strength or power. The evidence is low certainty and mostly from men, so it is not enough to change training.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "The caffeine papers tested actual caffeine against placebo for lifting and endurance performance, not whether believing you took caffeine changes results. They found small boosts in areas such as one rep max, jumping and bench press. Because they compared different groups, they cannot show whether the new result fits, and the low evidence in the new study means it cannot settle the question either.",
+      "sources": [
+        {
+          "title": "Effects of caffeine intake on muscle strength and power: a systematic review and meta-analysis",
+          "pmid": "29527137",
+          "doi": "10.1186/s12970-018-0216-0",
+          "relation": "related"
+        },
+        {
+          "title": "Wake up and smell the coffee: caffeine supplementation and exercise performance-an umbrella review of 21 published meta-analyses",
+          "pmid": "30926628",
+          "doi": "10.1136/bjsports-2018-100278",
+          "relation": "related"
+        },
+        {
+          "title": "Effects of caffeine supplementation on muscle endurance, maximum strength, and perceived exertion in adults submitted to strength training: a systematic review and meta-analyses",
+          "pmid": "32551869",
+          "doi": "10.1080/10408398.2020.1781051",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-29"
+  }
+}

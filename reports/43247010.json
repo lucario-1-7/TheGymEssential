@@ -1,0 +1,187 @@
+{
+  "id": "pubmed:43247010",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-29",
+  "updated": "2026-12-29",
+  "basis": "full_text",
+  "categories": [
+    "sports_performance",
+    "physiology",
+    "recovery"
+  ],
+  "paper": {
+    "pmid": "43247010",
+    "title": "Effects of palm and hand cooling on exercise performance, physiological strain, and recovery: a systematic review and meta-analysis.",
+    "authors": [
+      "Liu T",
+      "Zhu Y",
+      "Yang LL",
+      "Yao FY",
+      "Wang QL",
+      "Huang JY",
+      "Wang YX",
+      "Yao XT",
+      "Yi Z"
+    ],
+    "journal": "Frontiers in physiology",
+    "published": "2026-12-11",
+    "pubmed_added": "2026-12-28",
+    "doi": "10.3389/fphys.2026.1987089",
+    "pmcid": "PMC13912026",
+    "pubmed_types": [
+      "Journal Article",
+      "Systematic Review"
+    ],
+    "licence": "CC BY 4.0"
+  },
+  "reported": {
+    "question": {
+      "text": "The review asked whether cooling the palm or hand before, during, between or after exercise improves performance, body temperature, heart rate or recovery. It measured performance in resistance, sprint/skill and endurance tasks, plus temperature, heart rate and recovery outcomes.",
+      "from": "full_text"
+    },
+    "design": {
+      "text": "Systematic review and meta-analysis of randomized trials. Cooling could be applied before, during, between or after exercise and was compared with no cooling, passive recovery, thermoneutral or sham exposure, or another local cooling dose.",
+      "short": "Systematic review and meta-analysis",
+      "from": "full_text"
+    },
+    "people": {
+      "text": "The review included 42 reports from 41 study families and 45 randomized result units. Most participants were healthy or active young adults; two families enrolled people with multiple sclerosis, and some studied firefighters or people in protective clothing. Women were under-represented.",
+      "short": "42 reports of randomized trials",
+      "count": null,
+      "from": "full_text",
+      "missing": "not_reported"
+    },
+    "duration": {
+      "text": "Cooling timing and duration varied across the included trials.",
+      "short": "Varied across studies",
+      "from": "full_text"
+    },
+    "compared": {
+      "text": "Trials compared palm or hand cooling with no cooling, passive recovery, thermoneutral or sham exposure, or another local cooling dose. Cooling was applied before, during, between or after exercise, using water immersion, gloves, packs or conductive devices.",
+      "from": "full_text"
+    },
+    "measured": {
+      "text": "The review measured performance in resistance, sprint/skill and endurance tasks, plus temperature, heart rate and recovery outcomes.",
+      "from": "full_text"
+    },
+    "results": [
+      {
+        "outcome": "Resistance exercise performance",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The pooled estimate was 0.18 on a standardized scale, with a range from -0.11 to 0.47. The review says this is uncertain."
+      },
+      {
+        "outcome": "Sprint or skill performance",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The pooled estimate was 0.20 on a standardized scale, with a range from -0.22 to 0.62. The review says this is uncertain."
+      },
+      {
+        "outcome": "Endurance performance or tolerance",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The pooled estimate was 0.61 on a standardized scale, with a range from -0.01 to 1.22. Whether the range excluded no effect depended on an assumed correlation."
+      },
+      {
+        "outcome": "Core temperature and heart rate during exercise and recovery",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The review did not pool temperature or heart rate because sites and stages differed. Three heart-rate differences were -11.00, -7.00 and -13.67 beats/min; temperature contrasts did not show a consistent reduction in core temperature."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Registration came after the searches and after screening had started.",
+        "Samples were small and mostly male, healthy and active, and most risk-of-bias judgments raised concerns.",
+        "Twenty of 23 performance effects relied on an assumed within-person correlation, and the endurance result changed with that assumption.",
+        "Temperature sites and measures were too different to combine.",
+        "Two reports could not be retrieved, and undisclosed overlap between reports cannot be ruled out."
+      ],
+      "from": "full_text"
+    },
+    "funding": {
+      "text": "The authors declared that financial support was not received for this work and/or its publication.",
+      "from": "full_text"
+    },
+    "conflicts": {
+      "text": "The authors declared no commercial or financial relationships that could be a potential conflict of interest.",
+      "from": "full_text"
+    }
+  },
+  "analysis": {
+    "headline": "Palm or hand cooling: no clear performance benefit in this review",
+    "card_line": "The review found no clear benefit for resistance, sprint or endurance exercise. Certainty was very low.",
+    "summary": "This review pooled 42 reports of randomized trials of palm or hand cooling before, during, between or after exercise. It found no clear performance benefit in resistance, sprint/skill or endurance exercise. Temperature and heart-rate findings were inconsistent. Certainty was very low.",
+    "result_type": "inconclusive",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "It is a systematic review of randomized trials across several exercise modes.",
+      "main_caveat": "Most performance effects relied on an assumed correlation, and certainty was very low.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Limited: only randomized trials were included, but registration came after searches and screening began."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: samples were small and mostly male, healthy and active."
+        },
+        {
+          "factor": "length",
+          "text": "Unclear: cooling timing and study durations varied widely."
+        },
+        {
+          "factor": "measurement",
+          "text": "Weak: 20 of 23 performance effects needed an assumed correlation, and temperature measures differed."
+        },
+        {
+          "factor": "funding",
+          "text": "Good: the authors report no funding and no conflicts."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "This review gives no clear reason to add palm or hand cooling to your training for better performance. It does not establish a benefit for resistance, sprint or endurance work, and the evidence is very uncertain.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "Older studies compared cold water with active recovery or no cold water around lifting programs and found smaller strength gains or no clear benefit. They did not compare palm or hand cooling with no cooling for acute performance, so they cannot show whether the new result fits. The new review found no clear benefit and was too uncertain to settle it. Differences in people, cooling dose, program length and outcome may explain why results differ.",
+      "sources": [
+        {
+          "title": "Post-exercise cold water immersion attenuates acute anabolic signalling and long-term adaptations in muscle to strength training",
+          "pmid": "26174323",
+          "doi": "10.1113/jp270570",
+          "relation": "related"
+        },
+        {
+          "title": "The Effects of Regular Cold-Water Immersion Use on Training-Induced Changes in Strength and Endurance Performance: A Systematic Review with Meta-Analysis",
+          "pmid": "33146851",
+          "doi": "10.1007/s40279-020-01362-0",
+          "relation": "related"
+        },
+        {
+          "title": "Effects of post-exercise cold-water immersion on resistance training-induced gains in muscular strength: a meta-analysis",
+          "pmid": "35068365",
+          "doi": "10.1080/17461391.2022.2033851",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-29"
+  }
+}
