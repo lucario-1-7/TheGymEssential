@@ -1,0 +1,175 @@
+{
+  "id": "pubmed:43251711",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-30",
+  "updated": "2026-12-30",
+  "basis": "abstract",
+  "categories": [
+    "hypertrophy",
+    "nutrition"
+  ],
+  "paper": {
+    "pmid": "43251711",
+    "title": "Effects of whey protein compared with other protein sources on body composition in physically active adults: a systematic review and meta-analysis.",
+    "authors": [
+      "Ebrahimi D",
+      "Jalali M",
+      "Mohsenpour MA",
+      "Rajabzadeh-Dehkordi M",
+      "Khodadadi M",
+      "Faghih S"
+    ],
+    "journal": "Journal of the International Society of Sports Nutrition",
+    "published": "2026-12-28",
+    "pubmed_added": "2026-12-29",
+    "doi": "10.1080/15502783.2026.2780120",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article",
+      "Systematic Review",
+      "Meta-Analysis",
+      "Review"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "Does whey protein change body composition differently from other protein sources in physically active adults?",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "A systematic review and meta-analysis of 18 intervention studies. It searched three databases up to August 2025 and combined the results across studies.",
+      "short": "Systematic review and meta-analysis",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Physically active adults in 18 studies. The abstract does not give a total number of people, sex, age, training experience or health.",
+      "short": "18 studies",
+      "count": null,
+      "from": "abstract",
+      "missing": "not_in_abstract"
+    },
+    "duration": {
+      "text": null,
+      "short": null,
+      "missing": "not_in_abstract"
+    },
+    "compared": {
+      "text": "Whey protein supplementation compared with other protein sources. The abstract does not list the doses, timing or the other proteins used.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "Weight, body mass index (BMI), fat mass, fat mass percentage and fat-free mass (lean mass).",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Fat-free mass",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The gap in fat-free mass was 0.51, and the review could not tell whether whey protein was better."
+      },
+      {
+        "outcome": "Fat mass",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The gap in fat mass was -0.32, and the review could not tell whether whey protein made a difference."
+      },
+      {
+        "outcome": "Fat mass percentage",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The gap in fat mass percentage was -0.12, and the review could not tell whether whey protein made a difference."
+      },
+      {
+        "outcome": "Weight",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "The gap in weight was -0.55, and the review could not tell whether whey protein made a difference."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "The authors say more intervention studies in well-defined athletic populations are needed before firmer conclusions can be drawn."
+      ],
+      "from": "abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Whey vs other proteins: study can't tell body composition difference",
+    "card_line": "Fat-free mass, fat mass and weight gaps were small and could be chance.",
+    "summary": "A review of 18 studies compared whey protein with other protein sources in physically active adults. The abstract does not give study lengths. Neither source showed a clear advantage for weight, BMI, fat mass, fat mass percentage or fat-free mass; the gaps could be chance.",
+    "result_type": "inconclusive",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "It pools 18 intervention studies that compared whey with other protein sources.",
+      "main_caveat": "The authors say the athletic populations are not well defined and more studies are needed.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: pools 18 intervention studies."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: the abstract does not define the athletic populations."
+        },
+        {
+          "factor": "length",
+          "text": "Unclear: the abstract doesn't say how long the studies lasted."
+        },
+        {
+          "factor": "measurement",
+          "text": "Unclear: the abstract doesn't say how body composition was measured."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded the review."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "This review gives no clear reason to choose whey over other protein sources for body composition. It included physically active adults, but the abstract does not say how much protein was used or how long the studies lasted.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "One older study found no clear difference between whey and plant protein for lean mass or fat in untrained adults, though a soy trial found whey better for lean mass. Another found similar thigh growth with vegan and omnivorous diets when protein was high. The new review of whey versus other proteins in physically active adults could not tell whether either source was better, so it does not settle the question.",
+      "sources": [
+        {
+          "title": "Vegan and Omnivorous High Protein Diets Support Comparable Daily Myofibrillar Protein Synthesis Rates and Skeletal Muscle Hypertrophy in Young Adults",
+          "pmid": "36822394",
+          "doi": "10.1016/j.tjnut.2023.02.023",
+          "relation": "related"
+        },
+        {
+          "title": "Is plant-based protein supplementation as effective as whey protein? A systematic review and meta-analysis in untrained adults undergoing resistance training",
+          "pmid": "42954267",
+          "doi": "10.1080/15502783.2026.2752317",
+          "relation": "related"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-30"
+  }
+}
