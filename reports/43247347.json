@@ -1,0 +1,202 @@
+{
+  "id": "pubmed:43247347",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2026-12-31",
+  "updated": "2026-12-31",
+  "basis": "full_text",
+  "categories": [
+    "resistance_training",
+    "nutrition"
+  ],
+  "paper": {
+    "pmid": "43247347",
+    "title": "Effects of creatine supplementation during eight weeks of low-load blood flow restriction training on isokinetic leg extensor peak torque in college-aged women.",
+    "authors": [
+      "de Leon MF",
+      "Camic CL",
+      "Rivera PM",
+      "Proppe CE",
+      "Lubiak SM",
+      "Howard MA",
+      "Schmidt JT",
+      "Goldstein ER",
+      "Stout JR",
+      "Jagim AR",
+      "Hill EC"
+    ],
+    "journal": "Frontiers in sports and active living",
+    "published": "2026-12-11",
+    "pubmed_added": "2026-12-28",
+    "doi": "10.3389/fspor.2026.1993370",
+    "pmcid": "PMC13912377",
+    "pubmed_types": [
+      "Clinical Trial",
+      "Journal Article"
+    ],
+    "licence": "CC BY 4.0"
+  },
+  "reported": {
+    "question": {
+      "text": "Does creatine supplementation improve leg extension strength and fatigue during eight weeks of low-load blood flow restriction (BFR) training in untrained college-aged women?",
+      "from": "full_text"
+    },
+    "design": {
+      "text": "Double-blind, placebo-controlled trial. Both groups did the same eight weeks of supervised low-load BFR leg training twice weekly, with assessments at baseline, after a 5-day loading phase, Week 4 and Week 8. The creatine group took 20 g/day for 5 days then 5 g/day; the placebo group took dextrose on the same schedule.",
+      "short": "Secondary analysis of randomized trial",
+      "from": "full_text"
+    },
+    "people": {
+      "text": "Healthy, untrained college-aged women (average age 21.2) who met physical activity recommendations. The analysis included 23 women with complete data: 11 in the creatine plus BFR group and 12 in the placebo plus BFR group; 13 were allocated to each arm.",
+      "short": "23 women",
+      "count": 23,
+      "from": "full_text"
+    },
+    "duration": {
+      "text": "Eight weeks of training after a 5-day loading phase.",
+      "short": "8 weeks",
+      "from": "full_text"
+    },
+    "compared": {
+      "text": "Both groups did the same eight weeks of low-load BFR training: leg press, leg extension and leg curl twice weekly, 75 reps over four sets at 30% of baseline one-rep max with cuffs at 60% of total arterial occlusion pressure. The creatine group took 20 g/day for 5 days then 5 g/day; the placebo group took dextrose on the same schedule.",
+      "from": "full_text"
+    },
+    "measured": {
+      "text": "Absolute and relative leg extension peak torque, average peak torque, fatigue index, and body mass.",
+      "from": "full_text"
+    },
+    "results": [
+      {
+        "outcome": "Baseline-adjusted absolute leg extension peak torque across postbaseline assessments",
+        "unit": "N·m",
+        "groups": [
+          {
+            "label": "Creatine plus BFR training",
+            "value": 125.1
+          },
+          {
+            "label": "Placebo plus BFR training",
+            "value": 109.8
+          }
+        ],
+        "difference": "clear",
+        "text": "Across the post-loading, Week 4 and Week 8 assessments, baseline-adjusted absolute leg extension peak torque was higher with creatine than placebo, a 15.3 N·m gap; the gap did not clearly change over time."
+      },
+      {
+        "outcome": "Baseline-adjusted body mass at Week 8",
+        "unit": "kg",
+        "groups": [
+          {
+            "label": "Creatine plus BFR training",
+            "value": 71.4
+          },
+          {
+            "label": "Placebo plus BFR training",
+            "value": 69.3
+          }
+        ],
+        "difference": "clear",
+        "text": "At Week 8, baseline-adjusted body mass was higher with creatine than placebo, a 2.1 kg gap; the paper says to interpret this cautiously."
+      },
+      {
+        "outcome": "Baseline-adjusted relative leg extension peak torque across postbaseline assessments",
+        "unit": "N·m/kg",
+        "groups": [
+          {
+            "label": "Creatine plus BFR training",
+            "value": 1.742
+          },
+          {
+            "label": "Placebo plus BFR training",
+            "value": 1.636
+          }
+        ],
+        "difference": "inconclusive",
+        "text": "Relative leg extension peak torque did not clearly differ between groups."
+      },
+      {
+        "outcome": "Average leg extension peak torque and fatigue index across postbaseline assessments",
+        "unit": null,
+        "groups": [],
+        "difference": "inconclusive",
+        "text": "Neither average leg extension peak torque nor fatigue index (how much torque dropped over 30 reps) differed clearly between groups; adjusted means were 94.6 versus 89.6 N·m for average torque and 36.8% versus 35.9% for fatigue index."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Small sample of 23 healthy, college-aged women may limit precision and generalizability.",
+        "Dietary creatine intake was not controlled; nicotine, sleep and mood were not evaluated.",
+        "Intramuscular creatine, phosphocreatine, total body water, hydration and body composition were not measured.",
+        "Menstrual cycle timing relied on self-reported bleeding, not hormone measurements, so hormonal status was not confirmed.",
+        "Detailed training load and volume data were not kept, and secondary outcomes were exploratory with no adjustment for multiple comparisons."
+      ],
+      "from": "full_text"
+    },
+    "funding": {
+      "text": "Doctoral Student Research Grant from the National Strength and Conditioning Association.",
+      "from": "full_text"
+    },
+    "conflicts": {
+      "text": "Muscle Feast provided the creatine and placebo supplements and had no role in design, data collection, analysis, interpretation, or manuscript preparation. Two authors are unpaid scientific advisory board members for AlzChem. Two authors are Topic Editors for the Frontiers Research Topic and recused themselves from handling this manuscript. The remaining authors declared no commercial or financial conflicts.",
+      "from": "full_text"
+    }
+  },
+  "analysis": {
+    "headline": "Creatine plus BFR training gave more absolute leg extension torque",
+    "card_line": "Both groups trained; creatine had more absolute torque, not relative torque or fatigue.",
+    "summary": "Twenty-three untrained college-aged women did eight weeks of low-load BFR leg training, twice weekly. Both groups got stronger. Adding creatine led to higher baseline-adjusted absolute leg extension torque across assessments, but not relative torque, average torque or fatigue. Body mass was higher with creatine at Week 8. The sample was small.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "Randomized, double-blind, placebo-controlled trial with both groups doing the same supervised BFR training.",
+      "main_caveat": "Small secondary analysis of 23 women; body mass and other outcomes were exploratory, and body composition and creatine status were not measured.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: randomized, double-blind, placebo-controlled, with both groups doing the same supervised BFR training."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: only 23 healthy, untrained college-aged women, so findings may not hold for others."
+        },
+        {
+          "factor": "length",
+          "text": "Good: eight weeks of training with repeated assessments."
+        },
+        {
+          "factor": "measurement",
+          "text": "Good for torque: measured on a machine at a set speed; body composition and hydration were not measured."
+        },
+        {
+          "factor": "funding",
+          "text": "Good: grant and supplement source disclosed; supplement provider said to have no role."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "If you are an untrained woman doing low-load BFR leg training, adding creatine may give an edge in absolute leg extension torque, but this study did not show an edge in relative torque or fatigue. It is one small trial, so it is not enough to change training on its own. Creatine also raised body mass at Week 8, but the study did not measure whether that was water or lean tissue.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "supports",
+      "text": "A single older paper compared creatine with placebo while people lifted. It found creatine added to strength gains in adults under 50, though the evidence for women was too thin to judge. The new study agrees with that for absolute leg extension torque, but it could not tell whether creatine helped relative torque, average torque or fatigue.",
+      "sources": [
+        {
+          "title": "Effects of Creatine Supplementation and Resistance Training on Muscle Strength Gains in Adults <50 Years of Age: A Systematic Review and Meta-Analysis",
+          "pmid": "39519498",
+          "doi": "10.3390/nu16213665",
+          "relation": "agrees"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2026-12-31"
+  }
+}
