@@ -1,0 +1,209 @@
+{
+  "id": "pubmed:43259953",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2027-01-01",
+  "updated": "2027-01-01",
+  "basis": "full_text",
+  "categories": [
+    "nutrition",
+    "resistance_training",
+    "physiology"
+  ],
+  "paper": {
+    "pmid": "43259953",
+    "title": "Ashwagandha supplementation enhances endurance performance and muscle recovery in healthy males: a double-blind randomized controlled trial.",
+    "authors": [
+      "Aluri S",
+      "C A A",
+      "M V J",
+      "C P P",
+      "Mohamed F",
+      "Earanimose B",
+      "Benny N",
+      "Lebaka PAR"
+    ],
+    "journal": "Frontiers in physiology",
+    "published": "2026-12-16",
+    "pubmed_added": "2026-12-31",
+    "doi": "10.3389/fphys.2026.1906625",
+    "pmcid": "PMC13919893",
+    "pubmed_types": [
+      "Journal Article"
+    ],
+    "licence": "CC BY 4.0"
+  },
+  "reported": {
+    "question": {
+      "text": "Does Ashwagandha extract improve strength, endurance, recovery and related biomarkers in healthy men who lift weights?",
+      "from": "full_text"
+    },
+    "design": {
+      "text": "Men were randomly assigned to Ashwagandha extract or placebo, 300 mg twice daily after breakfast and dinner for 60 days. Both groups were resistance-trained and were told to avoid supplements that could affect strength or hormones.",
+      "short": "Double-blind randomized trial",
+      "from": "full_text"
+    },
+    "people": {
+      "text": "Healthy men aged 25 to 45 with at least 3 months of weight training; 60 started and 28 and 27 were analyzed.",
+      "short": "Two groups of 28 and 27",
+      "count": null,
+      "from": "full_text",
+      "missing": "not_reported"
+    },
+    "duration": {
+      "text": "60 days",
+      "short": "60 days",
+      "from": "full_text"
+    },
+    "compared": {
+      "text": "The Ashwagandha group took 300 mg of extract twice daily after breakfast and dinner; the placebo group took matching placebo capsules twice daily. Both for 60 days, alongside their usual resistance training.",
+      "from": "full_text"
+    },
+    "measured": {
+      "text": "The study measured one-rep max lifts, handgrip, cable pull-down, treadmill time to exhaustion, arm circumference, soreness and blood markers.",
+      "from": "full_text"
+    },
+    "results": [
+      {
+        "outcome": "Gain in bench press one-rep max",
+        "unit": "kg",
+        "groups": [
+          {
+            "label": "Ashwagandha",
+            "value": 9.82
+          },
+          {
+            "label": "Placebo",
+            "value": 4.07
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained bench press strength over 60 days, and the Ashwagandha group gained more; groups started similar."
+      },
+      {
+        "outcome": "Gain in squat one-rep max",
+        "unit": "kg",
+        "groups": [
+          {
+            "label": "Ashwagandha",
+            "value": 6.07
+          },
+          {
+            "label": "Placebo",
+            "value": 2.04
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained squat strength, and the Ashwagandha group gained more."
+      },
+      {
+        "outcome": "Gain in leg press one-rep max",
+        "unit": "kg",
+        "groups": [
+          {
+            "label": "Ashwagandha",
+            "value": 13.21
+          },
+          {
+            "label": "Placebo",
+            "value": 5.19
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups gained leg press strength, and the Ashwagandha group gained more."
+      },
+      {
+        "outcome": "Gain in treadmill time to exhaustion",
+        "unit": "s",
+        "groups": [
+          {
+            "label": "Ashwagandha",
+            "value": 172.18
+          },
+          {
+            "label": "Placebo",
+            "value": 74.93
+          }
+        ],
+        "difference": "clear",
+        "text": "Both groups lasted longer on the treadmill test, and the Ashwagandha group improved more."
+      }
+    ],
+    "limitations": {
+      "items": [
+        "Only healthy men were included, so findings may not apply to women.",
+        "The 60-day period may be too short for long-term effects.",
+        "The fixed order of performance tests may have introduced residual fatigue.",
+        "Arm circumference cannot separate muscle from fat, and lean mass was not measured.",
+        "Treadmill time to exhaustion was not a direct measure of VO2max, and some biomarkers were measured only at baseline and Day 60."
+      ],
+      "from": "full_text"
+    },
+    "funding": {
+      "text": "Ingex Botanicals Limited and Bioactives Japan Corporation funded the study. Ingex Botanicals Limited manufactured and supplied the Ashwagandha extract and placebo.",
+      "from": "full_text"
+    },
+    "conflicts": {
+      "text": "Authors affiliated with Ingex Botanicals Limited and Bioactives Japan Corporation, the funders, declared those affiliations as potential competing interests. Ingex Botanicals Limited manufactured and supplied the Ashwagandha extract and placebo. Funders' representatives had roles in conceptualization and guidance, administrative and financial support, identifying market needs and commercial relevance, reviewing and editing, writing the original draft, and intellectual property development and funding.",
+      "from": "full_text"
+    }
+  },
+  "analysis": {
+    "headline": "Ashwagandha beat placebo for strength and endurance in trained men",
+    "card_line": "Both groups got stronger and lasted longer; the Ashwagandha group gained more.",
+    "summary": "In healthy men who lifted weights, 60 days of Ashwagandha (300 mg twice daily) or placebo was added to their usual training. Both groups gained strength and lasted longer on a treadmill test, but the Ashwagandha group gained more. The gap was clear for bench press, squat, leg press and treadmill time.",
+    "result_type": "effect_found",
+    "weight": {
+      "rating": "limited",
+      "main_reason": "Randomized, double-blind and placebo-controlled, with 28 and 27 men analyzed.",
+      "main_caveat": "Only healthy men were studied, and the supplement maker funded and supplied the product.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Good: randomized, double-blind and placebo-controlled."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: only healthy men with at least 3 months of weight training."
+        },
+        {
+          "factor": "length",
+          "text": "Weak: 60 days is short for long-term effects."
+        },
+        {
+          "factor": "measurement",
+          "text": "Mixed: maximal lift and treadmill tests were direct, but arm circumference cannot separate muscle from fat and some biomarkers were measured only twice."
+        },
+        {
+          "factor": "funding",
+          "text": "Weak: the maker funded the study and supplied the product."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "In healthy men who already lift, 60 days of Ashwagandha may add to strength and treadmill endurance gains. The study was short, male-only and funded by the maker, so it is not enough to change training.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "compared",
+      "agreement": "adds_nuance",
+      "text": "Only one older paper compared ashwagandha with placebo during lifting. It found somewhat bigger strength gains in bench press and lower body lifts, but the authors say the benefit is not established and the result is fragile. The new study fits that direction for strength, and also found better treadmill endurance, though its supplement maker funded and supplied the product.",
+      "sources": [
+        {
+          "title": "Adjunctive Ashwagandha (Withania somnifera) Supplementation and Resistance-Training Adaptations in Healthy Adults: A Systematic Review and Random-Effects Meta-Analysis of Muscular Strength, Chest Circumference, and Body Composition",
+          "pmid": "42738987",
+          "doi": "10.3390/nu18172815",
+          "relation": "agrees"
+        }
+      ]
+    }
+  },
+  "made_by": {
+    "model": "particle-ai/particle-1:free",
+    "prompt_version": "7",
+    "date": "2027-01-01"
+  }
+}
