@@ -1,0 +1,193 @@
+{
+  "id": "pubmed:43261979",
+  "status": {
+    "state": "active",
+    "changed": null,
+    "note": null
+  },
+  "added": "2027-01-02",
+  "updated": "2027-01-02",
+  "basis": "abstract",
+  "categories": [
+    "cardio",
+    "physiology",
+    "training_variables"
+  ],
+  "paper": {
+    "pmid": "43261979",
+    "title": "Mechanisms of increased  V ̇ O 2 max   following blood flow restriction training: Insights from thermodilution and blood-gas measurements in trained subjects.",
+    "authors": [
+      "Thompson KMA",
+      "Martin-Rincon M",
+      "Skattebo Ø",
+      "Morales-Alamo D",
+      "Martinez-Canton M",
+      "Garcia-Gonzalez E",
+      "Galvan-Alvarez V",
+      "Pozzi E",
+      "Garcia-Perez G",
+      "Kontro H",
+      "Pignanelli C",
+      "Cheung C",
+      "Coates AM",
+      "Gallego-Selles A",
+      "Gamble A",
+      "Petrick H",
+      "Lynagh B",
+      "Boushel R",
+      "Hallén J",
+      "Calbet JAL",
+      "Burr JF"
+    ],
+    "journal": "The Journal of physiology",
+    "published": "2026-12-31",
+    "pubmed_added": "2026-12-31",
+    "doi": "10.1113/jp291499",
+    "pmcid": null,
+    "pubmed_types": [
+      "Journal Article"
+    ],
+    "licence": null
+  },
+  "reported": {
+    "question": {
+      "text": "How does endurance training with blood flow restriction raise maximal oxygen uptake (VO2max, the most oxygen the body can use at full effort) in trained people?",
+      "from": "abstract"
+    },
+    "design": {
+      "text": "Two groups did the same treadmill walking, three sessions a week for 6 weeks; one walked with blood flow restriction, the other without it. Everyone took the same tests before and after training.",
+      "short": "Controlled trial",
+      "from": "abstract"
+    },
+    "people": {
+      "text": "Well-trained people; starting fitness was a maximal oxygen uptake of 50.1 mL per kg per minute for the women and 61.2 for the men, with no count of each sex. Six walked with blood flow restriction, four without. The abstract doesn't give ages or say whether anyone dropped out.",
+      "short": "Two groups of 6 and 4",
+      "count": null,
+      "from": "abstract",
+      "missing": "not_in_abstract"
+    },
+    "duration": {
+      "text": "Six weeks of treadmill walking, three sessions per week.",
+      "short": "6 weeks",
+      "from": "abstract"
+    },
+    "compared": {
+      "text": "One group walked on a treadmill three times a week for 6 weeks with blood flow restriction (blood flow limited during exercise); the other group did the same walking without any restriction. The abstract doesn't give the walking speed, incline or session length.",
+      "from": "abstract"
+    },
+    "measured": {
+      "text": "Maximal oxygen uptake before and after training, along with possible explanations: heart output, leg blood flow, blood pressure, blood oxygen content, haemoglobin mass and muscle mitochondria (the parts of muscle cells that burn oxygen).",
+      "from": "abstract"
+    },
+    "results": [
+      {
+        "outcome": "Gain in maximal oxygen uptake (VO2max)",
+        "unit": "mL/min",
+        "groups": [
+          {
+            "label": "Walking with blood flow restriction",
+            "value": 186
+          }
+        ],
+        "difference": "inconclusive",
+        "text": "The restriction group's maximal oxygen uptake rose about 4%, a gain of 186 mL per minute that the paper calls clear. The abstract doesn't give the unrestricted group's change."
+      },
+      {
+        "outcome": "Gain in leg blood flow",
+        "unit": "L/min",
+        "groups": [
+          {
+            "label": "Walking with blood flow restriction",
+            "value": 2.0
+          }
+        ],
+        "difference": "inconclusive",
+        "text": "The restriction group's legs got 2.00 L per minute more blood, with 10.3% more of the heart's peak output going to the legs, changes the paper calls clear. The abstract doesn't give the unrestricted group's figures."
+      },
+      {
+        "outcome": "Gain in mean arterial pressure (average blood pressure)",
+        "unit": "mmHg",
+        "groups": [
+          {
+            "label": "Walking with blood flow restriction",
+            "value": 11.4
+          }
+        ],
+        "difference": "inconclusive",
+        "text": "Average blood pressure rose 11.4 mmHg in the restriction group while leg vascular conductance (how easily leg vessels let blood through) stayed level, so the paper says the extra leg flow was driven by pressure, not wider vessels."
+      },
+      {
+        "outcome": "Change in peak cardiac output (blood the heart pumps per minute)",
+        "unit": "L/min",
+        "groups": [
+          {
+            "label": "Walking with blood flow restriction",
+            "value": 0.36
+          }
+        ],
+        "difference": "inconclusive",
+        "text": "Peak heart output shifted just 0.36 L per minute in the restriction group, no clear change; blood oxygen content, whole-body oxygen extraction and the legs' arterial-to-venous oxygen difference also stayed level. The abstract doesn't give the unrestricted group's figures."
+      }
+    ],
+    "limitations": {
+      "items": null,
+      "missing": "not_in_abstract"
+    },
+    "funding": {
+      "text": null,
+      "missing": "not_in_abstract"
+    },
+    "conflicts": {
+      "text": null,
+      "missing": "not_in_abstract"
+    }
+  },
+  "analysis": {
+    "headline": "Blood flow restriction walkers got fitter, apparently through more leg blood flow",
+    "card_line": "Fitness rose about 4% in the restriction group; the abstract gives no unrestricted group figures.",
+    "summary": "Well-trained people walked for 6 weeks: six with blood flow restriction, four without. The restriction group's maximal oxygen uptake rose about 4% (186 mL per minute), with more blood directed to the legs and higher blood pressure; heart output, blood oxygen and oxygen extraction didn't clearly change. The abstract gives no results for the unrestricted walkers, so it can't show restriction beats plain walking.",
+    "result_type": "inconclusive",
+    "weight": {
+      "rating": "preliminary",
+      "main_reason": "Detailed before-and-after lab measurements of oxygen uptake, leg blood flow and blood gases, with the paper's own tests calling the key changes clear.",
+      "main_caveat": "Only six people used blood flow restriction and four walked without, so each figure rests on very few people.",
+      "factors": [
+        {
+          "factor": "design",
+          "text": "Unclear: the abstract doesn't say how people were assigned to the two groups."
+        },
+        {
+          "factor": "people",
+          "text": "Weak: only six people used blood flow restriction and four walked without, and all were already well trained."
+        },
+        {
+          "factor": "length",
+          "text": "Decent: six weeks, three sessions a week, with tests before and after."
+        },
+        {
+          "factor": "measurement",
+          "text": "Good: oxygen uptake, heart output, leg blood flow, blood pressure and blood gases were measured directly, not self-reported."
+        },
+        {
+          "factor": "funding",
+          "text": "Unclear: the abstract doesn't say who funded the study."
+        }
+      ]
+    },
+    "takeaway": {
+      "text": "This study tracked fitness, not muscle or strength. Well-trained people gained about 4% in maximal oxygen uptake while doing low-intensity walks with blood flow restriction, but the abstract doesn't show whether plain walking matched it, so this alone is no reason to add restriction to your cardio.",
+      "enough_to_change_training": false
+    },
+    "existing_research": {
+      "state": "no_match",
+      "agreement": null,
+      "text": null,
+      "sources": []
+    }
+  },
+  "made_by": {
+    "model": "z-ai/glm-5.3:free",
+    "prompt_version": "7",
+    "date": "2027-01-02"
+  }
+}
